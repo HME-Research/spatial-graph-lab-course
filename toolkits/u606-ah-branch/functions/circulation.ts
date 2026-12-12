@@ -1,10 +1,10 @@
 import { defineFunction } from '@student-api';
 import { startingWindows } from '../lib/openings';
 
-// Starting values for a new circulation space.
+// Starting values for a new hallway.
 export default defineFunction({
   id: 'circulation',
-  label: 'Circulation space',
+  label: 'Hallway',
   colour: '#9b9a8f',
   facade: { windowFraction: 0.1 },
   custom: {
