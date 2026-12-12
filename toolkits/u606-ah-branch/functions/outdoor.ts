@@ -1,9 +1,9 @@
 import { defineFunction } from '@student-api';
 
-// Starting values for a new outdoor space.
+// Starting values for a new garden.
 export default defineFunction({
   id: 'outdoor',
-  label: 'Outdoor space',
+  label: 'Garden',
   colour: '#679862',
   facade: { windowFraction: 0 },
   custom: {

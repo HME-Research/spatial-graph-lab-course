@@ -1,6 +1,6 @@
 # u606-ah-branch
 
-Explore room-by-room natural ventilation potential in a house or school. Habitable rooms, kitchens, bathrooms, circulation spaces and service spaces start with one openable window on each of their four walls. Outdoor spaces are excluded.
+Explore room-by-room natural ventilation potential in a house or school. Habitable rooms, kitchens, bathrooms, circulation spaces and service spaces start with one openable window on each of their four walls. Gardens are excluded.
 
 ## Edit a room's windows
 
@@ -33,7 +33,7 @@ Older window counts, orientations and bathroom window records are read when the 
 | Bathroom (`bathroom`) | #5f999d | 0.15 | Mechanical ventilation off |
 | Circulation space (`circulation`) | #9b9a8f | 0.10 | 0 occupants, 3 m wide, 3 m long, allows airflow |
 | Service space (`service`) | #887599 | 0.10 | Four starting windows |
-| Outdoor space (`outdoor`) | #679862 | 0 | Bearing unknown, exposed to exterior air |
+| Garden (`outdoor`) | #679862 | 0 | Bearing unknown, exposed to exterior air |
 
 Occupancy, mechanical ventilation, circulation dimensions, outdoor exposure and connection airflow settings remain available for documenting designs. The two ventilation results depend on the room's recorded windows. They indicate layout potential without estimating airflow rates.
 
