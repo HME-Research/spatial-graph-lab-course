@@ -1,4 +1,5 @@
 import { defineFunction } from '@student-api';
+import { startingWindows } from '../lib/openings';
 
 // Starting values for a new kitchen.
 export default defineFunction({
@@ -7,8 +8,7 @@ export default defineFunction({
   colour: '#cb873f',
   facade: { windowFraction: 0.25 },
   custom: {
-    openableWindows: { kind: 'number', min: 0, default: 0 },
-    windowOrientations: { kind: 'text', default: '' },
+    windowWalls: { kind: 'text', default: startingWindows },
     mechanicalVentilation: { kind: 'boolean', default: false },
   },
 });

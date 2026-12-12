@@ -1,30 +1,50 @@
 import type { SpatialNode } from '@student-api';
 
-export const directions = ['N', 'E', 'S', 'W'] as const;
-export type Direction = typeof directions[number];
+// One entry represents one openable external window. An unknown wall still counts as a window.
+export const startingWindows = 'Default: N, E, S, W';
+export const oppositePairs = [['N', 'S'], ['E', 'W']] as const;
+export type Wall = typeof oppositePairs[number][number];
+type WindowWall = Wall | '?';
 
-// Read each distinct bearing once, in the order entered in Properties.
-export function bearings(value: unknown): Direction[] {
+export const windowUses = {
+  functions: ['outdoor', 'bathroom'],
+  nodeFields: ['windowWalls', 'openableWindows', 'windowOrientations', 'hasOpenableWindow', 'windowOrientation'],
+};
+
+function readWalls(value: unknown): WindowWall[] {
   if (typeof value !== 'string') return [];
-  const names: Record<string, Direction> = { N: 'N', NORTH: 'N', E: 'E', EAST: 'E', S: 'S', SOUTH: 'S', W: 'W', WEST: 'W' };
-  const found = new Set<Direction>();
-  for (const word of value.toUpperCase().split(/[\s,;/]+/)) {
-    if (Object.hasOwn(names, word)) found.add(names[word]!);
+  const names: Record<string, WindowWall> = {
+    N: 'N', NORTH: 'N', E: 'E', EAST: 'E', S: 'S', SOUTH: 'S', W: 'W', WEST: 'W', '?': '?', UNKNOWN: '?',
+  };
+  return value.toUpperCase().split(/[\s,;/:]+/).filter(word => Object.hasOwn(names, word)).map(word => names[word]!);
+}
+
+export function windows(room: SpatialNode) {
+  const fields = room.custom;
+  // An edited list overrides the starting layout. A cleared list means zero windows.
+  if (fields.windowWalls !== startingWindows && fields.windowWalls !== undefined) {
+    const walls = readWalls(fields.windowWalls);
+    return { walls, count: walls.length };
   }
-  return [...found];
+
+  // An older room may already have a surveyed count and bearings. Preserve those choices.
+  if (room.function === 'bathroom' && typeof fields.hasOpenableWindow === 'boolean') {
+    const count = Number(fields.hasOpenableWindow);
+    return { count, walls: readWalls(fields.windowOrientation).slice(0, count) };
+  }
+  if (typeof fields.openableWindows === 'number') {
+    const count = Math.max(0, Math.floor(fields.openableWindows));
+    return { count, walls: readWalls(fields.windowOrientations).slice(0, count) };
+  }
+  if (typeof fields.windowOrientations === 'string') {
+    const walls = readWalls(fields.windowOrientations);
+    return { walls, count: walls.length };
+  }
+
+  // Each new indoor room starts with one window on each vertical wall.
+  return { walls: readWalls(startingWindows), count: 4 };
 }
 
-// A bathroom records one window. Other window-bearing spaces record a count.
-export function windowCount(room: SpatialNode) {
-  if (room.function === 'bathroom') return room.custom.hasOpenableWindow === true ? 1 : 0;
-  if (!['room', 'kitchen', 'service'].includes(room.function)) return 0;
-  const count = room.custom.openableWindows;
-  return typeof count === 'number' ? Math.max(0, Math.floor(count)) : 0;
-}
-
-// A window needs a known bearing to act as an endpoint in a cross-ventilation path.
-export function openingDirections(room: SpatialNode) {
-  if (room.function === 'outdoor') return room.custom.exposed === true ? bearings(room.custom.orientation) : [];
-  const bearing = room.function === 'bathroom' ? room.custom.windowOrientation : room.custom.windowOrientations;
-  return bearings(bearing).slice(0, windowCount(room));
+export function hasOppositeWindows(walls: readonly WindowWall[]) {
+  return oppositePairs.some(([a, b]) => walls.includes(a) && walls.includes(b));
 }

@@ -1,25 +1,29 @@
 import { defineDesignAnalysis } from '@student-api';
-import { windowCount } from '../lib/openings';
+import { windows, windowUses } from '../lib/openings';
 
 export default defineDesignAnalysis({
   id: 'natural-ventilation',
   label: 'Natural ventilation analysis',
-  description: 'Colour occupied spaces by recorded direct access to an openable external window. Highlight spaces missing one.',
+  description: 'Check each indoor room for at least one recorded openable external window.',
   inputs: [],
-  uses: { functions: ['bathroom', 'room', 'kitchen', 'service', 'outdoor'], nodeFields: ['occupancy', 'openableWindows', 'hasOpenableWindow'] },
+  uses: windowUses,
   run(ctx) {
-    // Only assess indoor spaces with people recorded in Properties.
     const missing: number[] = [];
     const nodeValues: Record<number, string> = {};
-    let occupied = 0;
+    let present = 0;
+
+    // Assess each indoor space, including rooms with zero recorded occupants.
     for (const room of ctx.design.nodes) {
-      if (room.function === 'outdoor' || typeof room.custom.occupancy !== 'number' || room.custom.occupancy <= 0) continue;
-      occupied++;
-      const direct = windowCount(room) > 0;
-      nodeValues[room.id] = direct ? 'Direct window' : 'No direct window';
-      if (!direct) missing.push(room.id);
+      if (room.function === 'outdoor') continue;
+      if (windows(room).count >= 1) {
+        present++;
+        nodeValues[room.id] = 'Natural ventilation present';
+      } else {
+        missing.push(room.id);
+        nodeValues[room.id] = 'No openable window';
+      }
     }
     return { kind: 'analysis', nodeValues, highlightNodes: missing,
-      text: occupied ? `${occupied - missing.length} occupied spaces with a direct window; ${missing.length} without (highlighted).` : 'No indoor space has a positive occupancy.' };
+      text: `${present} rooms with natural ventilation potential, ${missing.length} without an openable window.` };
   },
 });

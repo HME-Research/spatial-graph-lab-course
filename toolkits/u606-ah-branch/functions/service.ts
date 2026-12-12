@@ -1,4 +1,5 @@
 import { defineFunction } from '@student-api';
+import { startingWindows } from '../lib/openings';
 
 // Starting values for a new service space.
 export default defineFunction({
@@ -7,7 +8,6 @@ export default defineFunction({
   colour: '#887599',
   facade: { windowFraction: 0.1 },
   custom: {
-    openableWindows: { kind: 'number', min: 0, default: 0 },
-    windowOrientations: { kind: 'text', default: '' },
+    windowWalls: { kind: 'text', default: startingWindows },
   },
 });

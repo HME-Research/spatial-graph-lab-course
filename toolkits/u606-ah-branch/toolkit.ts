@@ -5,11 +5,12 @@ export default defineToolkit({
   name: 'u606-ah-branch',
   custom: {
     nodes: {
+      windowWalls: { kind: 'text', label: 'Openable windows by wall', description: 'One entry per window, e.g. N, N, S. Enter none for zero windows.' },
       occupancy: { kind: 'number', min: 0, label: 'Occupancy (people)', default: 0 },
-      openableWindows: { kind: 'number', min: 0, label: 'Openable external windows', default: 0 },
-      windowOrientations: { kind: 'text', label: 'Window orientations (N, E, S, W)', default: '' },
-      hasOpenableWindow: { kind: 'boolean', label: 'Has an openable external window', default: false },
-      windowOrientation: { kind: 'enum', values: ['Unknown', 'N', 'E', 'S', 'W'], label: 'Bathroom window orientation', default: 'Unknown' },
+      openableWindows: { kind: 'number', min: 0, label: 'Earlier window count' },
+      windowOrientations: { kind: 'text', label: 'Earlier window orientations' },
+      hasOpenableWindow: { kind: 'boolean', label: 'Earlier bathroom window' },
+      windowOrientation: { kind: 'enum', values: ['Unknown', 'N', 'E', 'S', 'W'], label: 'Earlier bathroom window orientation' },
       mechanicalVentilation: { kind: 'boolean', label: 'Has mechanical ventilation', default: false },
       width: { kind: 'number', min: 0, label: 'Circulation width (m)', default: 0 },
       length: { kind: 'number', min: 0, label: 'Circulation length (m)', default: 0 },
