@@ -1,6 +1,6 @@
 # Noise buffers for houses and schools
 
-Use this toolkit to count graph connections between indoor Quiet rooms and Loud rooms across one or two floors. Every connection counts as one step in either direction. A change of floor has the same cost. Courtyard and Garden are outdoor and can lie on a route or be a Loud destination.
+Use this toolkit to count graph connections between indoor Quiet rooms and Loud rooms across one or two floors. Every connection counts as one step in either direction. A change of floor has the same cost. Garden is the outdoor Function. A garden can lie on a route or be a Loud destination.
 
 ## Room Functions
 
@@ -11,7 +11,6 @@ Every room has one editable field, **Noise level** (`noiseLevel`). Choose Quiet,
 | Bedroom | `bedroom` | `#6483c4` | Quiet |
 | Classroom | `classroom` | `#598eb0` | Quiet |
 | Teachers' office | `teachers-office` | `#8d78aa` | Quiet |
-| Courtyard | `courtyard` | `#67aa91` | Quiet |
 | Garden | `garden` | `#498149` | Quiet |
 | Library | `library` | `#476994` | Quiet |
 | Entrance | `entrance` | `#cca263` | Moderate |

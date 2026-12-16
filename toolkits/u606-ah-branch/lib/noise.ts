@@ -46,7 +46,7 @@ export function quietRoomCheck(rooms: readonly Room[], edges: readonly Connectio
   const ordered = [...rooms].sort((a, b) => a.id - b.id);
   const loud = ordered.filter(room => room.custom.noiseLevel === 'Loud');
   const quiet = ordered.filter(room => room.custom.noiseLevel === 'Quiet'
-    && room.function !== 'courtyard' && room.function !== 'garden');
+    && room.function !== 'garden');
   const links = adjacency(rooms, edges);
 
   // Check all indoor Quiet rooms, including rooms in disconnected components.
