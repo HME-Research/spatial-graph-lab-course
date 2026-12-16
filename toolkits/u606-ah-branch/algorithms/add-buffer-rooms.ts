@@ -1,120 +1,124 @@
-import { defineSpatialAlgorithm, type GridCoord, type SpatialOperation, type SpatialNode, type SpatialEdge } from '@student-api';
+import { defineSpatialAlgorithm, type SpatialNode, type SpatialOperation } from '@student-api';
 import { quietRoomCheck } from '../lib/noise';
 
-type PlannedEdge = Pick<SpatialEdge, 'source' | 'target' | 'relationship' | 'corridor'> & { originalId?: number };
-
-function nearestFreeCell(quiet: SpatialNode, neighbour: SpatialNode, occupied: (cell: GridCoord) => boolean): GridCoord {
-  const [left, bottom, floor] = quiet.position;
-  const right = left + quiet.size[0] - 1;
-  const top = bottom + quiet.size[1] - 1;
-  const targetX = neighbour.position[0] + (neighbour.size[0] - 1) / 2;
-  const targetY = neighbour.position[1] + (neighbour.size[1] - 1) / 2;
-
-  // Try wall-adjacent cells first, then search one grid step farther from the room.
-  for (let gap = 1; ; gap++) {
-    let best: GridCoord | undefined;
-    let bestDistance = Infinity;
-    function consider(x: number, y: number) {
-      const cell: GridCoord = [x, y, floor];
-      if (occupied(cell)) return;
-      // Prefer the free cell facing the other end of the connection.
-      const distance = (x - targetX) ** 2 + (y - targetY) ** 2;
-      if (distance < bestDistance) {
-        best = cell;
-        bestDistance = distance;
-      }
-    }
-    for (let x = left - gap; x <= right + gap; x++) {
-      const dy = gap - Math.max(left - x, x - right, 0);
-      if (dy === 0) {
-        for (let y = bottom; y <= top; y++) consider(x, y);
-      } else {
-        consider(x, bottom - dy);
-        consider(x, top + dy);
-      }
-    }
-    if (best) return best;
+// Find the horizontal direction from one room to the other across a shared wall.
+function sharedWall(a: SpatialNode, b: SpatialNode) {
+  if (a.position[2] !== b.position[2]) return;
+  for (const axis of [0, 1] as const) {
+    const side = axis === 0 ? 1 : 0;
+    const overlap = Math.min(a.position[side] + a.size[side], b.position[side] + b.size[side])
+      - Math.max(a.position[side], b.position[side]);
+    if (overlap <= 0) continue;
+    if (a.position[axis] + a.size[axis] === b.position[axis]) return { axis, high: true };
+    if (b.position[axis] + b.size[axis] === a.position[axis]) return { axis, high: false };
   }
+}
+
+// Divide the original rectangle into a smaller room and a one-cell-deep strip.
+function cutStrip(room: SpatialNode, axis: 0 | 1, high: boolean) {
+  const position: [number, number, number] = [...room.position];
+  const size: [number, number, number] = [...room.size];
+  const stripPosition: [number, number, number] = [...position];
+  const stripSize: [number, number, number] = [...size];
+  size[axis] -= 1;
+  stripSize[axis] = 1;
+  if (high) stripPosition[axis] += size[axis];
+  else position[axis] += 1;
+  return { room: { ...room, position, size }, strip: { position: stripPosition, size: stripSize } };
 }
 
 export default defineSpatialAlgorithm({
   id: 'add-buffer-rooms',
   label: 'Add buffer rooms',
   run(ctx) {
-    // Copy the rooms with their effective noise levels so edits in Properties take priority.
-    const rooms: SpatialNode[] = ctx.design.nodes.map(room => ({ ...room, custom: ctx.nodeCustom(room.id) }));
-    const byId = new Map(rooms.map(room => [room.id, room]));
-    const edges: PlannedEdge[] = ctx.design.edges.map(edge => ({ ...edge, originalId: edge.id }));
+    // Work on a copy so every cut can be checked before Apply.
+    const rooms = new Map(ctx.design.nodes.map(room => [room.id, { ...room, custom: ctx.nodeCustom(room.id) }]));
+    const edges = ctx.design.edges.map(edge => ({ id: edge.id, source: edge.source, target: edge.target }));
     // Use the project's Noise level field when present, including for newly added buffers.
     const field = ctx.customFields.nodes.find(item => item.key === 'noiselevel');
     if (!field) {
       return { kind: 'transformation', operations: [], summary: 'This project needs the Noise levels field (noiselevel).' };
     }
-    let failures = quietRoomCheck(rooms, edges).filter(result => !result.pass);
+    let failures = quietRoomCheck([...rooms.values()], edges).filter(result => !result.pass);
     if (!failures.length) return { kind: 'transformation', operations: [], summary: 'No indoor Quiet room failed. No buffers needed.' };
 
     // Write the middle level in the format accepted by this project's field.
     let moderate: string | number | undefined = 'Moderate';
     if (field.kind === 'number') moderate = 2;
-    if (field.kind === 'text' && rooms.some(room => ['1', '2', '3'].includes(String(room.custom.noiselevel).trim()))) moderate = '2';
+    if (field.kind === 'text' && [...rooms.values()].some(room => ['1', '2', '3'].includes(String(room.custom.noiselevel).trim()))) moderate = '2';
     if (field.kind === 'enum') moderate = field.values?.find(value => ['2', 'moderate'].includes(value.trim().toLowerCase()));
     if (moderate === undefined) return { kind: 'transformation', operations: [], summary: 'Add a Moderate or 2 choice to Noise levels before placing buffers.' };
 
-    // Temporary numbers keep planned rooms in creation order. Only refs are sent to the app.
-    const originallyFailed = failures.map(result => '#' + result.id);
-    let next = Math.max(...byId.keys()) + 1;
-    const refs = new Map<number, string>();
-    const reserved = new Set<string>();
-    const deletions: string[] = [];
-    const placements: string[] = [];
+    const initiallyFailed = failures.map(f => f.id);
     const operations: SpatialOperation[] = [];
-    const name = (id: number) => refs.get(id) ?? '#' + id;
+    const deleteIds: number[] = [];
+    const placements: string[] = [];
+    const refs = new Map<number, string>();
+    let next = Math.max(...rooms.keys()) + 1;
 
-    // Split the first edge on the lowest-ID failure's saved route, then recheck all Quiet rooms.
+    // Try either link on a two-step route if one shared wall is too narrow to cut.
     while (failures.length) {
-      const first = failures[0]!;
-      const quiet = byId.get(first.id)!;
-      const neighbour = first.route[1]!;
-      const index = edges.findIndex(edge => (edge.source === quiet.id && edge.target === neighbour)
-        || (edge.source === neighbour && edge.target === quiet.id));
-      const edge = edges.splice(index, 1)[0]!;
+      let placed = false;
+      for (const failure of failures) {
+        for (let step = 0; step < failure.steps; step++) {
+          const a = rooms.get(failure.route[step]!)!;
+          const b = rooms.get(failure.route[step + 1]!)!;
+          const wall = sharedWall(a, b);
+          if (!wall || refs.has(a.id) || refs.has(b.id)) continue;
+          const direct = failure.steps === 1;
+          const cutA = a.size[wall.axis] > 1;
+          const cutB = b.size[wall.axis] > 1;
+          if (direct ? !(cutA && cutB) : !(cutA || cutB)) continue;
 
-      // Place the buffer on the Quiet room's floor and reserve its cell for this preview.
-      const position = nearestFreeCell(quiet, byId.get(neighbour)!,
-        cell => ctx.nodeAt(cell) !== undefined || reserved.has(cell.join(',')));
-      reserved.add(position.join(','));
-      const buffer: SpatialNode = { id: next++, function: 'buffer-room', position, size: [1, 1, 1], custom: { noiselevel: moderate } };
-      rooms.push(buffer);
-      byId.set(buffer.id, buffer);
-      const ref = 'buffer-' + (refs.size + 1);
-      refs.set(buffer.id, ref);
-      operations.push({ op: 'add-node', ref, function: buffer.function, position, custom: buffer.custom });
-      placements.push(`${ref} at (${position.join(',')}) by Quiet room #${first.id}`);
+          // Direct neighbours each contribute a strip. A two-step route needs just one.
+          const donors: ReturnType<typeof cutStrip>[] = [];
+          if (cutA) donors.push(cutStrip(a, wall.axis, wall.high));
+          if (direct || !cutA) donors.push(cutStrip(b, wall.axis, !wall.high));
+          // Keep access doors from earlier buffer placements on a shared wall.
+          const afterCut = (id: number) => donors.find(cut => cut.room.id === id)?.room ?? rooms.get(id)!;
+          if (edges.some(e => e.id === 0 && !sharedWall(afterCut(e.source), afterCut(e.target)))) continue;
+          const chain = [a.id];
+          for (const cut of donors) {
+            const { id, position, size } = cut.room;
+            rooms.set(id, cut.room);
+            operations.push({ op: 'set-node-geometry', nodeId: id, position, size });
+            const buffer = { id: next++, function: 'buffer-room', custom: { noiselevel: moderate }, ...cut.strip };
+            const ref = 'buffer-' + (refs.size + 1);
+            refs.set(buffer.id, ref);
+            rooms.set(buffer.id, buffer);
+            operations.push({ op: 'add-node', ref, function: buffer.function, ...cut.strip, custom: buffer.custom });
+            placements.push(`${ref} in the strip from #${id} facing #${id === a.id ? b.id : a.id}`);
+            chain.push(buffer.id);
+          }
 
-      // Record each original shortcut once. Splitting a planned edge only revises our copy.
-      if (edge.originalId !== undefined) deletions.push(`edge #${edge.originalId} (${name(edge.source)} to ${name(edge.target)})`);
-      const { source, target, relationship, corridor } = edge;
-      edges.push({ source, target: buffer.id, relationship, corridor }, { source: buffer.id, target, relationship, corridor });
-      failures = quietRoomCheck(rooms, edges).filter(result => !result.pass);
+          // Model deletion of the old shortcut and join the new shared walls with access doors.
+          const index = edges.findIndex(e => (e.source === a.id && e.target === b.id) || (e.source === b.id && e.target === a.id));
+          deleteIds.push(edges.splice(index, 1)[0]!.id);
+          chain.push(b.id);
+          for (let i = 1; i < chain.length; i++) {
+            const source = chain[i - 1]!;
+            const target = chain[i]!;
+            edges.push({ id: 0, source, target });
+            operations.push({ op: 'add-edge', source: refs.get(source) ?? source, target: refs.get(target) ?? target, relationship: 'access' });
+          }
+          placed = true;
+          break;
+        }
+        if (placed) break;
+      }
+      if (!placed) break;
+      failures = quietRoomCheck([...rooms.values()], edges).filter(result => !result.pass);
     }
 
-    // Emit only the final replacement chains: intermediate shortcuts must never be added.
-    for (const edge of edges) {
-      if (edge.originalId !== undefined) continue;
-      operations.push({ op: 'add-edge', source: refs.get(edge.source) ?? edge.source,
-        target: refs.get(edge.target) ?? edge.target, relationship: edge.relationship,
-        ...(edge.corridor && { corridor: edge.corridor }) });
-    }
-    const summary = [
-      `Buffers to add: ${refs.size}. ${placements.join('; ')}.`,
-      `After Apply, manually delete ${deletions.join(', ')}.`,
-      `Predicted to pass after deletion: ${originallyFailed.join(', ')}. Run Quiet room check again to verify.`,
-    ].join(' ');
-    if (summary.length <= 2000) return { kind: 'transformation', operations, summary };
-
-    // For a large plan the operation list supplies the buffer positions and replacement links.
-    const short = `Buffers to add: ${refs.size}. See placements in the preview. After Apply, delete original edges ${deletions.map(edge => edge.split(' ')[1]).join(', ')}. Quiet rooms predicted to pass: ${originallyFailed.join(', ')}.`;
-    return { kind: 'transformation', operations, summary: short.length <= 2000 ? short :
-      `Buffers to add: ${refs.size}. See positions in the preview. After Apply, delete the original direct link between the two existing endpoints of each new buffer chain. All ${originallyFailed.length} previously failed Quiet rooms should then pass. Rerun Quiet room check to verify.` };
+    // Report only rooms that will pass once the listed shortcuts are manually removed.
+    const blocked = new Set(failures.map(f => f.id));
+    const passed = initiallyFailed.filter(id => !blocked.has(id));
+    const pending = blocked.size ? ` Still failing: ${[...blocked].join(', ')}. These routes need a suitable shared wall and room depth for an interior strip.` : '';
+    const actions = deleteIds.length ? ` After Apply, delete original edges ${deleteIds.join(', ')}. Then rerun Quiet room check. Predicted passes: ${passed.join(', ') || 'none'}.` : '';
+    const totals = `Buffers to add: ${refs.size}.`;
+    const summary = [totals, ...placements].join(' ') + actions + pending;
+    const compact = totals + actions + pending;
+    return { kind: 'transformation', operations, summary: summary.length <= 2000 ? summary : compact.length <= 2000 ? compact :
+      `${totals} See positions in the preview. After Apply, delete the original shortcut between the existing endpoints of each new buffer chain. Rerun Quiet room check. Predicted passes among previously failed rooms: ${passed.length}. Still failing: ${blocked.size}.` };
   },
 });
