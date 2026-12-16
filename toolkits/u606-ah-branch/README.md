@@ -1,40 +1,37 @@
-# u606-ah-branch
+# Noise buffers for houses and schools
 
-Explore room-by-room natural ventilation potential in a house or school. Habitable rooms, kitchens, bathrooms, hallways and service spaces start with one openable window on each of their four walls. Gardens are excluded.
+Use this toolkit to count graph connections between indoor Quiet rooms and Loud rooms across one or two floors. Every connection counts as one step in either direction. A change of floor has the same cost. Courtyard and Garden are outdoor and can lie on a route or be a Loud destination.
 
-## Edit a room's windows
+## Room Functions
 
-Select the room and edit **Properties → Openable windows by wall**. The starting value is `Default: N, E, S, W`. Replace it with one compass letter per openable external window. Delete a letter to remove a window, repeat a letter to add another on the same wall, or enter `none` for zero windows. Use `?` for a window whose wall is unknown. North is +y and east is +x.
+Every room has one editable field, **Noise level** (`noiseLevel`). Choose Quiet, Moderate or Loud in Properties. Each Function uses its own colour and the app's default façade.
 
-The default represents a starting assumption. Edit the record to match the external walls in your drawing, including deleting entries for shared internal walls. These edits update the ventilation analyses. The Student API controls 3D glazing through a Function's window fraction and does not expose individual window geometry.
-
-| Windows in one room | Natural ventilation | Cross-ventilation |
-|---|---|---|
-| `none` | No | No |
-| `N`, `N, N` or `N, E` | Yes | No |
-| `N, S` or `E, W` | Yes | Yes |
+| Function | ID | Colour | Default noise |
+|---|---|---|---|
+| Bedroom | `bedroom` | `#6483c4` | Quiet |
+| Classroom | `classroom` | `#598eb0` | Quiet |
+| Teachers' office | `teachers-office` | `#8d78aa` | Quiet |
+| Courtyard | `courtyard` | `#67aa91` | Quiet |
+| Garden | `garden` | `#498149` | Quiet |
+| Library | `library` | `#476994` | Quiet |
+| Entrance | `entrance` | `#cca263` | Moderate |
+| Corridor | `corridor` | `#a68f7a` | Moderate |
+| Kitchen | `kitchen` | `#df996f` | Moderate |
+| Toilet | `toilet` | `#76b6c5` | Moderate |
+| Storage | `storage` | `#998667` | Moderate |
+| Buffer room | `buffer-room` | `#c4bb79` | Moderate |
+| Living room | `living-room` | `#c77a70` | Loud |
+| Auditorium | `auditorium` | `#ab5674` | Loud |
+| Basketball court | `basketball-court` | `#d37b3e` | Loud |
+| Swimming pool | `swimming-pool` | `#368f9e` | Loud |
+| Canteen | `canteen` | `#b75849` | Loud |
 
 ## Try it
 
-Run `npm run dev`, open `http://localhost:5173/?toolkit=u606-ah-branch`, choose **Create project**, and draw a room.
+Open the app with `?toolkit=u606-ah-branch`, choose **Create project**, then draw your house or school. You can add your own drawings later using the instructions in `designs/README.md`.
 
-- **Analyse → Network → Natural ventilation analysis** checks every indoor room for at least one recorded window, regardless of occupancy.
-- **Analyse → Network → Cross-ventilation analysis** highlights each room with a north–south or east–west pair. Connecting a room with only a north window to another with only a south window gives both rooms natural ventilation only.
-- **Transform → Ventilation optimisation** previews adding one or two windows to complete a pair in one room. Try `N` in an isolated room and look for a south window in the preview. Choose **Apply** or **Discard**. The transform skips ambiguous façade exposure and incomplete earlier surveys.
+1. **Analyse → Node → Breadth-first search**. Select a start room. Give it 0, then visit rooms in queue order, numbering each unvisited neighbour one step farther. A gradient shows the step counts. The summary names the deepest rooms and counts unreachable rooms.
+2. **Analyse → Network → Quiet room check**. Run BFS from every indoor Quiet room. The map and report show all Pass/Fail results together. A Loud room one or two steps away causes a Fail. Three or more steps, or no reachable Loud room, gives a Pass. The closest Loud room wins, with lowest ID breaking ties. Visiting neighbours by ID also makes the saved shortest route repeatable. The app assigns the result colours.
+3. **Transform → Add buffer rooms**. On a working copy, split the last connection on the lowest-ID failed room's route with a Moderate Buffer room. Recheck and repeat until every Quiet room passes. Each buffer goes at the midpoint between room centres on the Quiet room's floor, or in the nearest free cell. Equal distances favour lower x, then lower y. Preview all buffers together and note the listed original connections. Press **Apply**, manually delete those original connections, then rerun **Quiet room check**. The preview's pass predictions assume all listed connections have been deleted. Finish those deletions before running the transform again.
 
-Older window counts, orientations and bathroom window records are read when the room uses its starting layout. An edited wall list takes precedence. Use **Openable windows by wall** for all new edits. Create a project with the updated toolkit to get the new field.
-
-## Other room properties
-
-| Function (saved ID) | Colour | Glazing fraction | Other starting values |
-|---|---|---:|---|
-| Habitable room (`room`) | #4f7cc0 | 0.35 | 2 occupants |
-| Kitchen (`kitchen`) | #cb873f | 0.25 | Mechanical ventilation off |
-| Bathroom (`bathroom`) | #5f999d | 0.15 | Mechanical ventilation off |
-| Hallway (`circulation`) | #9b9a8f | 0.10 | 0 occupants, 3 m wide, 3 m long, allows airflow |
-| Service space (`service`) | #887599 | 0.10 | Four starting windows |
-| Garden (`outdoor`) | #679862 | 0 | Bearing unknown, exposed to exterior air |
-
-Occupancy, mechanical ventilation, hallway dimensions, outdoor exposure and connection airflow settings remain available for documenting designs. The two ventilation results depend on the room's recorded windows. They indicate layout potential without estimating airflow rates.
-
-The `designs/` folder explains how to add a drawing for **Open toolkit design…**.
+For a quick check, draw Bedroom connected directly to Living room and leave a Library disconnected. Bedroom should fail at one step and Library should pass. The preview should add two buffers. After deleting the original connection, Bedroom should pass at three steps.

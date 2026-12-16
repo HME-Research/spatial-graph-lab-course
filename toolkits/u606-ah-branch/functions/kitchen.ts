@@ -1,14 +1,9 @@
 import { defineFunction } from '@student-api';
-import { startingWindows } from '../lib/openings';
 
-// Starting values for a new kitchen.
+// Set the starting noise level for this Function.
 export default defineFunction({
   id: 'kitchen',
-  label: 'Kitchen',
-  colour: '#cb873f',
-  facade: { windowFraction: 0.25 },
-  custom: {
-    windowWalls: { kind: 'text', default: startingWindows },
-    mechanicalVentilation: { kind: 'boolean', default: false },
-  },
+  label: "Kitchen",
+  colour: '#df996f',
+  custom: { noiseLevel: { kind: 'enum', values: ['Quiet', 'Moderate', 'Loud'], default: 'Moderate' } },
 });
