@@ -47,10 +47,10 @@ export function quietRoomCheck(rooms: readonly Room[], edges: readonly Connectio
   // The school records levels as 1, 2 and 3. Other projects use the words Quiet, Moderate and Loud.
   const loud = ordered.filter(room => ['3', 'loud'].includes(String(room.custom.noiselevel).trim().toLowerCase()));
   const checkedRooms = ordered.filter(room => room.function !== 'garden'
-    && ['1', 'quiet', '2', 'moderate'].includes(String(room.custom.noiselevel).trim().toLowerCase()));
+    && ['1', 'quiet'].includes(String(room.custom.noiselevel).trim().toLowerCase()));
   const links = adjacency(rooms, edges);
 
-  // Check all indoor Quiet or Moderate rooms, including rooms in disconnected components.
+  // Check all indoor Quiet rooms, including rooms in disconnected components.
   return checkedRooms.map(room => {
     const { distance, parent } = breadthFirst(links, room.id);
     let steps = Infinity;

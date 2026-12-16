@@ -8,7 +8,7 @@ export default defineDesignAnalysis({
   inputs: [],
   uses: { functions: ['garden'], nodeFields: ['noiselevel'] },
   run({ design, functions }) {
-    // Give every indoor Quiet or Moderate room a verdict in this single result.
+    // Give every indoor Quiet room a verdict in this single result.
     const checks = quietRoomCheck(design.nodes, design.edges);
     const labels = new Map(functions.map(fn => [fn.id, fn.label]));
     const names = new Map(design.nodes.map(room => [room.id, `${labels.get(room.function) ?? room.function} #${room.id}`]));
@@ -18,10 +18,10 @@ export default defineDesignAnalysis({
       nodeValues[result.id] = result.pass ? 'Pass' : 'Fail';
       if (!result.pass) failures.push(`#${result.id} → #${result.nearest} (1 step)`);
     }
-    if (!checks.length) return { kind: 'analysis', nodeValues, text: 'No indoor Quiet or Moderate rooms to check.' };
+    if (!checks.length) return { kind: 'analysis', nodeValues, text: 'No indoor Quiet rooms to check.' };
 
     // Keep the summary within the app's 300-character limit, even for a large school.
-    const totals = `${checks.length} indoor Quiet or Moderate rooms checked. Pass: ${checks.length - failures.length}. Fail: ${failures.length}.`;
+    const totals = `${checks.length} indoor Quiet rooms checked. Pass: ${checks.length - failures.length}. Fail: ${failures.length}.`;
     const text = failures.length ? `${totals} Nearest Loud rooms: ${failures.join(', ')}.` : totals;
     if (text.length <= 300) return { kind: 'analysis', nodeValues, text };
 
