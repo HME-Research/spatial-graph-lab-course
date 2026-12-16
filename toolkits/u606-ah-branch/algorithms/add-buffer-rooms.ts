@@ -56,6 +56,11 @@ export default defineSpatialAlgorithm({
     const refs = new Map<number, string>();
     let next = Math.max(...rooms.keys()) + 1;
 
+    // Search routes that still lack a buffer, including when this transform is run again.
+    const unbufferedFailures = () => quietRoomCheck([...rooms.values()], edges.filter(edge =>
+      rooms.get(edge.source)!.function !== 'buffer-room' && rooms.get(edge.target)!.function !== 'buffer-room'))
+      .filter(result => !result.pass);
+    failures = unbufferedFailures();
     // Try either link on a two-step route if one shared wall is too narrow to cut.
     while (failures.length) {
       let placed = false;
@@ -77,24 +82,35 @@ export default defineSpatialAlgorithm({
           // Keep access doors from earlier buffer placements on a shared wall.
           const afterCut = (id: number) => donors.find(cut => cut.room.id === id)?.room ?? rooms.get(id)!;
           if (edges.some(e => e.id === 0 && !sharedWall(afterCut(e.source), afterCut(e.target)))) continue;
-          const chain = [a.id];
           for (const cut of donors) {
             const { id, position, size } = cut.room;
             rooms.set(id, cut.room);
             operations.push({ op: 'set-node-geometry', nodeId: id, position, size });
-            const buffer = { id: next++, function: 'buffer-room', custom: { noiselevel: moderate }, ...cut.strip };
-            const ref = 'buffer-' + (refs.size + 1);
-            refs.set(buffer.id, ref);
-            rooms.set(buffer.id, buffer);
-            operations.push({ op: 'add-node', ref, function: buffer.function, ...cut.strip, custom: buffer.custom });
-            placements.push(`${ref} in the strip from #${id} facing #${id === a.id ? b.id : a.id}`);
-            chain.push(buffer.id);
           }
+
+          // Make one rectangle across both strips, limited to their shared wall span.
+          const { position, size } = donors[0]!.strip;
+          if (direct) {
+            const other = donors[1]!.strip;
+            const side = wall.axis === 0 ? 1 : 0;
+            const end = Math.min(position[side] + size[side], other.position[side] + other.size[side]);
+            position[side] = Math.max(position[side], other.position[side]);
+            size[side] = end - position[side];
+            position[wall.axis] = Math.min(position[wall.axis], other.position[wall.axis]);
+            size[wall.axis] = 2;
+            size[2] = Math.min(size[2], other.size[2]);
+          }
+          const buffer = { id: next++, function: 'buffer-room', custom: { noiselevel: moderate }, position, size };
+          const ref = 'buffer-' + (refs.size + 1);
+          refs.set(buffer.id, ref);
+          rooms.set(buffer.id, buffer);
+          operations.push({ op: 'add-node', ref, function: buffer.function, position, size, custom: buffer.custom });
+          placements.push(`${ref} between #${a.id} and #${b.id}.`);
 
           // Model deletion of the old shortcut and join the new shared walls with access doors.
           const index = edges.findIndex(e => (e.source === a.id && e.target === b.id) || (e.source === b.id && e.target === a.id));
           deleteIds.push(edges.splice(index, 1)[0]!.id);
-          chain.push(b.id);
+          const chain = [a.id, buffer.id, b.id];
           for (let i = 1; i < chain.length; i++) {
             const source = chain[i - 1]!;
             const target = chain[i]!;
@@ -107,13 +123,13 @@ export default defineSpatialAlgorithm({
         if (placed) break;
       }
       if (!placed) break;
-      failures = quietRoomCheck([...rooms.values()], edges).filter(result => !result.pass);
+      failures = unbufferedFailures();
     }
 
     // Report only rooms that will pass once the listed shortcuts are manually removed.
-    const blocked = new Set(failures.map(f => f.id));
+    const blocked = new Set(quietRoomCheck([...rooms.values()], edges).filter(f => !f.pass).map(f => f.id));
     const passed = initiallyFailed.filter(id => !blocked.has(id));
-    const pending = blocked.size ? ` Still failing: ${[...blocked].join(', ')}. These routes need a suitable shared wall and room depth for an interior strip.` : '';
+    const pending = blocked.size ? ` Still within two steps of a Loud room: ${[...blocked].join(', ')}. A single buffer on a direct route gives two steps.` : '';
     const actions = deleteIds.length ? ` After Apply, delete original edges ${deleteIds.join(', ')}. Then rerun Quiet room check. Predicted passes: ${passed.join(', ') || 'none'}.` : '';
     const totals = `Buffers to add: ${refs.size}.`;
     const summary = [totals, ...placements].join(' ') + actions + pending;
