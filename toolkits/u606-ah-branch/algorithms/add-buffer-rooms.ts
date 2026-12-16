@@ -47,7 +47,9 @@ export default defineSpatialAlgorithm({
     const rooms: SpatialNode[] = ctx.design.nodes.map(room => ({ ...room, custom: ctx.nodeCustom(room.id) }));
     const byId = new Map(rooms.map(room => [room.id, room]));
     const edges: PlannedEdge[] = ctx.design.edges.map(edge => ({ ...edge, originalId: edge.id }));
-    let failures = quietRoomCheck(rooms, edges).filter(result => !result.pass);
+    // Use the project's Noise level field when present, including for newly added buffers.
+    const field = ctx.customFields.nodes.some(item => item.key === 'noise_level') ? 'noise_level' : 'noiseLevel';
+    let failures = quietRoomCheck(rooms, edges, field).filter(result => !result.pass);
     if (!failures.length) return { kind: 'transformation', operations: [], summary: 'No indoor Quiet room failed. No buffers needed.' };
 
     // Temporary numbers keep planned rooms in creation order. Only refs are sent to the app.
@@ -73,7 +75,7 @@ export default defineSpatialAlgorithm({
       const position = nearestFreeCell(byId.get(before)!, byId.get(loud)!, byId.get(first.id)!.position[2],
         cell => ctx.nodeAt(cell) !== undefined || reserved.has(cell.join(',')));
       reserved.add(position.join(','));
-      const buffer: SpatialNode = { id: next++, function: 'buffer-room', position, size: [1, 1, 1], custom: { noiseLevel: 'Moderate' } };
+      const buffer: SpatialNode = { id: next++, function: 'buffer-room', position, size: [1, 1, 1], custom: { [field]: 'Moderate' } };
       rooms.push(buffer);
       byId.set(buffer.id, buffer);
       const ref = 'buffer-' + (refs.size + 1);
@@ -85,7 +87,7 @@ export default defineSpatialAlgorithm({
       if (edge.originalId !== undefined) deletions.push(`edge #${edge.originalId} (${name(edge.source)} to ${name(edge.target)})`);
       const { source, target, relationship, corridor } = edge;
       edges.push({ source, target: buffer.id, relationship, corridor }, { source: buffer.id, target, relationship, corridor });
-      failures = quietRoomCheck(rooms, edges).filter(result => !result.pass);
+      failures = quietRoomCheck(rooms, edges, field).filter(result => !result.pass);
     }
 
     // Emit only the final replacement chains: intermediate shortcuts must never be added.

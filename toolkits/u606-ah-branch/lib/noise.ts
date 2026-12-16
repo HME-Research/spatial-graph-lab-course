@@ -8,7 +8,7 @@ export interface Connection {
 export interface Room {
   id: number;
   function: string;
-  custom: { readonly noiseLevel?: AttributeValue };
+  custom: { readonly noiseLevel?: AttributeValue; readonly noise_level?: AttributeValue };
 }
 
 // Read every connection in both directions and visit lower room IDs first.
@@ -41,11 +41,11 @@ export function breadthFirst(links: Map<number, number[]>, start: number) {
   return { distance, parent };
 }
 
-export function quietRoomCheck(rooms: readonly Room[], edges: readonly Connection[]) {
+export function quietRoomCheck(rooms: readonly Room[], edges: readonly Connection[], field: 'noise_level' | 'noiseLevel') {
   // Sort once so equally near Loud rooms and failed Quiet rooms use the lowest ID.
   const ordered = [...rooms].sort((a, b) => a.id - b.id);
-  const loud = ordered.filter(room => room.custom.noiseLevel === 'Loud');
-  const quiet = ordered.filter(room => room.custom.noiseLevel === 'Quiet'
+  const loud = ordered.filter(room => room.custom[field] === 'Loud');
+  const quiet = ordered.filter(room => room.custom[field] === 'Quiet'
     && room.function !== 'garden');
   const links = adjacency(rooms, edges);
 
