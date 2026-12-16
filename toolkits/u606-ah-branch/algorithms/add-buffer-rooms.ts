@@ -70,42 +70,35 @@ export default defineSpatialAlgorithm({
           const b = rooms.get(failure.route[step + 1]!)!;
           const wall = sharedWall(a, b);
           if (!wall || refs.has(a.id) || refs.has(b.id)) continue;
-          const direct = failure.steps === 1;
-          const cutA = a.size[wall.axis] > 1;
-          const cutB = b.size[wall.axis] > 1;
-          if (direct ? !(cutA && cutB) : !(cutA || cutB)) continue;
+          // Take one strip from the larger floor area. For ties, prefer fewer displaced doors.
+          const area = (room: SpatialNode) => room.size[0] * room.size[1];
+          const candidates = [a, b].filter(room =>
+            area(room) >= Math.max(area(a), area(b)) && room.size[wall.axis] > 1);
+          const cuts = candidates.map(donor => {
+            const other = donor.id === a.id ? b : a;
+            const cut = cutStrip(donor, wall.axis, donor.id === a.id ? wall.high : !wall.high);
+            // Find neighbours whose original door now opens onto the buffer strip.
+            const displaced = edges.filter(edge => {
+              if (edge.source !== donor.id && edge.target !== donor.id) return false;
+              const neighbour = rooms.get(edge.source === donor.id ? edge.target : edge.source)!;
+              return neighbour.id !== other.id && sharedWall(donor, neighbour) && !sharedWall(cut.room, neighbour);
+            });
+            return { cut, displaced };
+          }).filter(plan => plan.displaced.every(edge => edge.id !== 0));
+          cuts.sort((x, y) => x.displaced.length - y.displaced.length || Number(x.cut.room.id === failure.id) - Number(y.cut.room.id === failure.id));
+          const plan = cuts[0];
+          if (!plan) continue;
 
-          // Direct neighbours each contribute a strip. A two-step route needs just one.
-          const donors: ReturnType<typeof cutStrip>[] = [];
-          if (cutA) donors.push(cutStrip(a, wall.axis, wall.high));
-          if (direct || !cutA) donors.push(cutStrip(b, wall.axis, !wall.high));
-          // Keep access doors from earlier buffer placements on a shared wall.
-          const afterCut = (id: number) => donors.find(cut => cut.room.id === id)?.room ?? rooms.get(id)!;
-          if (edges.some(e => e.id === 0 && !sharedWall(afterCut(e.source), afterCut(e.target)))) continue;
-          for (const cut of donors) {
-            const { id, position, size } = cut.room;
-            rooms.set(id, cut.room);
-            operations.push({ op: 'set-node-geometry', nodeId: id, position, size });
-          }
-
-          // Make one rectangle across both strips, limited to their shared wall span.
-          const { position, size } = donors[0]!.strip;
-          if (direct) {
-            const other = donors[1]!.strip;
-            const side = wall.axis === 0 ? 1 : 0;
-            const end = Math.min(position[side] + size[side], other.position[side] + other.size[side]);
-            position[side] = Math.max(position[side], other.position[side]);
-            size[side] = end - position[side];
-            position[wall.axis] = Math.min(position[wall.axis], other.position[wall.axis]);
-            size[wall.axis] = 2;
-            size[2] = Math.min(size[2], other.size[2]);
-          }
+          // The strip fills the donor's former wall and touches the room on each side.
+          const { room: donor, strip: { position, size } } = plan.cut;
+          rooms.set(donor.id, donor);
+          operations.push({ op: 'set-node-geometry', nodeId: donor.id, position: donor.position, size: donor.size });
           const buffer = { id: next++, function: 'buffer-room', custom: { noiselevel: moderate }, position, size };
           const ref = 'buffer-' + (refs.size + 1);
           refs.set(buffer.id, ref);
           rooms.set(buffer.id, buffer);
           operations.push({ op: 'add-node', ref, function: buffer.function, position, size, custom: buffer.custom });
-          placements.push(`${ref} between #${a.id} and #${b.id}.`);
+          placements.push(`${ref} from #${donor.id}, between #${a.id} and #${b.id}.`);
 
           // Model deletion of the old shortcut and join the new shared walls with access doors.
           const index = edges.findIndex(e => (e.source === a.id && e.target === b.id) || (e.source === b.id && e.target === a.id));
@@ -116,6 +109,15 @@ export default defineSpatialAlgorithm({
             const target = chain[i]!;
             edges.push({ id: 0, source, target });
             operations.push({ op: 'add-edge', source: refs.get(source) ?? source, target: refs.get(target) ?? target, relationship: 'access' });
+          }
+          // Route displaced doors through the buffer's touching wall to avoid a new corridor.
+          for (const edge of plan.displaced) {
+            const neighbour = edge.source === donor.id ? edge.target : edge.source;
+            edges.splice(edges.indexOf(edge), 1);
+            deleteIds.push(edge.id);
+            edges.push({ id: 0, source: buffer.id, target: neighbour });
+            operations.push({ op: 'add-edge', source: ref, target: neighbour, relationship: 'access' });
+            placements.push(`Door to #${neighbour} moves to ${ref}.`);
           }
           placed = true;
           break;
@@ -135,6 +137,6 @@ export default defineSpatialAlgorithm({
     const summary = [totals, ...placements].join(' ') + actions + pending;
     const compact = totals + actions + pending;
     return { kind: 'transformation', operations, summary: summary.length <= 2000 ? summary : compact.length <= 2000 ? compact :
-      `${totals} See positions in the preview. After Apply, delete the original shortcut between the existing endpoints of each new buffer chain. Rerun Quiet room check. Predicted passes among previously failed rooms: ${passed.length}. Still failing: ${blocked.size}.` };
+      `${totals} See positions and access links in the preview. After Apply, remove the original links from each resized room to the neighbours now reached through its new buffer. Rerun Quiet room check. Predicted passes among previously failed rooms: ${passed.length}. Still failing: ${blocked.size}.` };
   },
 });
