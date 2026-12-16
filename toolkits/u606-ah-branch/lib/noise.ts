@@ -65,7 +65,7 @@ export function quietRoomCheck(rooms: readonly Room[], edges: readonly Connectio
 
     // For a failure, trace its shortest route backwards and put it in travel order.
     const route: number[] = [];
-    const pass = steps >= 2;
+    const pass = steps >= 3;
     if (!pass && nearest !== undefined) {
       for (let id = nearest; id !== room.id; id = parent.get(id)!) route.push(id);
       route.push(room.id);
