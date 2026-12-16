@@ -3,39 +3,37 @@ import { quietRoomCheck } from '../lib/noise';
 
 type PlannedEdge = Pick<SpatialEdge, 'source' | 'target' | 'relationship' | 'corridor'> & { originalId?: number };
 
-function nearestFreeCell(a: SpatialNode, b: SpatialNode, floor: number, occupied: (cell: GridCoord) => boolean): GridCoord {
-  // Express the midpoint of the two room centres in single-cell centre coordinates.
-  const midpoint = (axis: 0 | 1) =>
-    (a.position[axis] + b.position[axis]) / 2 + (a.size[axis] + b.size[axis] - 2) / 4;
-  const x = midpoint(0);
-  const y = midpoint(1);
-  const cx = Math.round(x);
-  const cy = Math.round(y);
-  let best: GridCoord | undefined;
-  let bestDistance = Infinity;
+function nearestFreeCell(quiet: SpatialNode, neighbour: SpatialNode, occupied: (cell: GridCoord) => boolean): GridCoord {
+  const [left, bottom, floor] = quiet.position;
+  const right = left + quiet.size[0] - 1;
+  const top = bottom + quiet.size[1] - 1;
+  const targetX = neighbour.position[0] + (neighbour.size[0] - 1) / 2;
+  const targetY = neighbour.position[1] + (neighbour.size[1] - 1) / 2;
 
-  // Inspect successive square borders, comparing true squared distance and then x and y.
-  function consider(i: number, j: number) {
-    const cell: GridCoord = [i, j, floor];
-    const distance = (i - x) ** 2 + (j - y) ** 2;
-    if (occupied(cell)) return;
-    if (distance < bestDistance || (distance === bestDistance && best &&
-      (i < best[0] || (i === best[0] && j < best[1])))) {
-      best = cell;
-      bestDistance = distance;
+  // Try wall-adjacent cells first, then search one grid step farther from the room.
+  for (let gap = 1; ; gap++) {
+    let best: GridCoord | undefined;
+    let bestDistance = Infinity;
+    function consider(x: number, y: number) {
+      const cell: GridCoord = [x, y, floor];
+      if (occupied(cell)) return;
+      // Prefer the free cell facing the other end of the connection.
+      const distance = (x - targetX) ** 2 + (y - targetY) ** 2;
+      if (distance < bestDistance) {
+        best = cell;
+        bestDistance = distance;
+      }
     }
-  }
-  for (let radius = 0; ; radius++) {
-    for (let i = cx - radius; i <= cx + radius; i++) {
-      consider(i, cy - radius);
-      if (radius > 0) consider(i, cy + radius);
+    for (let x = left - gap; x <= right + gap; x++) {
+      const dy = gap - Math.max(left - x, x - right, 0);
+      if (dy === 0) {
+        for (let y = bottom; y <= top; y++) consider(x, y);
+      } else {
+        consider(x, bottom - dy);
+        consider(x, top + dy);
+      }
     }
-    for (let j = cy - radius + 1; j < cy + radius; j++) {
-      consider(cx - radius, j);
-      consider(cx + radius, j);
-    }
-    // After this bound even the closest unvisited cell is farther away.
-    if (best && bestDistance < (radius + 0.5) ** 2) return best;
+    if (best) return best;
   }
 }
 
@@ -72,17 +70,17 @@ export default defineSpatialAlgorithm({
     const operations: SpatialOperation[] = [];
     const name = (id: number) => refs.get(id) ?? '#' + id;
 
-    // Split the last edge on the lowest-ID failure's saved route, then recheck all Quiet rooms.
+    // Split the first edge on the lowest-ID failure's saved route, then recheck all Quiet rooms.
     while (failures.length) {
       const first = failures[0]!;
-      const loud = first.route[first.route.length - 1]!;
-      const before = first.route[first.route.length - 2]!;
-      const index = edges.findIndex(edge => (edge.source === before && edge.target === loud)
-        || (edge.source === loud && edge.target === before));
+      const quiet = byId.get(first.id)!;
+      const neighbour = first.route[1]!;
+      const index = edges.findIndex(edge => (edge.source === quiet.id && edge.target === neighbour)
+        || (edge.source === neighbour && edge.target === quiet.id));
       const edge = edges.splice(index, 1)[0]!;
 
       // Place the buffer on the Quiet room's floor and reserve its cell for this preview.
-      const position = nearestFreeCell(byId.get(before)!, byId.get(loud)!, byId.get(first.id)!.position[2],
+      const position = nearestFreeCell(quiet, byId.get(neighbour)!,
         cell => ctx.nodeAt(cell) !== undefined || reserved.has(cell.join(',')));
       reserved.add(position.join(','));
       const buffer: SpatialNode = { id: next++, function: 'buffer-room', position, size: [1, 1, 1], custom: { noiselevel: moderate } };
@@ -91,7 +89,7 @@ export default defineSpatialAlgorithm({
       const ref = 'buffer-' + (refs.size + 1);
       refs.set(buffer.id, ref);
       operations.push({ op: 'add-node', ref, function: buffer.function, position, custom: buffer.custom });
-      placements.push(`${ref} between ${name(before)} and ${name(loud)}`);
+      placements.push(`${ref} at (${position.join(',')}) by Quiet room #${first.id}`);
 
       // Record each original shortcut once. Splitting a planned edge only revises our copy.
       if (edge.originalId !== undefined) deletions.push(`edge #${edge.originalId} (${name(edge.source)} to ${name(edge.target)})`);
@@ -107,10 +105,16 @@ export default defineSpatialAlgorithm({
         target: refs.get(edge.target) ?? edge.target, relationship: edge.relationship,
         ...(edge.corridor && { corridor: edge.corridor }) });
     }
-    return { kind: 'transformation', operations, summary: [
+    const summary = [
       `Buffers to add: ${refs.size}. ${placements.join('; ')}.`,
       `After Apply, manually delete ${deletions.join(', ')}.`,
       `Predicted to pass after deletion: ${originallyFailed.join(', ')}. Run Quiet room check again to verify.`,
-    ].join(' ') };
+    ].join(' ');
+    if (summary.length <= 2000) return { kind: 'transformation', operations, summary };
+
+    // For a large plan the operation list supplies the buffer positions and replacement links.
+    const short = `Buffers to add: ${refs.size}. See placements in the preview. After Apply, delete original edges ${deletions.map(edge => edge.split(' ')[1]).join(', ')}. Quiet rooms predicted to pass: ${originallyFailed.join(', ')}.`;
+    return { kind: 'transformation', operations, summary: short.length <= 2000 ? short :
+      `Buffers to add: ${refs.size}. See positions in the preview. After Apply, delete the original direct link between the two existing endpoints of each new buffer chain. All ${originallyFailed.length} previously failed Quiet rooms should then pass. Rerun Quiet room check to verify.` };
   },
 });
