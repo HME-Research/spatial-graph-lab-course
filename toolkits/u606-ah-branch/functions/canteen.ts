@@ -5,5 +5,5 @@ export default defineFunction({
   id: 'canteen',
   label: "Canteen",
   colour: '#b75849',
-  custom: { noise_levels: { kind: 'enum', values: ['Quiet', 'Moderate', 'Loud'], default: 'Loud' } },
+  custom: { noiselevel: { kind: 'enum', values: ['Quiet', 'Moderate', 'Loud'], default: 'Loud' } },
 });

@@ -48,8 +48,8 @@ export default defineSpatialAlgorithm({
     const byId = new Map(rooms.map(room => [room.id, room]));
     const edges: PlannedEdge[] = ctx.design.edges.map(edge => ({ ...edge, originalId: edge.id }));
     // Use the project's Noise level field when present, including for newly added buffers.
-    if (!ctx.customFields.nodes.some(item => item.key === 'noise_levels')) {
-      return { kind: 'transformation', operations: [], summary: 'This project needs the Noise levels field (noise_levels).' };
+    if (!ctx.customFields.nodes.some(item => item.key === 'noiselevel')) {
+      return { kind: 'transformation', operations: [], summary: 'This project needs the Noise levels field (noiselevel).' };
     }
     let failures = quietRoomCheck(rooms, edges).filter(result => !result.pass);
     if (!failures.length) return { kind: 'transformation', operations: [], summary: 'No indoor Quiet room failed. No buffers needed.' };
@@ -77,7 +77,7 @@ export default defineSpatialAlgorithm({
       const position = nearestFreeCell(byId.get(before)!, byId.get(loud)!, byId.get(first.id)!.position[2],
         cell => ctx.nodeAt(cell) !== undefined || reserved.has(cell.join(',')));
       reserved.add(position.join(','));
-      const buffer: SpatialNode = { id: next++, function: 'buffer-room', position, size: [1, 1, 1], custom: { noise_levels: 'Moderate' } };
+      const buffer: SpatialNode = { id: next++, function: 'buffer-room', position, size: [1, 1, 1], custom: { noiselevel: 'Moderate' } };
       rooms.push(buffer);
       byId.set(buffer.id, buffer);
       const ref = 'buffer-' + (refs.size + 1);

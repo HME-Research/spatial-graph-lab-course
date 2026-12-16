@@ -4,9 +4,9 @@ Use this toolkit to count graph connections between indoor Quiet rooms and Loud 
 
 ## Room Functions
 
-Every room has one editable field, **Noise levels** (`noise_levels`). Choose Quiet, Moderate or Loud in Properties. Each Function uses its own colour and the app's default façade.
+Every room has one editable field, **Noise levels** (`noiselevel`). Choose Quiet, Moderate or Loud in Properties. Each Function uses its own colour and the app's default façade.
 
-The **Quiet room check** reads the toolkit field by its identifier, `noise_levels`. You can see a project's field identifiers in **Attributes → Nodes**.
+The **Quiet room check** reads the toolkit field by its identifier, `noiselevel`. You can see a project's field identifiers in **Attributes → Nodes**.
 
 | Function | ID | Colour | Default noise |
 |---|---|---|---|

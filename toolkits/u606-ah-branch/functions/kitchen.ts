@@ -5,5 +5,5 @@ export default defineFunction({
   id: 'kitchen',
   label: "Kitchen",
   colour: '#df996f',
-  custom: { noise_levels: { kind: 'enum', values: ['Quiet', 'Moderate', 'Loud'], default: 'Moderate' } },
+  custom: { noiselevel: { kind: 'enum', values: ['Quiet', 'Moderate', 'Loud'], default: 'Moderate' } },
 });

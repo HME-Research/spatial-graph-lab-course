@@ -4,6 +4,6 @@ import { defineToolkit } from '@student-api';
 export default defineToolkit({
   name: 'u606-ah-branch',
   custom: {
-    nodes: { noise_levels: { kind: 'enum', label: 'Noise levels', values: ['Quiet', 'Moderate', 'Loud'] } },
+    nodes: { noiselevel: { kind: 'enum', label: 'Noise levels', values: ['Quiet', 'Moderate', 'Loud'] } },
   },
 });

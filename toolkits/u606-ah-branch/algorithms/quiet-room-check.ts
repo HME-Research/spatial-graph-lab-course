@@ -6,7 +6,7 @@ export default defineDesignAnalysis({
   id: 'quiet-room-check',
   label: 'Quiet room check',
   inputs: [],
-  uses: { functions: ['garden'], nodeFields: ['noise_levels'] },
+  uses: { functions: ['garden'], nodeFields: ['noiselevel'] },
   run({ design, functions }) {
     // Give every indoor Quiet room a verdict in this single result.
     const checks = quietRoomCheck(design.nodes, design.edges);

@@ -5,5 +5,5 @@ export default defineFunction({
   id: 'buffer-room',
   label: "Buffer room",
   colour: '#c4bb79',
-  custom: { noise_levels: { kind: 'enum', values: ['Quiet', 'Moderate', 'Loud'], default: 'Moderate' } },
+  custom: { noiselevel: { kind: 'enum', values: ['Quiet', 'Moderate', 'Loud'], default: 'Moderate' } },
 });

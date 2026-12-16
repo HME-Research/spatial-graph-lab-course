@@ -5,5 +5,5 @@ export default defineFunction({
   id: 'library',
   label: "Library",
   colour: '#476994',
-  custom: { noise_levels: { kind: 'enum', values: ['Quiet', 'Moderate', 'Loud'], default: 'Quiet' } },
+  custom: { noiselevel: { kind: 'enum', values: ['Quiet', 'Moderate', 'Loud'], default: 'Quiet' } },
 });
