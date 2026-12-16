@@ -5,5 +5,5 @@ export default defineFunction({
   id: 'garden',
   label: "Garden",
   colour: '#498149',
-  custom: { noiseLevel: { kind: 'enum', values: ['Quiet', 'Moderate', 'Loud'], default: 'Quiet' } },
+  custom: { noise_levels: { kind: 'enum', values: ['Quiet', 'Moderate', 'Loud'], default: 'Quiet' } },
 });

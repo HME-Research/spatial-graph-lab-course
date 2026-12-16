@@ -5,5 +5,5 @@ export default defineFunction({
   id: 'toilet',
   label: "Toilet",
   colour: '#76b6c5',
-  custom: { noiseLevel: { kind: 'enum', values: ['Quiet', 'Moderate', 'Loud'], default: 'Moderate' } },
+  custom: { noise_levels: { kind: 'enum', values: ['Quiet', 'Moderate', 'Loud'], default: 'Moderate' } },
 });

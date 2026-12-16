@@ -5,5 +5,5 @@ export default defineFunction({
   id: 'storage',
   label: "Storage",
   colour: '#998667',
-  custom: { noiseLevel: { kind: 'enum', values: ['Quiet', 'Moderate', 'Loud'], default: 'Moderate' } },
+  custom: { noise_levels: { kind: 'enum', values: ['Quiet', 'Moderate', 'Loud'], default: 'Moderate' } },
 });

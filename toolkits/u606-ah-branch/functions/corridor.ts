@@ -5,5 +5,5 @@ export default defineFunction({
   id: 'corridor',
   label: "Corridor",
   colour: '#a68f7a',
-  custom: { noiseLevel: { kind: 'enum', values: ['Quiet', 'Moderate', 'Loud'], default: 'Moderate' } },
+  custom: { noise_levels: { kind: 'enum', values: ['Quiet', 'Moderate', 'Loud'], default: 'Moderate' } },
 });

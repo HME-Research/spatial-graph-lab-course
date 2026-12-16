@@ -5,5 +5,5 @@ export default defineFunction({
   id: 'entrance',
   label: "Entrance",
   colour: '#cca263',
-  custom: { noiseLevel: { kind: 'enum', values: ['Quiet', 'Moderate', 'Loud'], default: 'Moderate' } },
+  custom: { noise_levels: { kind: 'enum', values: ['Quiet', 'Moderate', 'Loud'], default: 'Moderate' } },
 });

@@ -5,5 +5,5 @@ export default defineFunction({
   id: 'basketball-court',
   label: "Basketball court",
   colour: '#d37b3e',
-  custom: { noiseLevel: { kind: 'enum', values: ['Quiet', 'Moderate', 'Loud'], default: 'Loud' } },
+  custom: { noise_levels: { kind: 'enum', values: ['Quiet', 'Moderate', 'Loud'], default: 'Loud' } },
 });

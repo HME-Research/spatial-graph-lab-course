@@ -5,5 +5,5 @@ export default defineFunction({
   id: 'swimming-pool',
   label: "Swimming pool",
   colour: '#368f9e',
-  custom: { noiseLevel: { kind: 'enum', values: ['Quiet', 'Moderate', 'Loud'], default: 'Loud' } },
+  custom: { noise_levels: { kind: 'enum', values: ['Quiet', 'Moderate', 'Loud'], default: 'Loud' } },
 });
