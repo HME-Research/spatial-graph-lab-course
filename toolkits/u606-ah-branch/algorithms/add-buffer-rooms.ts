@@ -52,8 +52,12 @@ export default defineSpatialAlgorithm({
     if (!field) {
       return { kind: 'transformation', operations: [], summary: 'This project needs the Noise levels field (noiselevel).' };
     }
-    let failures = quietRoomCheck(rooms, edges).filter(result => !result.pass);
-    if (!failures.length) return { kind: 'transformation', operations: [], summary: 'No indoor Quiet room failed. No buffers needed.' };
+    const allFailures = quietRoomCheck(rooms, edges).filter(result => !result.pass);
+    // A Moderate buffer beside a Loud room will fail too. Never insert another buffer for it.
+    const targets = new Set(allFailures.filter(result => byId.get(result.id)!.function !== 'buffer-room').map(result => result.id));
+    let failures = allFailures.filter(result => targets.has(result.id));
+    if (allFailures.length && !failures.length) return { kind: 'transformation', operations: [], summary: 'Only buffer rooms fail. Adding another Moderate buffer would repeat the same one-step failure.' };
+    if (!failures.length) return { kind: 'transformation', operations: [], summary: 'No indoor Quiet or Moderate room failed. No buffers needed.' };
 
     // Write the middle level in the format accepted by this project's field.
     let moderate: string | number | undefined = 'Moderate';
@@ -97,7 +101,7 @@ export default defineSpatialAlgorithm({
       if (edge.originalId !== undefined) deletions.push(`edge #${edge.originalId} (${name(edge.source)} to ${name(edge.target)})`);
       const { source, target, relationship, corridor } = edge;
       edges.push({ source, target: buffer.id, relationship, corridor }, { source: buffer.id, target, relationship, corridor });
-      failures = quietRoomCheck(rooms, edges).filter(result => !result.pass);
+      failures = quietRoomCheck(rooms, edges).filter(result => !result.pass && targets.has(result.id));
     }
 
     // Emit only the final replacement chains: intermediate shortcuts must never be added.
@@ -110,7 +114,7 @@ export default defineSpatialAlgorithm({
     return { kind: 'transformation', operations, summary: [
       `Buffers to add: ${refs.size}. ${placements.join('; ')}.`,
       `After Apply, manually delete ${deletions.join(', ')}.`,
-      `Predicted to pass after deletion: ${originallyFailed.join(', ')}. Run Quiet room check again to verify.`,
+      `Predicted to pass after deletion: ${originallyFailed.join(', ')}. Moderate buffers beside Loud rooms will fail. Run Quiet room check again to verify.`,
     ].join(' ') };
   },
 });

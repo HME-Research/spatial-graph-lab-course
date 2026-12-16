@@ -46,12 +46,12 @@ export function quietRoomCheck(rooms: readonly Room[], edges: readonly Connectio
   const ordered = [...rooms].sort((a, b) => a.id - b.id);
   // The school records levels as 1, 2 and 3. Other projects use the words Quiet, Moderate and Loud.
   const loud = ordered.filter(room => ['3', 'loud'].includes(String(room.custom.noiselevel).trim().toLowerCase()));
-  const quiet = ordered.filter(room => room.function !== 'garden'
-    && ['1', 'quiet'].includes(String(room.custom.noiselevel).trim().toLowerCase()));
+  const checkedRooms = ordered.filter(room => room.function !== 'garden'
+    && ['1', 'quiet', '2', 'moderate'].includes(String(room.custom.noiselevel).trim().toLowerCase()));
   const links = adjacency(rooms, edges);
 
-  // Check all indoor Quiet rooms, including rooms in disconnected components.
-  return quiet.map(room => {
+  // Check all indoor Quiet or Moderate rooms, including rooms in disconnected components.
+  return checkedRooms.map(room => {
     const { distance, parent } = breadthFirst(links, room.id);
     let steps = Infinity;
     let nearest: number | undefined;
@@ -65,11 +65,12 @@ export function quietRoomCheck(rooms: readonly Room[], edges: readonly Connectio
 
     // For a failure, trace its shortest route backwards and put it in travel order.
     const route: number[] = [];
-    if (steps < 3 && nearest !== undefined) {
+    const pass = steps >= 2;
+    if (!pass && nearest !== undefined) {
       for (let id = nearest; id !== room.id; id = parent.get(id)!) route.push(id);
       route.push(room.id);
       route.reverse();
     }
-    return { id: room.id, steps, nearest, route, pass: steps >= 3 };
+    return { id: room.id, steps, nearest, route, pass };
   });
 }
