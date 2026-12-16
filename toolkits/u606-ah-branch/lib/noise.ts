@@ -44,9 +44,10 @@ export function breadthFirst(links: Map<number, number[]>, start: number) {
 export function quietRoomCheck(rooms: readonly Room[], edges: readonly Connection[]) {
   // Sort once so equally near Loud rooms and failed Quiet rooms use the lowest ID.
   const ordered = [...rooms].sort((a, b) => a.id - b.id);
-  const loud = ordered.filter(room => room.custom.noiselevel === 'Loud');
-  const quiet = ordered.filter(room => room.custom.noiselevel === 'Quiet'
-    && room.function !== 'garden');
+  // The school records levels as 1, 2 and 3. Other projects use the words Quiet, Moderate and Loud.
+  const loud = ordered.filter(room => ['3', 'loud'].includes(String(room.custom.noiselevel).trim().toLowerCase()));
+  const quiet = ordered.filter(room => room.function !== 'garden'
+    && ['1', 'quiet'].includes(String(room.custom.noiselevel).trim().toLowerCase()));
   const links = adjacency(rooms, edges);
 
   // Check all indoor Quiet rooms, including rooms in disconnected components.

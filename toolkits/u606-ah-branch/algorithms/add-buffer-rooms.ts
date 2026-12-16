@@ -48,11 +48,19 @@ export default defineSpatialAlgorithm({
     const byId = new Map(rooms.map(room => [room.id, room]));
     const edges: PlannedEdge[] = ctx.design.edges.map(edge => ({ ...edge, originalId: edge.id }));
     // Use the project's Noise level field when present, including for newly added buffers.
-    if (!ctx.customFields.nodes.some(item => item.key === 'noiselevel')) {
+    const field = ctx.customFields.nodes.find(item => item.key === 'noiselevel');
+    if (!field) {
       return { kind: 'transformation', operations: [], summary: 'This project needs the Noise levels field (noiselevel).' };
     }
     let failures = quietRoomCheck(rooms, edges).filter(result => !result.pass);
     if (!failures.length) return { kind: 'transformation', operations: [], summary: 'No indoor Quiet room failed. No buffers needed.' };
+
+    // Write the middle level in the format accepted by this project's field.
+    let moderate: string | number | undefined = 'Moderate';
+    if (field.kind === 'number') moderate = 2;
+    if (field.kind === 'text' && rooms.some(room => ['1', '2', '3'].includes(String(room.custom.noiselevel).trim()))) moderate = '2';
+    if (field.kind === 'enum') moderate = field.values?.find(value => ['2', 'moderate'].includes(value.trim().toLowerCase()));
+    if (moderate === undefined) return { kind: 'transformation', operations: [], summary: 'Add a Moderate or 2 choice to Noise levels before placing buffers.' };
 
     // Temporary numbers keep planned rooms in creation order. Only refs are sent to the app.
     const originallyFailed = failures.map(result => '#' + result.id);
@@ -77,7 +85,7 @@ export default defineSpatialAlgorithm({
       const position = nearestFreeCell(byId.get(before)!, byId.get(loud)!, byId.get(first.id)!.position[2],
         cell => ctx.nodeAt(cell) !== undefined || reserved.has(cell.join(',')));
       reserved.add(position.join(','));
-      const buffer: SpatialNode = { id: next++, function: 'buffer-room', position, size: [1, 1, 1], custom: { noiselevel: 'Moderate' } };
+      const buffer: SpatialNode = { id: next++, function: 'buffer-room', position, size: [1, 1, 1], custom: { noiselevel: moderate } };
       rooms.push(buffer);
       byId.set(buffer.id, buffer);
       const ref = 'buffer-' + (refs.size + 1);
