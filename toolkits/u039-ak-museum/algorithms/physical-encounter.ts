@@ -24,13 +24,16 @@ export default defineDesignAnalysis({
       const percent = (score: number) => (score * 100).toFixed(2);
 
       // Compare before rounding, allowing for tiny differences in floating-point sums.
-      const idsAt = (score: number) => [...scores]
-        .filter(([, value]) => Math.abs(value - score) < 1e-12)
-        .map(([id]) => id).join(', ');
+      const galleriesAt = (score: number) => {
+        const ids = [...scores]
+          .filter(([, value]) => Math.abs(value - score) < 1e-12)
+          .map(([id]) => id);
+        return (ids.length === 1 ? 'Gallery ' : 'Galleries ') + ids.join(', ');
+      };
       rows.push(
-        'Mean Betweenness Centrality ' + percent(mean) + '%',
-        'Highest Betweenness ' + percent(highest) + '% (IDs ' + idsAt(highest) + ')',
-        'Lowest Betweenness ' + percent(lowest) + '% (IDs ' + idsAt(lowest) + ')',
+        'Mean: ' + percent(mean) + '%',
+        'Max: ' + percent(highest) + '% (' + galleriesAt(highest) + ')',
+        'Min: ' + percent(lowest) + '% (' + galleriesAt(lowest) + ')',
       );
 
       // Keep graph percentages numeric so the app uses its light-to-dark gradient.
@@ -39,6 +42,7 @@ export default defineDesignAnalysis({
       rows.push('Betweenness unavailable (no reachable pairs of other galleries)');
     }
     if (excluded.size) rows.push('Excluded unreachable pairs ' + [...excluded].join(', '));
-    return { kind: 'analysis', text: rows.join(' | '), nodeValues };
+    // Separate the rows with a plain-text Unicode line separator.
+    return { kind: 'analysis', text: rows.join('\u2028'), nodeValues };
   },
 });
