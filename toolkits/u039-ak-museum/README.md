@@ -21,7 +21,7 @@ Choose **Analyse → Network**. The shortest complete tour starts at the entranc
 - **Tour Steps** counts every movement along a walkable resolved connection, including corridors, staircases and other common spaces.
 - **Gallery Revisits** counts gallery arrivals after the first on this same route. Walking out and back to a single gallery through a corridor gives four steps, two repeats and zero gallery revisits.
 
-The repeat count describes the selected shortest tour. Another tour may have fewer repeats. The app highlights all used edges in one colour. Repeated edge IDs appear with their total uses (7×2 means edge 7 twice). Other highlighted edges were used once. Gallery colours show total visits. Long text may be shortened by the display limit.
+The repeat count describes the selected shortest tour. Another tour may have fewer repeats. The app has one edge highlight colour, so only repeated connections are highlighted. The panel lists their endpoint room IDs and total traversals. For example, **8–9: 2 visits** means two crossings in either direction combined, contributing one repeat. Gallery colours show total visits. Long text may be shortened by the display limit.
 
 ## 02-B Exhibition Adaptability
 

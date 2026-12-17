@@ -22,10 +22,12 @@ export default defineDesignAnalysis({
       if (visits[id] !== undefined) visits[id]++;
     }
 
-    // The app has one edge highlight style. List the exceptions to single use.
-    const repeated = [...chosen.counts].filter(([, n]) => n > 1).map(([id,n]) => id + '×' + n);
+    // Reserve the single highlight colour for repeats and label each pair by room ID.
+    const repeated = m.edges.filter(edge => (chosen.counts.get(edge.id) ?? 0) > 1);
+    const labels = repeated.map(({ id, source, target }) =>
+      `${Math.min(source, target)}–${Math.max(source, target)}: ${chosen.counts.get(id)} visits`);
     const text = `Repeated Connections: ${chosen.repeats}. Tour Steps: ${chosen.steps}. Gallery Revisits: ${chosen.revisits}. ` +
-      `Repeated edges (ID×uses): ${repeated.join(', ') || 'none'}. Route: ${chosen.route.join('→')}`;
-    return { ...card(text, chosen.repeats, undefined, [...chosen.counts.keys()]), nodeValues: visits };
+      `Repeated pairs: ${labels.join(', ') || 'none'}. Route: ${chosen.route.join('→')}`;
+    return { ...card(text, chosen.repeats, undefined, repeated.map(edge => edge.id)), nodeValues: visits };
   },
 });

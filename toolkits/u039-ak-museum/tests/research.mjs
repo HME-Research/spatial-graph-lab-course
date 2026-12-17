@@ -101,7 +101,7 @@ const direct = circulation.run(trade);
 check(direct.value === 2 && direct.text.includes('Tour Steps: 4. Gallery Revisits: 1.') && direct.highlightEdges.length === 2, 'steps first');
 trade.design.edges.push({id:6,source:3,target:1,custom:{}});
 const shorter = circulation.run(trade);
-check(shorter.value === 0 && shorter.text.includes('Steps: 3.') && shorter.highlightEdges.length === 3, 'steps break ties');
+check(shorter.value === 0 && shorter.text.includes('Steps: 3.') && shorter.highlightEdges.length === 0, 'no repeats to highlight');
 
 // A single gallery beyond common rooms has no gallery revisits but repeats every link.
 const spur = layout(3);
@@ -109,7 +109,7 @@ spur.design.nodes[1].function = 'corridor';
 spur.design.nodes[2].function = 'landing';
 const out = circulation.run(spur);
 check(out.value === 3 && out.text.includes('Tour Steps: 6. Gallery Revisits: 0.'), 'common spaces');
-check(out.text.includes('1×2, 2×2, 3×2'), 'reverse traversal counts');
+check(out.text.includes('1–2: 2 visits, 2–3: 2 visits, 3–4: 2 visits'), 'reverse traversal counts');
 const door = run(spur,'Circulation','1');
 check(door.operations[0]?.target === 4 && door.summary.includes('After: 1 repeated traversals'), 'zero revisits can improve');
 
@@ -118,7 +118,7 @@ const approach = layout();
 approach.design.nodes[1].function = 'corridor';
 approach.design.edges.push({id:5,source:5,target:2,custom:{}});
 const mixed = circulation.run(approach);
-check(mixed.value === 1 && mixed.highlightEdges.length === 5 && mixed.text.includes('1×2.'), 'single and repeated edges');
+check(mixed.value === 1 && mixed.highlightEdges.join() === '1' && mixed.text.includes('1–2: 2 visits.'), 'only repeated edge highlighted');
 approach.design.edges.reverse();
 check(circulation.run(approach).text === mixed.text, 'stable tour across input order');
 check(run(approach,'Minimum Intervention','1').operations.length === 0, 'one door cannot improve both');
