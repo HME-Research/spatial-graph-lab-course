@@ -11,13 +11,23 @@ Compare Design A (interconnected galleries) and Design B (two-storey atrium) und
 ## Open an existing museum
 
 1. Run `npm run dev` and open http://localhost:5173/?toolkit=u039-ak-museum.
-2. Open your museum project. In **Attributes**, choose **Add toolkit attributes** if Sealable is missing under Edges. This merges missing definitions and keeps existing values. Avoid **Reset to toolkit attributes**. Repeat for separate projects. Scenarios in one project share the definitions.
+2. Open your museum project. In **Attributes**, choose **Add toolkit attributes** if Connectable is missing under Nodes or Walkable or Sealable is missing under Edges. This merges missing definitions and keeps existing values. Avoid **Reset to toolkit attributes**. Repeat for separate projects. Scenarios in one project share the definitions.
 3. Select each relationship in Properties. Leave **Walkable** on for passages and stairs. Turn it off for geometry-only atrium openings. Leave **Sealable** on if the connection can be temporarily closed. Turn it off for an opening that would require construction to close. A passage can be walkable and unsealable.
-4. Select the entrance for **Analyse → Node → 01 Spatial Depth**. The ten other analyses are under **Analyse → Network**. **Analyse → Queries → Partition Viewer** shows an individual pattern. Use the same entrance and assumptions for each comparison.
+4. Select the entrance for **Analyse → Node → 01 Spatial Depth**. The twelve network analyses are under **Analyse → Network**. **Analyse → Queries → Partition Viewer** shows an individual pattern. Use the same entrance and assumptions for each comparison.
 
-Both edge fields default to true. Each resolved direct or routed Access or Open edge is one two-way step unless Walkable is explicitly false. Unresolved edges are excluded. Distance counts edges, regardless of corridor length. Sealable affects exhibition partitions and measures derived from them. All changes to access are simulated in memory. Geometry and stored edges stay intact.
+Both edge fields default to true. Each resolved direct or routed Access or Open edge is one two-way step unless Walkable is explicitly false. Unresolved edges are excluded. Distance counts edges, regardless of corridor length. Sealable affects exhibition partitions and measures derived from them. Analyses simulate changes in memory. Only applying the new transformation adds a stored edge.
 
-The toolkit recognises Gallery (`gallery`) and Entrance (`entrance`) by ID. Atrium (`atrium`), Staircase (`landing`) and Corridor (`corridor`) are common spaces. The entrance also acts as common space. The original colours, IDs and `visibleSpaces` field remain. No analysis reads visibility. There is no default design or transformation.
+The toolkit recognises Gallery (`gallery`) and Entrance (`entrance`) by ID. Atrium (`atrium`), Staircase (`landing`) and Corridor (`corridor`) are common spaces. The entrance also acts as common space. The original colours, IDs and `visibleSpaces` field remain. No analysis reads visibility. There is no default design.
+
+## One Door, Maximum Impact
+
+How much can one new door improve accessibility? Run these tools in the app for each scenario. They include all rooms and use the same BFS and Walkable rules as Spatial Depth.
+
+1. **Analyse → Network → 02-A — Spatial Efficiency** gives the mean and maximum shortest distance across reachable unordered room pairs. Each pair counts once. Record reachable and unreachable counts too.
+2. **Analyse → Network → 02-B — Missing Link Potential** tests each pair of Connectable rooms sharing a wall without an existing relationship. Connectable defaults to true. Turn it off to exclude a room from new doors without changing existing routes. Floor-only contact is excluded. The highlighted pair gives the smallest new mean. Gain is the original value minus the new value. Long tie lists show a count and examples.
+3. **Transform → 03 — Add Optimal Connection** previews one Access edge only when the mean falls. Equal means favour a smaller new maximum, then lower numeric room IDs. Apply it in a comparison scenario and rerun 02-A. Keep the original scenario for comparison.
+
+A shortest route either keeps its old path or crosses the proposed door once in either direction. The calculation takes the shortest of those three possibilities. Joining disconnected groups changes which pairs enter the mean. Without a reachable baseline pair, the gain is undefined and no door is added. Check the proposed opening in plan for construction feasibility.
 
 ## Circulation
 
@@ -82,6 +92,8 @@ node toolkits/u039-ak-museum/tests/change.mjs
 node toolkits/u039-ak-museum/tests/exhibitions.mjs
 node toolkits/u039-ak-museum/tests/circulation.mjs
 node toolkits/u039-ak-museum/tests/walkable.mjs
+# Use Vite to resolve the app imports in the connectivity tests.
+node --input-type=module -e "import {createServer} from 'vite'; const s=await createServer({server:{middlewareMode:true,hmr:false,watch:null},optimizeDeps:{noDiscovery:true}}); try {await s.ssrLoadModule('/toolkits/u039-ak-museum/tests/connectivity.mjs');} finally {await s.close()}"
 npm run check:toolkit -- -t u039-ak-museum
 npm run typecheck
 ```
