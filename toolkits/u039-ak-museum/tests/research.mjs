@@ -100,7 +100,7 @@ trade.design.edges.push({id:5,source:5,target:1,custom:{}});
 const direct = circulation.run(trade);
 check(direct.value === 2 && direct.text.includes('Tour Steps: 4. Gallery Revisits: 1.') && direct.highlightEdges.length === 2, 'steps first');
 trade.design.edges.push({id:6,source:3,target:1,custom:{}});
-const shorter = circulation.run(trade);
+const shorter = circulation.run({...trade, inputs:[2]});
 check(shorter.value === 0 && shorter.text.includes('Steps: 3.') && shorter.highlightEdges.length === 0, 'no repeats to highlight');
 
 // A single gallery beyond common rooms has no gallery revisits but repeats every link.
@@ -117,7 +117,12 @@ check(door.operations[0]?.target === 4 && door.summary.includes('After: 1 repeat
 const approach = layout();
 approach.design.nodes[1].function = 'corridor';
 approach.design.edges.push({id:5,source:5,target:2,custom:{}});
-const mixed = circulation.run(approach);
+const mixed = circulation.run({...approach, inputs:[2]});
+const complete = circulation.run({...approach, inputs:[1]});
+check(JSON.stringify(complete) === JSON.stringify(circulation.run(approach)), 'complete tour by default');
+check(complete.highlightEdges.length === 5, 'all five tour connections highlighted');
+check(JSON.stringify({...complete, highlightEdges:mixed.highlightEdges}) === JSON.stringify(mixed),
+  'only the edge highlights change between modes');
 check(mixed.value === 1 && mixed.highlightEdges.join() === '1' && mixed.text.includes('1–2: 2 visits.'), 'only repeated edge highlighted');
 approach.design.edges.reverse();
 check(circulation.run(approach).text === mixed.text, 'stable tour across input order');

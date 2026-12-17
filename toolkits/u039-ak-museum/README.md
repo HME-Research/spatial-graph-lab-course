@@ -15,13 +15,15 @@ Select a room under **Analyse → Node**. Breadth-first search counts one step f
 
 ## 02-A Circulation
 
-Choose **Analyse → Network**. The shortest complete tour starts at the entrance, visits every gallery and returns to the entrance. Equal lengths favour fewer gallery revisits, then discovery order using ascending edge IDs.
+Choose **Analyse → Queries → 02-A Circulation**. Enter **1** for **Complete Tour** (default) to highlight every connection used, or **2** for **Repeated Connections** to highlight only connections used at least twice. Both modes show the same route, results and gallery colours.
+
+The shortest complete tour starts at the entrance, visits every gallery and returns to the entrance. Equal lengths favour fewer gallery revisits, then discovery order using ascending edge IDs.
 
 - **Repeated Connections** is the main result. Subtract the number of distinct connections used from Tour Steps. Each use after the first counts, including reverse travel. A connection used three times contributes two repeats.
 - **Tour Steps** counts every movement along a walkable resolved connection, including corridors, staircases and other common spaces.
 - **Gallery Revisits** counts gallery arrivals after the first on this same route. Walking out and back to a single gallery through a corridor gives four steps, two repeats and zero gallery revisits.
 
-The repeat count describes the selected shortest tour. Another tour may have fewer repeats. The app has one edge highlight colour, so only repeated connections are highlighted. The panel lists their endpoint room IDs and total traversals. For example, **8–9: 2 visits** means two crossings in either direction combined, contributing one repeat. Gallery colours show total visits. Long text may be shortened by the display limit.
+The repeat count describes the selected shortest tour. Another tour may have fewer repeats. The panel lists repeated connections by endpoint room IDs and total traversals. For example, **8–9: 2 visits** means two crossings in either direction combined, contributing one repeat. Gallery colours show total visits. Long text may be shortened by the display limit.
 
 ## 02-B Exhibition Adaptability
 
