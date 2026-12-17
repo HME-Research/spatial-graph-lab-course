@@ -18,7 +18,8 @@ Enter visible room IDs such as `2, 5, 8` in each source room's **Visible spaces*
 
 - **Node → 01 Spatial Depth** starts at the selected room. Breadth-first search assigns the fewest steps from that room. Unreachable rooms have no depth. Use the entrance for both comparisons.
 - **Network → 02-A Physical Encounter** colours each gallery by its mean share of shortest paths between reachable pairs of other galleries. Equal paths split credit. No eligible pairs means unavailable. A four-gallery ring gives 1/6 each.
-- **Network → 02-B Visual Discovery** colours galleries by the number of spaces with a view into them. For each directed view the gap is physical depth minus one. A gap of zero means direct graph access. Unreachable views are listed separately.
+- **Network → 02-B1 Visual Exposure** colours galleries by the number of spaces with a view into them. The mean includes galleries with zero views.
+- **Network → 02-B2 Visual–Physical Gap** averages physical depth minus one across reachable directed views, including zero for direct connections. It shows the number of unreachable views separately. Highlighted rooms are endpoints of maximum-gap views. Arrows in the text show the direction. Both analyses shorten long lists with a count of omitted entries to fit the 300-character panel limit.
 - **Network → 02-C Circulation Diversity** counts gallery orders that return to the entrance. Depth-first search keeps one path through common spaces to each next gallery because visiting it resets the common-space record. Backtracking tries all gallery orders, including reversals. After 500,000 search calls the count is withheld if unfinished. A central atrium serving four galleries and an entrance gives 24 orders.
 
 No default design is included. Discovery Enhancement is reserved for a later stage.
