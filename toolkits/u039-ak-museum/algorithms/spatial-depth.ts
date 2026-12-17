@@ -1,0 +1,23 @@
+import { defineDesignAnalysis } from '@student-api';
+import { physicalGraph, bfs } from '../lib/graph';
+
+export default defineDesignAnalysis({
+  id: 'spatial-depth',
+  label: '01 Spatial Depth',
+  inputs: [{ kind: 'node', label: 'Starting space' }],
+  run(ctx) {
+    // Count direct and routed relationships as one step each.
+    const graph = physicalGraph(ctx.design, id => ctx.metrics.value('resolution-status', id));
+    const start = ctx.inputs[0];
+    if (start === undefined || !graph.has(start)) return { kind: 'analysis', text: 'Select a starting space.' };
+    const { depth } = bfs(graph, start);
+    // Name every room tied for the greatest reachable depth.
+    const maximum = Math.max(...depth.values());
+    const deepest = ctx.design.nodes.filter(room => depth.get(room.id) === maximum)
+      .map(room => (ctx.functions.find(f => f.id === room.function)?.label ?? room.function) + ' ' + room.id);
+    return {
+      kind: 'analysis', nodeValues: Object.fromEntries(depth),
+      text: 'Deepest (' + maximum + ' steps) ' + deepest.join(', ') + '. Unreachable ' + (graph.size - depth.size),
+    };
+  },
+});

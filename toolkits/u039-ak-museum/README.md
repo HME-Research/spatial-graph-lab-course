@@ -1,0 +1,24 @@
+# Designing for Discovery
+
+**Exploring Physical and Visual Connectivity in Museum Layouts**
+
+Final Skills Assignment toolkit `u039-ak-museum`
+
+How can the spatial configuration of museums encourage diverse exploration while reducing missed opportunities to discover galleries and unnecessary revisits?
+
+Compare **A · Interconnected Galleries** (one floor) and **B · Atrium-based Galleries** (two floors) with eight galleries each. The analyses describe spatial opportunities. They cannot predict visitor behaviour.
+
+## Drawing a museum
+
+Run `npm run dev`, open http://localhost:5173/?toolkit=u039-ak-museum and choose **Create project** with this toolkit. Draw one Entrance, exhibition rooms as Gallery and shared spaces as Atrium or Landing. Each direct or routed Access or Open relationship counts as one step in both directions. Check unresolved links before comparing designs because they are excluded.
+
+Enter visible room IDs such as `2, 5, 8` in each source room's **Visible spaces** field. Leave it blank for no views. Each direction is independent. Duplicate and self references are ignored. Unknown IDs and malformed entries appear in the results.
+
+## Reading Analyse
+
+- **Node → 01 Spatial Depth** starts at the selected room. Breadth-first search assigns the fewest steps from that room. Unreachable rooms have no depth. Use the entrance for both comparisons.
+- **Network → 02-A Physical Encounter** colours each gallery by its mean share of shortest paths between reachable pairs of other galleries. Equal paths split credit. No eligible pairs means unavailable. A four-gallery ring gives 1/6 each.
+- **Network → 02-B Visual Discovery** colours galleries by the number of spaces with a view into them. For each directed view the gap is physical depth minus one. A gap of zero means direct graph access. Unreachable views are listed separately.
+- **Network → 02-C Circulation Diversity** counts gallery orders that return to the entrance. Depth-first search keeps one path through common spaces to each next gallery because visiting it resets the common-space record. Backtracking tries all gallery orders, including reversals. After 500,000 search calls the count is withheld if unfinished. A central atrium serving four galleries and an entrance gives 24 orders.
+
+No default design is included. Discovery Enhancement is reserved for a later stage.
