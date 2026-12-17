@@ -1,0 +1,365 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "name": "A · Courtyard Gallery",
+    "description": "The entry lounge faces the courtyard. Visitors enter the WC from the lounge, beside the recessed entrance. Galleries C, D and E are each 144 m²."
+  },
+  "nodes": [
+    {
+      "id": 1,
+      "function": "entrance",
+      "position": [
+        4,
+        0,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Recessed entry",
+        "publicAccess": true,
+        "hasSeating": false,
+        "canSplit": false
+      }
+    },
+    {
+      "id": 2,
+      "function": "rest",
+      "position": [
+        4,
+        1,
+        0
+      ],
+      "size": [
+        4,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Entry lounge",
+        "publicAccess": true,
+        "hasSeating": true,
+        "canSplit": false
+      }
+    },
+    {
+      "id": 3,
+      "function": "gallery",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        4,
+        3,
+        1
+      ],
+      "custom": {
+        "roomName": "Gallery A",
+        "publicAccess": true,
+        "hasSeating": false,
+        "canSplit": true
+      }
+    },
+    {
+      "id": 4,
+      "function": "gallery",
+      "position": [
+        0,
+        3,
+        0
+      ],
+      "size": [
+        4,
+        3,
+        1
+      ],
+      "custom": {
+        "roomName": "Gallery B",
+        "publicAccess": true,
+        "hasSeating": false,
+        "canSplit": true
+      }
+    },
+    {
+      "id": 5,
+      "function": "gallery",
+      "position": [
+        0,
+        6,
+        0
+      ],
+      "size": [
+        4,
+        4,
+        1
+      ],
+      "custom": {
+        "roomName": "Gallery C",
+        "publicAccess": true,
+        "hasSeating": false,
+        "canSplit": true
+      }
+    },
+    {
+      "id": 6,
+      "function": "gallery",
+      "position": [
+        4,
+        6,
+        0
+      ],
+      "size": [
+        4,
+        4,
+        1
+      ],
+      "custom": {
+        "roomName": "Gallery D",
+        "publicAccess": true,
+        "hasSeating": false,
+        "canSplit": true
+      }
+    },
+    {
+      "id": 7,
+      "function": "gallery",
+      "position": [
+        8,
+        6,
+        0
+      ],
+      "size": [
+        4,
+        4,
+        1
+      ],
+      "custom": {
+        "roomName": "Gallery E",
+        "publicAccess": true,
+        "hasSeating": false,
+        "canSplit": true
+      }
+    },
+    {
+      "id": 8,
+      "function": "gallery",
+      "position": [
+        8,
+        3,
+        0
+      ],
+      "size": [
+        4,
+        3,
+        1
+      ],
+      "custom": {
+        "roomName": "Gallery F",
+        "publicAccess": true,
+        "hasSeating": false,
+        "canSplit": true
+      }
+    },
+    {
+      "id": 9,
+      "function": "gallery",
+      "position": [
+        8,
+        0,
+        0
+      ],
+      "size": [
+        4,
+        3,
+        1
+      ],
+      "custom": {
+        "roomName": "Gallery G",
+        "publicAccess": true,
+        "hasSeating": false,
+        "canSplit": true
+      }
+    },
+    {
+      "id": 10,
+      "function": "wc",
+      "position": [
+        6,
+        0,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Visitor WC",
+        "publicAccess": true,
+        "hasSeating": false,
+        "canSplit": false
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": 1,
+      "source": 1,
+      "target": 2,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "source": 2,
+      "target": 3,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "source": 3,
+      "target": 4,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "source": 4,
+      "target": 5,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "source": 5,
+      "target": 6,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "source": 6,
+      "target": 7,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "source": 7,
+      "target": 8,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 8,
+      "source": 8,
+      "target": 9,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 9,
+      "source": 9,
+      "target": 2,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 10,
+      "source": 2,
+      "target": 10,
+      "relationship": "access",
+      "custom": {}
+    }
+  ],
+  "nextNodeId": 11,
+  "nextEdgeId": 11,
+  "diagram": {
+    "positions": {
+      "1": [
+        180,
+        480
+      ],
+      "2": [
+        270,
+        355
+      ],
+      "3": [
+        90,
+        355
+      ],
+      "4": [
+        90,
+        210
+      ],
+      "5": [
+        90,
+        65
+      ],
+      "6": [
+        270,
+        65
+      ],
+      "7": [
+        450,
+        65
+      ],
+      "8": [
+        450,
+        210
+      ],
+      "9": [
+        450,
+        355
+      ],
+      "10": [
+        360,
+        480
+      ]
+    }
+  },
+  "settings": {
+    "styleBy": "function",
+    "styles": {
+      "function": {
+        "groups": [
+          {
+            "value": "entrance",
+            "look": {
+              "windowFraction": 0,
+              "roof": "flat",
+              "walls": "open"
+            }
+          },
+          {
+            "value": "rest",
+            "look": {
+              "windowFraction": 0.38,
+              "roof": "flat"
+            }
+          },
+          {
+            "value": "gallery",
+            "look": {
+              "windowFraction": 0,
+              "roof": "flat"
+            }
+          },
+          {
+            "value": "wc",
+            "look": {
+              "windowFraction": 0,
+              "roof": "flat"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

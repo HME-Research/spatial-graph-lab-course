@@ -1,0 +1,648 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "name": "B · Atrium Museum",
+    "description": "One stair hall spans both levels. On the ground floor it opens to the seated atrium. On the upper level it connects Galleries G and L."
+  },
+  "nodes": [
+    {
+      "id": 1,
+      "function": "entrance",
+      "position": [
+        4,
+        -1,
+        0
+      ],
+      "size": [
+        3,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Entrance canopy",
+        "publicAccess": true,
+        "hasSeating": false,
+        "canSplit": false
+      }
+    },
+    {
+      "id": 2,
+      "function": "foyer",
+      "position": [
+        4,
+        0,
+        0
+      ],
+      "size": [
+        3,
+        5,
+        1
+      ],
+      "custom": {
+        "roomName": "Ticket foyer",
+        "publicAccess": true,
+        "hasSeating": false,
+        "canSplit": false
+      }
+    },
+    {
+      "id": 3,
+      "function": "atrium",
+      "position": [
+        4,
+        5,
+        0
+      ],
+      "size": [
+        5,
+        6,
+        2
+      ],
+      "custom": {
+        "roomName": "Seated atrium",
+        "publicAccess": true,
+        "hasSeating": true,
+        "canSplit": false
+      }
+    },
+    {
+      "id": 4,
+      "function": "gallery",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        4,
+        6,
+        1
+      ],
+      "custom": {
+        "roomName": "Gallery A",
+        "publicAccess": true,
+        "hasSeating": false,
+        "canSplit": true
+      }
+    },
+    {
+      "id": 5,
+      "function": "gallery",
+      "position": [
+        0,
+        6,
+        0
+      ],
+      "size": [
+        4,
+        3,
+        1
+      ],
+      "custom": {
+        "roomName": "Gallery B",
+        "publicAccess": true,
+        "hasSeating": false,
+        "canSplit": true
+      }
+    },
+    {
+      "id": 6,
+      "function": "gallery",
+      "position": [
+        0,
+        9,
+        0
+      ],
+      "size": [
+        4,
+        4,
+        1
+      ],
+      "custom": {
+        "roomName": "Gallery C",
+        "publicAccess": true,
+        "hasSeating": false,
+        "canSplit": true
+      }
+    },
+    {
+      "id": 7,
+      "function": "gallery",
+      "position": [
+        9,
+        9,
+        0
+      ],
+      "size": [
+        5,
+        4,
+        1
+      ],
+      "custom": {
+        "roomName": "Gallery D",
+        "publicAccess": true,
+        "hasSeating": false,
+        "canSplit": true
+      }
+    },
+    {
+      "id": 8,
+      "function": "gallery",
+      "position": [
+        9,
+        6,
+        0
+      ],
+      "size": [
+        5,
+        3,
+        1
+      ],
+      "custom": {
+        "roomName": "Gallery E",
+        "publicAccess": true,
+        "hasSeating": false,
+        "canSplit": true
+      }
+    },
+    {
+      "id": 9,
+      "function": "gallery",
+      "position": [
+        9,
+        0,
+        0
+      ],
+      "size": [
+        5,
+        6,
+        1
+      ],
+      "custom": {
+        "roomName": "Gallery F",
+        "publicAccess": true,
+        "hasSeating": false,
+        "canSplit": true
+      }
+    },
+    {
+      "id": 10,
+      "function": "stair",
+      "position": [
+        4,
+        11,
+        0
+      ],
+      "size": [
+        5,
+        2,
+        2
+      ],
+      "custom": {
+        "roomName": "Main stair",
+        "publicAccess": true,
+        "hasSeating": false,
+        "canSplit": false
+      }
+    },
+    {
+      "id": 12,
+      "function": "gallery",
+      "position": [
+        0,
+        7,
+        1
+      ],
+      "size": [
+        4,
+        6,
+        1
+      ],
+      "custom": {
+        "roomName": "Gallery G",
+        "publicAccess": true,
+        "hasSeating": false,
+        "canSplit": true
+      }
+    },
+    {
+      "id": 13,
+      "function": "gallery",
+      "position": [
+        0,
+        0,
+        1
+      ],
+      "size": [
+        4,
+        7,
+        1
+      ],
+      "custom": {
+        "roomName": "Gallery H",
+        "publicAccess": true,
+        "hasSeating": false,
+        "canSplit": true
+      }
+    },
+    {
+      "id": 14,
+      "function": "gallery",
+      "position": [
+        4,
+        0,
+        1
+      ],
+      "size": [
+        5,
+        5,
+        1
+      ],
+      "custom": {
+        "roomName": "Gallery I",
+        "publicAccess": true,
+        "hasSeating": false,
+        "canSplit": true
+      }
+    },
+    {
+      "id": 15,
+      "function": "gallery",
+      "position": [
+        9,
+        0,
+        1
+      ],
+      "size": [
+        5,
+        3,
+        1
+      ],
+      "custom": {
+        "roomName": "Gallery J",
+        "publicAccess": true,
+        "hasSeating": false,
+        "canSplit": true
+      }
+    },
+    {
+      "id": 16,
+      "function": "gallery",
+      "position": [
+        9,
+        3,
+        1
+      ],
+      "size": [
+        5,
+        5,
+        1
+      ],
+      "custom": {
+        "roomName": "Gallery K",
+        "publicAccess": true,
+        "hasSeating": false,
+        "canSplit": true
+      }
+    },
+    {
+      "id": 17,
+      "function": "gallery",
+      "position": [
+        9,
+        8,
+        1
+      ],
+      "size": [
+        5,
+        5,
+        1
+      ],
+      "custom": {
+        "roomName": "Gallery L",
+        "publicAccess": true,
+        "hasSeating": false,
+        "canSplit": true
+      }
+    },
+    {
+      "id": 18,
+      "function": "cloaks",
+      "position": [
+        7,
+        0,
+        0
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Cloakroom",
+        "publicAccess": true,
+        "hasSeating": false,
+        "canSplit": false
+      }
+    },
+    {
+      "id": 19,
+      "function": "wc",
+      "position": [
+        7,
+        2,
+        0
+      ],
+      "size": [
+        2,
+        3,
+        1
+      ],
+      "custom": {
+        "roomName": "Visitor WC",
+        "publicAccess": true,
+        "hasSeating": false,
+        "canSplit": false
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": 1,
+      "source": 1,
+      "target": 2,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "source": 2,
+      "target": 3,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "source": 3,
+      "target": 4,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "source": 4,
+      "target": 5,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "source": 5,
+      "target": 6,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "source": 6,
+      "target": 3,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "source": 3,
+      "target": 7,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 8,
+      "source": 7,
+      "target": 8,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 9,
+      "source": 8,
+      "target": 9,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 10,
+      "source": 9,
+      "target": 3,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 11,
+      "source": 3,
+      "target": 10,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 13,
+      "source": 10,
+      "target": 12,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 14,
+      "source": 12,
+      "target": 13,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 15,
+      "source": 13,
+      "target": 14,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 16,
+      "source": 14,
+      "target": 15,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 17,
+      "source": 15,
+      "target": 16,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 18,
+      "source": 16,
+      "target": 17,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 19,
+      "source": 17,
+      "target": 10,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 20,
+      "source": 2,
+      "target": 18,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 21,
+      "source": 2,
+      "target": 19,
+      "relationship": "access",
+      "custom": {}
+    }
+  ],
+  "nextNodeId": 20,
+  "nextEdgeId": 22,
+  "diagram": {
+    "positions": {
+      "1": [
+        350,
+        820
+      ],
+      "2": [
+        350,
+        715
+      ],
+      "3": [
+        350,
+        530
+      ],
+      "4": [
+        185,
+        615
+      ],
+      "5": [
+        55,
+        530
+      ],
+      "6": [
+        185,
+        445
+      ],
+      "7": [
+        515,
+        445
+      ],
+      "8": [
+        645,
+        530
+      ],
+      "9": [
+        515,
+        615
+      ],
+      "10": [
+        350,
+        265
+      ],
+      "12": [
+        180,
+        245
+      ],
+      "13": [
+        80,
+        140
+      ],
+      "14": [
+        215,
+        45
+      ],
+      "15": [
+        485,
+        45
+      ],
+      "16": [
+        620,
+        140
+      ],
+      "17": [
+        520,
+        245
+      ],
+      "18": [
+        170,
+        735
+      ],
+      "19": [
+        530,
+        735
+      ]
+    }
+  },
+  "settings": {
+    "styleBy": "function",
+    "styles": {
+      "function": {
+        "groups": [
+          {
+            "value": "entrance",
+            "look": {
+              "windowFraction": 0,
+              "roof": "flat",
+              "walls": "open"
+            }
+          },
+          {
+            "value": "foyer",
+            "look": {
+              "windowFraction": 0.38,
+              "roof": "flat"
+            }
+          },
+          {
+            "value": "atrium",
+            "look": {
+              "windowFraction": 0,
+              "roof": "pergola"
+            }
+          },
+          {
+            "value": "gallery",
+            "look": {
+              "windowFraction": 0,
+              "roof": "flat"
+            }
+          },
+          {
+            "value": "stair",
+            "look": {
+              "windowFraction": 0.15,
+              "roof": "flat"
+            }
+          },
+          {
+            "value": "cloaks",
+            "look": {
+              "windowFraction": 0,
+              "roof": "flat"
+            }
+          },
+          {
+            "value": "wc",
+            "look": {
+              "windowFraction": 0,
+              "roof": "flat"
+            }
+          }
+        ]
+      }
+    }
+  }
+}
