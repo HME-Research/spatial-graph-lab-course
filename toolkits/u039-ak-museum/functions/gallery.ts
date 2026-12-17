@@ -1,4 +1,9 @@
 import { defineFunction } from '@student-api';
 
 // Exhibition space visited once per complete route.
-export default defineFunction({ id: 'gallery', label: 'Gallery', colour: '#83AE98' });
+export default defineFunction({
+  id: 'gallery',
+  label: 'Gallery',
+  colour: '#83AE98',
+  facade: { windowFraction: 0 },
+});
