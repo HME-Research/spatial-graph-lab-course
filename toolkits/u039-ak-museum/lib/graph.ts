@@ -1,5 +1,5 @@
 type Room = { id: number, function: string };
-type Edge = { id: number, source: number, target: number };
+type Edge = { id: number, source: number, target: number, custom?: { walkable?: unknown } };
 export type Graph = Map<number, Set<number>>;
 
 // Include isolated rooms and count each built connection once in both directions.
@@ -8,6 +8,8 @@ export function physicalGraph(design: { nodes: readonly Room[], edges: readonly 
   const graph: Graph = new Map();
   for (const room of design.nodes) graph.set(room.id, new Set());
   for (const edge of design.edges) {
+    // Only an explicit false removes an edge from walking routes.
+    if (edge.custom?.walkable === false) continue;
     const result = status(edge.id);
     if (result !== 'direct' && result !== 'routed') continue;
     graph.get(edge.source)?.add(edge.target);

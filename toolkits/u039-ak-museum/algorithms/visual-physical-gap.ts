@@ -6,7 +6,7 @@ export default defineDesignAnalysis({
   id: 'visual-physical-gap',
   label: '02-B2 Visual–Physical Gap',
   inputs: [],
-  uses: { nodeFields: ['visibleSpaces'] },
+  uses: { edgeFields: ['walkable'], nodeFields: ['visibleSpaces'] },
   run(ctx) {
     // Gap applies to all directed views, including views between common spaces.
     const graph = physicalGraph(ctx.design, id => ctx.metrics.value('resolution-status', id));

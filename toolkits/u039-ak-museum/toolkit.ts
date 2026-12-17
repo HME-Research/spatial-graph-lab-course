@@ -1,9 +1,12 @@
 import { defineToolkit } from '@student-api';
 
-// Record only the views the designer enters for each space.
+// Store directional views separately from physical access.
 export default defineToolkit({
   name: 'u039-ak-museum',
   custom: {
+    edges: {
+      walkable: { kind: 'boolean', label: 'Walkable', default: true },
+    },
     nodes: {
       visibleSpaces: { kind: 'text', label: 'Visible spaces (comma-separated IDs)', default: '' },
     },

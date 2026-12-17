@@ -10,9 +10,17 @@ Compare **A · Interconnected Galleries** (one floor) and **B · Atrium-based Ga
 
 ## Drawing a museum
 
-Run `npm run dev`, open http://localhost:5173/?toolkit=u039-ak-museum and choose **Create project** with this toolkit. Draw one Entrance, exhibition rooms as Gallery and shared spaces as Atrium, Landing or Corridor. Use Corridor to draw a passage as its own room. Each direct or routed Access or Open relationship counts as one step in both directions. Check unresolved links before comparing designs because they are excluded.
+Run `npm run dev`, open http://localhost:5173/?toolkit=u039-ak-museum and choose **Create project** with this toolkit. Draw one Entrance, exhibition rooms as Gallery and shared spaces as Atrium, Staircase or Corridor. Use Corridor to draw a passage as its own room. Each walkable direct or routed Access or Open relationship counts as one step in both directions. Check unresolved links before comparing designs because they are excluded.
 
 Enter visible room IDs such as `2, 5, 8` in each source room's **Visible spaces** field. Leave it blank for no views. Each direction is independent. Duplicate and self references are ignored. Unknown IDs and malformed entries appear in the results.
+
+## Walking routes and atrium openings
+
+Staircase keeps the original Function ID `landing`, so existing rooms use the new label after reloading the museum toolkit. It remains a common space.
+
+In an existing project, open **Attributes → Add toolkit attributes** if **Walkable** is missing under Edges. This adds missing fields without resetting your attributes. Old edges default to walkable. Select a geometry-only relationship in Design B and switch **Walkable** off in its properties. Keep it on for real passages and stair connections.
+
+Spatial Depth, Physical Encounter, Visual–Physical Gap and Circulation Diversity skip non-walkable edges in both directions. The opening stays in the building. Visual Exposure still counts every valid view in `visibleSpaces`, even across a void with no walking route.
 
 ## Reading Analyse
 
@@ -24,7 +32,7 @@ Enter visible room IDs such as `2, 5, 8` in each source room's **Visible spaces*
 
 ## Understanding circulation diversity
 
-The **Sequence Diversity Ratio (%)** equals 100 × valid sequence count ÷ n!, where n counts galleries only. The entrance, atria, landings and corridors are excluded. Eight galleries have 40,320 possible orders. Two valid orders give less than 0.01%, displayed as `<0.01%`. A complete search with no valid order gives `0.00%`.
+The **Sequence Diversity Ratio (%)** equals 100 × valid sequence count ÷ n!, where n counts galleries only. The entrance, atria, staircases and corridors are excluded. Eight galleries have 40,320 possible orders. Two valid orders give less than 0.01%, displayed as `<0.01%`. A complete search with no valid order gives `0.00%`.
 
 Depth-first search keeps one path through common spaces to each next gallery because visiting it resets the common-space record. Backtracking tries all gallery orders, including reversals. A central atrium serving four galleries and an entrance gives 24 orders (100.00%). If the search is still unfinished after 500,000 calls, both the count and ratio are unavailable. A route already found proves circulation is possible. Otherwise its status remains unknown.
 

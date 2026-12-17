@@ -6,9 +6,9 @@ export default defineDesignAnalysis({
   id: 'physical-encounter',
   label: '02-A Physical Encounter',
   inputs: [],
-  uses: { functions: ['gallery'] },
+  uses: { edgeFields: ['walkable'], functions: ['gallery'] },
   run(ctx) {
-    // Count direct and routed relationships as one step each.
+    // Count each walkable direct or routed connection as one step.
     const graph = physicalGraph(ctx.design, id => ctx.metrics.value('resolution-status', id));
     const galleries = galleryIds(ctx.design.nodes);
     if (!galleries.length) return { kind: 'analysis', text: 'Add a gallery first.' };

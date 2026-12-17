@@ -5,8 +5,9 @@ export default defineDesignAnalysis({
   id: 'spatial-depth',
   label: '01 Spatial Depth',
   inputs: [{ kind: 'node', label: 'Starting space' }],
+  uses: { edgeFields: ['walkable'] },
   run(ctx) {
-    // Count direct and routed relationships as one step each.
+    // Count each walkable direct or routed connection as one step.
     const graph = physicalGraph(ctx.design, id => ctx.metrics.value('resolution-status', id));
     const start = ctx.inputs[0];
     if (start === undefined || !graph.has(start)) return { kind: 'analysis', text: 'Select a starting space.' };
