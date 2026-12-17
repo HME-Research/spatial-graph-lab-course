@@ -1,5 +1,4 @@
 import { museum, removeConnection } from './lib/graph.ts';
-import { closures } from './lib/closures.ts';
 import { partitions, multi } from './lib/partitions.ts';
 import { tour } from './lib/tours.ts';
 import { circulation } from './lib/circulation.ts';
@@ -58,7 +57,7 @@ if (format === 'html' || format === 'svg') {
     scenario: selected?.name, excluded, galleries: m.galleries, depths: Object.fromEntries(m.baseline),
     validSequences: sequence.count ?? 'incomplete', example: sequence.example,
     effort, revisits: tour(m, 'revisits'),
-    closures: closures(m), partitions: partitions(m),
+    partitions: partitions(m),
     multi: potential, transitions: transitions(potential),
     criticality: criticality(m, { removeConnection, multi, tour }, potential, undefined, effort),
   }, null, 2));

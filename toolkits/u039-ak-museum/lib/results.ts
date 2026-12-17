@@ -1,7 +1,6 @@
 import type { Museum } from './graph';
 import { circulation, circulationResult } from './circulation';
 import { tour } from './tours';
-import { closures } from './closures';
 import { partitions } from './partitions';
 
 // Keep the primary number separate from the small text in the result card.
@@ -51,25 +50,6 @@ export function movement(m: Museum, priority: 'steps' | 'revisits') {
   }
   return { ...result(text + '\u2028Route: ' + route.join(' → '), chosen[priority]),
     nodeValues: visits, highlightEdges: [...highlights] };
-}
-
-// Show the single-closure results. Keep the complete table in closures().
-export function impact(m: Museum, metric: 'isolation' | 'detour') {
-  const data = closures(m);
-  if (typeof data === 'string') return result(data);
-  const row = data.details[0]!;
-  const baseline = m.unreachable.length ? 'Baseline unreachable: ' + m.unreachable.join(', ') + '\u2028' : '';
-  if (metric === 'isolation') {
-    const text = 'Single closures causing isolation (%) · Max: ' + row.maxIsolation +
-      ' · Mean: ' + row.meanIsolation.toFixed(2) + ' · Minimum closure: ' + (data.minimum ?? 'none') +
-      ' · Worst single: ' + row.worstIsolation.join(', ');
-    return { ...result(text + '\u2028' + baseline, row.frequency), nodeValues: data.isolation };
-  }
-  const note = ' · With isolation: ' + row.affected + ' · No comparison: ' + row.noComparison;
-  if (row.maxDetour === null) return result('Detour N/A' + note + '\u2028' + baseline);
-  const text = 'Max extra steps · Mean: ' + row.meanDetour!.toFixed(2) +
-    ' · Worst single: ' + row.worstDetour.join(', ') + note;
-  return { ...result(text + '\u2028' + baseline, row.maxDetour), nodeValues: data.detour };
 }
 
 function distribution(counts: Record<string, number>) {

@@ -1,7 +1,6 @@
 import { museum } from '../lib/graph.ts';
 import { circulation } from '../lib/circulation.ts';
 import { tour } from '../lib/tours.ts';
-import { closures } from '../lib/closures.ts';
 import { partitions } from '../lib/partitions.ts';
 
 // Room 0 is the entrance. Number the galleries first, then any common rooms.
@@ -75,21 +74,9 @@ check(tour(tied,'steps').revisits, 0);
 verifyCosts(tied, 4);
 check(typeof tour(loop, 'steps', 1), 'string');
 
-// In the chain, exactly the downstream galleries lose access.
-const c = closures(chain);
-check(c.isolation, {1:3,2:2,3:1,4:0});
-check(c.minimum, 1);
-check(c.details.map(r => r.combinations), [4,6,4]);
-const single = c.details[0];
-check([single.frequency,single.maxIsolation,single.meanIsolation,single.noComparison], [75,3,1.5,1]);
-check(c.detour, {2:0,3:0,4:0});
-check(closures(trade).detour, {1:1,2:0});
-check(closures(trade).minimum, null);
+// A disconnected gallery makes a full tour impossible.
 const disconnected = layout(3, [[0,1],[1,2]]);
-check(closures(disconnected).unreachable, [3]);
-check(closures(disconnected).isolation, {1:1,2:0,3:0});
 check(tour(disconnected,'steps').startsWith('Impossible'), true);
-check(closures(layout(2, [])).details[0].meanDetour, null);
 
 // Cutting the gallery chain at any of three links works in the loop.
 const p = partitions(loop);
@@ -110,7 +97,6 @@ check(partitions(layout(4,[...shared,[1,2],[3,4]],common)).distribution, {0:1});
 const blocked = layout(4, [...line,[4,0,false,false]]);
 check(counts(blocked), counts(chain));
 check([...blocked.baseline], [...chain.baseline]);
-check(closures(blocked), c);
 check(partitions(blocked), partitions(chain));
 check(counts(layout(1,[[0,1]])), [1,2,0,0]);
 check(typeof layout(0,[]), 'string');
@@ -127,6 +113,4 @@ check(choices.cheapest.a, [1,2,3]);
 check(choices.cheapest.cuts, [7]);
 check(partitions(layout(4, [[0,1],[0,2]])).count, 0);
 check(partitions(layout(2, [[0,1],[0,2],[1,2,false,false]])).mean, 0);
-check(closures(loop).details[0].meanDetour, 0.5);
-check(closures(chain).details[1].worstIsolation, [1,2]);
 console.log('Passed ' + checks + ' Designing for Change checks.');
