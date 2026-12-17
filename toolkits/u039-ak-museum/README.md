@@ -20,6 +20,14 @@ Enter visible room IDs such as `2, 5, 8` in each source room's **Visible spaces*
 - **Network → 02-A Physical Encounter** colours each gallery by its mean share of shortest paths between reachable pairs of other galleries. Equal paths split credit. No eligible pairs means unavailable. A four-gallery ring gives 1/6 each.
 - **Network → 02-B1 Visual Exposure** colours galleries by the number of spaces with a view into them. The mean includes galleries with zero views.
 - **Network → 02-B2 Visual–Physical Gap** averages physical depth minus one across reachable directed views, including zero for direct connections. It shows the number of unreachable views separately. Highlighted rooms are endpoints of maximum-gap views. Arrows in the text show the direction. Both analyses shorten long lists with a count of omitted entries to fit the 300-character panel limit.
-- **Network → 02-C Circulation Diversity** counts gallery orders that return to the entrance. Depth-first search keeps one path through common spaces to each next gallery because visiting it resets the common-space record. Backtracking tries all gallery orders, including reversals. After 500,000 search calls the count is withheld if unfinished. A central atrium serving four galleries and an entrance gives 24 orders.
+- **Network → 02-C Circulation Diversity** shows the valid sequence count above the revisit-free status, Sequence Diversity Ratio and one example route. A route visits every gallery exactly once and returns to its starting entrance. Long routes end in … to fit the 300-character panel.
+
+## Understanding circulation diversity
+
+The **Sequence Diversity Ratio (%)** equals 100 × valid sequence count ÷ n!, where n counts galleries only. The entrance, atria and landings are excluded. Eight galleries have 40,320 possible orders. Two valid orders give less than 0.01%, displayed as `<0.01%`. A complete search with no valid order gives `0.00%`.
+
+Depth-first search keeps one path through common spaces to each next gallery because visiting it resets the common-space record. Backtracking tries all gallery orders, including reversals. A central atrium serving four galleries and an entrance gives 24 orders (100.00%). If the search is still unfinished after 500,000 calls, both the count and ratio are unavailable. A route already found proves circulation is possible. Otherwise its status remains unknown.
+
+Run the circulation tests from the repository root with Node 26 using `node toolkits/u039-ak-museum/tests/circulation.mjs`.
 
 No default design is included. Discovery Enhancement is reserved for a later stage.

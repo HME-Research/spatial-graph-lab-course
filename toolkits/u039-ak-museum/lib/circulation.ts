@@ -58,3 +58,36 @@ export function circulation(graph: Graph, ids: number[], entrance: number, limit
   const complete = visit(entrance);
   return { count: complete ? count : undefined, example };
 }
+
+// Divide by each factor of the gallery factorial to avoid very large products.
+function diversityRatio(count: number, galleryCount: number) {
+  let percent = count * 100;
+  for (let factor = 2; factor <= galleryCount; factor++) percent /= factor;
+  if (count > 0 && percent < 0.01) return '<0.01%';
+  return percent.toFixed(2) + '%';
+}
+
+// A found route proves possibility even if the search stopped early.
+export function circulationResult({ count, example }: ReturnType<typeof circulation>, galleryCount: number) {
+  const status = example ? 'Possible' : count === undefined ? 'Unknown' : 'Impossible';
+  const rows = [
+    count === undefined ? 'Search incomplete · Valid sequences: unavailable' : 'Valid sequences',
+    'Revisit-free: ' + status,
+    'Diversity ratio: ' + (count === undefined ? 'unavailable' : diversityRatio(count, galleryCount)),
+  ];
+
+  // Keep whole room IDs and mark any omitted part of a long route.
+  let text = rows.join('\u2028');
+  if (example) {
+    text += '\u2028Route: ';
+    for (const [index, id] of example.entries()) {
+      const next = text + (index ? ' → ' : '') + id;
+      if (next.length + (index < example.length - 1 ? 4 : 0) > 300) {
+        text += ' → …';
+        break;
+      }
+      text = next;
+    }
+  }
+  return { kind: 'analysis' as const, ...(count !== undefined && { value: count }), text };
+}
