@@ -1,41 +1,86 @@
-# Designing for Discovery
+# Designing for Change
 
-**Exploring Physical and Visual Connectivity in Museum Layouts**
+**Exploring Spatial Resilience and Adaptability in Museum Layouts**
 
-Final Skills Assignment toolkit `u039-ak-museum`
+Final Skills Assignment · `u039-ak-museum`
 
-How can the spatial configuration of museums encourage diverse exploration while reducing missed opportunities to discover galleries and unnecessary revisits?
+How can museum layouts accommodate diverse exhibition configurations while maintaining accessibility during partial closures?
 
-Compare **A · Interconnected Galleries** (one floor) and **B · Atrium-based Galleries** (two floors) with eight galleries each. The analyses describe spatial opportunities. They cannot predict visitor behaviour.
+Compare Design A (interconnected galleries) and Design B (two-storey atrium) under the same walking, closure and exhibition rules. The measures describe the layout. They do not predict visitor behaviour or travel time.
 
-## Drawing a museum
+## Open an existing museum
 
-Run `npm run dev`, open http://localhost:5173/?toolkit=u039-ak-museum and choose **Create project** with this toolkit. Draw one Entrance, exhibition rooms as Gallery and shared spaces as Atrium, Staircase or Corridor. Use Corridor to draw a passage as its own room. Each walkable direct or routed Access or Open relationship counts as one step in both directions. Check unresolved links before comparing designs because they are excluded.
+1. Run `npm run dev` and open http://localhost:5173/?toolkit=u039-ak-museum.
+2. Open your museum project. In **Attributes**, choose **Add toolkit attributes** if Sealable is missing under Edges. This merges missing definitions and keeps existing values. Avoid **Reset to toolkit attributes**. Repeat for separate projects. Scenarios in one project share the definitions.
+3. Select each relationship in Properties. Leave **Walkable** on for passages and stairs. Turn it off for geometry-only atrium openings. Leave **Sealable** on if the connection can be temporarily closed. Turn it off for an opening that would require construction to close. A passage can be walkable and unsealable.
+4. Select the entrance for **Analyse → Node → 01 Spatial Depth**. The other seven analyses are under **Analyse → Network**. Use the same entrance and assumptions for each comparison.
 
-Enter visible room IDs such as `2, 5, 8` in each source room's **Visible spaces** field. Leave it blank for no views. Each direction is independent. Duplicate and self references are ignored. Unknown IDs and malformed entries appear in the results.
+Both edge fields default to true. Each resolved direct or routed Access or Open edge is one two-way step unless Walkable is explicitly false. Unresolved edges are excluded. Distance counts edges, regardless of corridor length. Sealable affects only partitions. All changes to access are simulated in memory. Geometry and stored edges stay intact.
 
-## Walking routes and atrium openings
+The toolkit recognises Gallery (`gallery`) and Entrance (`entrance`) by ID. Atrium (`atrium`), Staircase (`landing`) and Corridor (`corridor`) are common spaces. The entrance also acts as common space. The original colours, IDs and `visibleSpaces` field remain. No analysis reads visibility. There is no default design or transformation.
 
-Staircase keeps the original Function ID `landing`, so existing rooms use the new label after reloading the museum toolkit. It remains a common space.
+## Circulation
 
-In an existing project, open **Attributes → Add toolkit attributes** if **Walkable** is missing under Edges. This adds missing fields without resetting your attributes. Old edges default to walkable. Select a geometry-only relationship in Design B and switch **Walkable** off in its properties. Keep it on for real passages and stair connections.
+**01 Spatial Depth** uses breadth-first search (BFS) from the selected room. Depth starts at zero. The graph shows minimum steps and the panel identifies deepest rooms and counts unreachable rooms. An unreachable room has no depth.
 
-Spatial Depth, Physical Encounter, Visual–Physical Gap and Circulation Diversity skip non-walkable edges in both directions. The opening stays in the building. Visual Exposure still counts every valid view in `visibleSpaces`, even across a void with no walking route.
+**02-A1 Valid Sequences** counts distinct gallery orders starting and ending at the same entrance. Each gallery is visited exactly once. Common rooms, including the entrance, can be revisited after a new gallery. Depth-first search keeps one simple common-space path per next gallery because a gallery resets the common-room record. Backtracking explores every order, counting reversals separately. The panel gives a representative route, feasibility and 100 × count / G!, where G is the gallery count. Positive ratios below 0.01% display as `<0.01%`. An incomplete search with a found route proves possibility but leaves count and ratio unavailable.
 
-## Reading Analyse
+**02-A2 Circulation Effort** minimises steps to visit every gallery at least once and return home, then minimises gallery revisits. The panel gives steps, steps per gallery and revisits. Each gallery shows its number of visits.
 
-- **Node → 01 Spatial Depth** starts at the selected room. Breadth-first search assigns the fewest steps from that room. Unreachable rooms have no depth. Use the entrance for both comparisons.
-- **Network → 02-A Physical Encounter** colours each gallery by its mean share of shortest paths between reachable pairs of other galleries. Equal paths split credit. No eligible pairs means unavailable. A four-gallery ring gives 1/6 each.
-- **Network → 02-B1 Visual Exposure** colours galleries by the number of spaces with a view into them. The mean includes galleries with zero views.
-- **Network → 02-B2 Visual–Physical Gap** averages physical depth minus one across reachable directed views, including zero for direct connections. It shows the number of unreachable views separately. Highlighted rooms are endpoints of maximum-gap views. Arrows in the text show the direction. Both analyses shorten long lists with a count of omitted entries to fit the 300-character panel limit.
-- **Network → 02-C Circulation Diversity** shows the valid sequence count above the revisit-free status, Sequence Diversity Ratio and one example route. A route visits every gallery exactly once and returns to its starting entrance. Long routes end in … to fit the 300-character panel.
+**02-A3 Minimum Gallery Revisits** minimises gallery revisits first, then steps. Every arrival after the first in a gallery counts once. Common rooms never add revisits. Each gallery shows visits minus one. The panel gives revisits, required steps and extra steps compared with A2. Additional movement is 100 × (required steps − A2 steps) / A2 steps, unavailable for a zero denominator or unavailable comparison.
 
-## Understanding circulation diversity
+Both searches use Dijkstra's algorithm on (current room, visited gallery set). A priority queue compares the two costs in order. Equal costs use discovery order from edges sorted by ID. Only a completed optimum is displayed. Highlighted edges show the route footprint, while the ordered room IDs show repetitions and direction. In a four-gallery chain from the entrance, the return trip requires eight steps and three gallery revisits. Closing the loop back to the entrance gives five steps and zero revisits.
 
-The **Sequence Diversity Ratio (%)** equals 100 × valid sequence count ÷ n!, where n counts galleries only. The entrance, atria, staircases and corridors are excluded. Eight galleries have 40,320 possible orders. Two valid orders give less than 0.01%, displayed as `<0.01%`. A complete search with no valid order gives `0.00%`.
+## Spatial resilience
 
-Depth-first search keeps one path through common spaces to each next gallery because visiting it resets the common-space record. Backtracking tries all gallery orders, including reversals. A central atrium serving four galleries and an entrance gives 24 orders (100.00%). If the search is still unfinished after 500,000 calls, both the count and ratio are unavailable. A route already found proves circulation is possible. Otherwise its status remains unknown.
+For each closure size from 1 to G − 1, test every gallery subset of that size. Leave common spaces open. BFS from the entrance skips the closed rooms and all their connections. The baseline uses the same graph with no closures. The graph and panel focus on single closures. For each gallery the plotted value measures the consequence of closing it. Baseline unreachable galleries are reported separately. At least two galleries are required.
 
-Run the circulation tests from the repository root with Node 26 using `node toolkits/u039-ak-museum/tests/circulation.mjs`.
+**02-B1 Closure Impact** counts previously reachable galleries that stay open but lose access. The large number is the percentage of single closures causing any isolation. The panel adds maximum, mean, a worst single closure and the smallest simultaneous closure size causing isolation at any size. Each detailed row gives the number of combinations, maximum, mean, affected count and percentage, and one worst closure set.
 
-No default design is included. Discovery Enhancement is reserved for a later stage.
+**02-B2 Detour Impact** sums the increases in shortest distance over open galleries reachable before and after closure. The large number is the maximum single-closure total. The panel includes the mean, one worst closure, the number of scenarios with isolation and the number without a comparison. Zero means measured access without added steps. A scenario with no comparable gallery has no plotted value and is excluded from the mean and maximum. Each detailed row gives these statistics for its closure size. No distance penalty is assigned to isolated rooms. For ties both analyses retain the first mask in ascending order over sorted gallery IDs.
+
+## Spatial adaptability
+
+Fix the lowest gallery ID in A, and enumerate every nonempty B among the remaining galleries. Both groups must be internally connected by walkable gallery-to-gallery edges alone. Each needs at least one gallery reachable from the entrance through common spaces alone before entering the group. Together these tests guarantee independent access to every gallery after separation. Every crossing walkable gallery edge must be sealable and counts as one closure. Shared-space edges never count. A routed edge directly joining two gallery nodes still counts as one graph edge.
+
+**02-C1 Partition Diversity** reports the valid count, 100 × count / (2^(G−1) − 1), and counts by smaller + larger exhibition size. With one gallery the count is zero and the ratio is unavailable. The example minimises size imbalance, then closures.
+
+**02-C2 Partition Effort** reports mean closures across the same valid partitions, minimum, maximum and frequency by closure count, including zero when applicable. The example minimises closures, then size imbalance. Its crossing edges are highlighted. Remaining ties in both analyses use the sorted IDs of A in lexicographic order. If no split works, C1 shows zero, C2 shows N/A and neither colours an example.
+
+## Reading and exporting results
+
+The app colours numeric values from light yellow to dark purple using each result's range. Equal values receive the midpoint. Compare numbers across designs because the scale adjusts automatically. Exhibition A and B use the app's categorical blue and orange. The Student API cannot specify green and blue, fixed scale endpoints, custom charts or an interactive split selector. Common rooms have no exhibition value. The app controls rendering of missing values. Large numbers are rounded to at most two decimals here. The result card accepts 300 characters, so long lists and routes may be shortened.
+
+For full closure rows, complete optimal routes and partition distributions, choose **Project → Export project**. The app calculates which edges are unresolved at runtime. Check those edge IDs in the selected scenario first. From the repository root in PowerShell, using Node 26, replace the example path with your exported file.
+
+```powershell
+Get-Content -Raw -Encoding utf8 'C:\path\museum.project.json' | node toolkits/u039-ak-museum/report.mjs 1 none
+```
+
+The first argument is the scenario's one-based position in the export. Use 1 for a single design. Replace `none` with the comma-separated unresolved edge IDs, for example `7,12`, when necessary. The script prints JSON to the terminal without editing the input. It treats all remaining edges as resolved and assumes the toolkit defaults for missing fields. Check these assumptions before comparing with the app. See `closures.details` for rows by size. The optional callback in `partitions(model, callback)` receives every valid split with gallery and edge IDs.
+
+## Limits and verification
+
+Network analyses require exactly one entrance, at least one gallery and at most 20 rooms. Disconnected galleries make full tours impossible. A1 reports zero when disconnection proves impossibility. A2 and A3 report no feasible tour. B1 and B2 compare only baseline-accessible galleries. C1 and C2 still require both groups to be accessible.
+
+Let V be rooms, E resolved walkable edges, G galleries and S = V × 2^G. The following are worst-case time bounds before search limits.
+
+| Analysis | Time and safeguards |
+|---|---|
+| 01 | O(V + E) |
+| A1 | O((G + 1)(V + E) + G! × (V + G)) with a 500,000-call limit |
+| A2 and A3 | O((V + E) × 2^G × log S) per search. Each search stops before 200,000 candidate movements. A3 also runs A2 for comparison. |
+| B1 and B2 | O(2^G × (V + E)) each, with 2^G − 2 scenarios |
+| C1 and C2 | O(2^(G−1) × (V + E)) each, with 2^(G−1) − 1 candidates |
+
+A search limit means incomplete, never an exact partial count or optimum. The closure and partition analyses finish every combination within the room limit. Both store summaries instead of all scenarios. Dense designs near the limit may briefly pause the browser.
+
+Run the checks from the repository root.
+
+```powershell
+node toolkits/u039-ak-museum/tests/change.mjs
+node toolkits/u039-ak-museum/tests/circulation.mjs
+node toolkits/u039-ak-museum/tests/walkable.mjs
+npm run check:toolkit -- -t u039-ak-museum
+npm run typecheck
+```

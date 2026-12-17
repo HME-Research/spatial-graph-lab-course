@@ -16,9 +16,11 @@ export default defineDesignAnalysis({
     const maximum = Math.max(...depth.values());
     const deepest = ctx.design.nodes.filter(room => depth.get(room.id) === maximum)
       .map(room => (ctx.functions.find(f => f.id === room.function)?.label ?? room.function) + ' ' + room.id);
+    const description = 'Deepest (' + maximum + ' steps) ' + deepest.join(', ');
+    const missing = '. Unreachable ' + (graph.size - depth.size);
     return {
       kind: 'analysis', nodeValues: Object.fromEntries(depth),
-      text: 'Deepest (' + maximum + ' steps) ' + deepest.join(', ') + '. Unreachable ' + (graph.size - depth.size),
+      text: description.slice(0, 300 - missing.length) + missing,
     };
   },
 });
