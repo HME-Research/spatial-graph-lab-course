@@ -108,6 +108,16 @@ export function optimise(ctx: SpatialAlgorithmContext) {
     if (priority === 'Minimum Intervention' && best) break;
   }
   if (!best) return result(start + `No qualifying improvement in ${tested} sets.`);
-  const pairs = best.doors.map(d => d.source + '–' + d.target).join(', ');
-  return result(start + 'After: ' + metrics(best) + '. Connect ' + pairs + '.', best.doors);
+
+  // Report only the selected doors. Each gallery loses one face of the opening.
+  const openingArea = 1.00 * 2.20;
+  let total = 0;
+  const pairs = best.doors.map(({source, target}) => {
+    const faces = [source, target].filter(id => base.galleries.includes(id)).length;
+    const loss = openingArea * faces;
+    total += loss;
+    return `${source}–${target}: ${loss.toFixed(2)} m²`;
+  });
+  const walls = `Exhibition Wall Area Lost — ${pairs.join(', ')}. Total: ${total.toFixed(2)} m².`;
+  return result(start + 'After: ' + metrics(best) + '. ' + walls, best.doors);
 }

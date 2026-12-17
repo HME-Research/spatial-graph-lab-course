@@ -90,7 +90,22 @@ check(chain.value === 4 && chain.text.includes('Tour Steps: 8. Gallery Revisits:
 check(chain.highlightEdges.length === 4 && chain.nodeValues[1] === undefined, 'route highlights');
 check([2,3,4,5].map(id => chain.nodeValues[id]).join() === '2,2,2,1', 'visit colours');
 check(one.summary.includes('Before: 4 repeated traversals') && one.summary.includes('After: 0 repeated traversals'), 'shared objective');
-check(!/sequence|m²|wall/i.test(chain.text + two.summary) && !adaptability.run(base).text.includes('Net walls'), 'display scope');
+check(!/sequence|m²|wall/i.test(chain.text) && !/Gallery .*all rooms/.test(two.summary) &&
+  !adaptability.run(base).text.includes('Net walls'), 'display scope');
+
+// Check gallery-facing wall loss in the selected proposals across all priorities.
+check(one.summary.includes('1–5: 2.20 m². Total: 2.20 m²'), 'one gallery face');
+check(two.operations.every(d => two.summary.includes(d.source + '–' + d.target + ': 2.20 m²')) &&
+  two.summary.includes('Total: 4.40 m²'), 'both doors and sum');
+check(three.summary.includes('Total: 6.60 m²'), 'three-door sum');
+check(run(base,'Minimum Intervention').summary.includes('Total: 2.20 m²'), 'minimum intervention loss');
+const internal = layout();
+internal.touches = (a,b) => a === 2 && b === 5;
+check(run(internal,'Circulation').summary.includes('2–5: 4.40 m². Total: 4.40 m²'), 'two gallery faces');
+const shared = layout();
+shared.design.nodes[3].function = 'corridor';
+shared.touches = (a,b) => a === 1 && b === 4;
+check(run(shared,'Circulation').summary.includes('1–4: 0.00 m². Total: 0.00 m²'), 'no gallery faces');
 
 // A five-step loop avoids the revisit on the shorter four-step tour.
 const trade = layout();

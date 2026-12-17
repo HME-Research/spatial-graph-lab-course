@@ -54,9 +54,16 @@ The app supplies `actual-area` in m² for each room after applied boundary shift
 - **Gallery** sums gallery room plans. Each exhibition sums its own assigned galleries.
 - **All rooms** sums every modelled room plan once, including rooms on different levels. A tall room contributes once. Generated connectors and unmodelled space are outside this sum. The API does not supply verified gross building floor area.
 - **Gallery share** is 100 × gallery area / all-room area. Missing measurements show N/A. A positive minimum requires reliable areas for every gallery.
-- **Net gallery walls and wall loss** are unavailable. Room dimensions and storey heights describe nominal boxes. Exposed façade data covers exterior surfaces only. The API does not provide complete built interior wall faces, door and window opening dimensions or proposed door sizes. Added door count measures intervention effort only.
 
 The viewer and transformation still apply the minimum-area filter. Recheck areas in Exhibition Adaptability after applying changes. The optimiser does not trade wall area against connectivity.
+
+### Exhibition Wall Area Lost (m²)
+
+After 03 Connection Optimisation selects a proposal, the preview lists each new door by room IDs and sums the estimated loss of gallery-facing display surface. The estimate has no effect on door selection or tie-breaking.
+
+Each standard interior doorway measures 1.00 m × 2.20 m. Count 2.20 m² for each endpoint whose Function is Gallery. Two galleries lose 4.40 m² between them, a gallery and a common space lose 2.20 m², and two common spaces lose 0.00 m².
+
+This assumes solid, usable wall on each gallery side before the opening. Existing glazing or open sides can reduce the actual loss. The estimate excludes frames, door swings and display clearances. It covers only new direct interior doors and cannot establish the building's total net exhibition wall area. The Student API does not expose opening dimensions, so recheck the constants if the app's standard door geometry changes.
 
 ## Limits and verification
 
