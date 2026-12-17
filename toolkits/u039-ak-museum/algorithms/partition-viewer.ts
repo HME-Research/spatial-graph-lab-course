@@ -29,7 +29,7 @@ export default defineDesignAnalysis({
     if (row.truncated) return card('More than 20,000 patterns. Ordered viewing unavailable for this count.');
     const pattern = row.patterns[index - 1];
     if (!pattern) return card(row.count ? 'Choose a pattern from 1 to ' + row.count : 'No valid patterns for ' + k + ' exhibitions.');
-    const groups = pattern.groups.map((g,i) => 'ABCD'[i] + ' ' + area.label(g) + ': ' + g.join(', '));
+    const groups = pattern.groups.map((g,i) => 'ABCD'[i] + ': ' + g.join(', '));
     return card('Pattern ' + index + '/' + row.count + ' · ' + k + ' exhibitions · ' +
       pattern.sizes.join('+') + ' · Closures: ' + pattern.cuts.length + '\u2028' + groups.join(' · ') +
       '\u2028Close edges: ' + (pattern.cuts.join(', ') || 'none'), index, pattern);

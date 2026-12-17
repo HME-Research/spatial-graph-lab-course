@@ -15,11 +15,9 @@ Select a room under **Analyse → Node**. Breadth-first search counts one step f
 
 ## 02-A Circulation
 
-Choose **Analyse → Network**. Both tours start and end at the entrance and visit every gallery. A second or later arrival in a gallery counts as a revisit. Common rooms can be reused freely.
+Choose **Analyse → Network**. The tour starts and ends at the entrance and visits every gallery. Each gallery arrival after the first adds one revisit. Common spaces can be reused freely. Circulation and Connection Optimisation minimise revisits first, then movement steps.
 
-- The displayed route and highlighted edges follow the minimum-step tour. Equal lengths favour fewer revisits.
-- A second search minimises revisits first and then steps. Its minimum can belong to a longer route.
-- The sequence count measures distinct gallery orders with no revisits. Alternative paths through shared rooms do not multiply the count. Reverse orders count separately.
+The main number is the minimum revisit count. The panel lists steps, revisited gallery IDs and the route in order. Highlighted edges trace that route. Gallery colours show total visits, including the first visit. A gallery visited three times contributes two revisits.
 
 ## 02-B Exhibition Adaptability
 
@@ -29,7 +27,7 @@ Each group must be connected internally by gallery-only links and have an entry 
 
 ## Partition Viewer
 
-Under **Analyse → Queries**, select 2, 3 or 4 exhibitions, a pattern number starting at 1 and the same minimum area. The panel lists each group's summed gallery area, room IDs and links to close. Colours identify exhibitions and highlights show closures. Numbering restarts for each count and can change with the threshold. Long text may be shortened to fit the 300-character display.
+Under **Analyse → Queries**, select 2, 3 or 4 exhibitions, a pattern number starting at 1 and the same minimum area. The panel lists each group's room IDs and the links to close. Colours identify exhibitions and highlights show closures. Numbering restarts for each count and can change with the threshold. Long text may be shortened to fit the 300-character display.
 
 ## 03 Connection Optimisation
 
@@ -45,18 +43,18 @@ Remaining ties use ascending numeric room pairs. Minimum Intervention completes 
 
 ## Measuring exhibition space
 
-The app supplies `actual-area` in m² for each room after applied boundary shifts. The two combined analyses and the transform show the following measurements.
+The app supplies `actual-area` in m² for each room after applied boundary shifts. Only Exhibition Adaptability displays the following measurements.
 
 - **Gallery** sums gallery room plans. Each exhibition sums its own assigned galleries.
 - **All rooms** sums every modelled room plan once, including rooms on different levels. A tall room contributes once. Generated connectors and unmodelled space are outside this sum. The API does not supply verified gross building floor area.
 - **Gallery share** is 100 × gallery area / all-room area. Missing measurements show N/A. A positive minimum requires reliable areas for every gallery.
 - **Net gallery walls and wall loss** are unavailable. Room dimensions and storey heights describe nominal boxes. Exposed façade data covers exterior surfaces only. The API does not provide complete built interior wall faces, door and window opening dimensions or proposed door sizes. Added door count measures intervention effort only.
 
-The preview reports current areas. Recheck the applied scenario if boundary adjustments change. The optimiser does not trade wall area against connectivity.
+The viewer and transformation still apply the minimum-area filter. Recheck areas in Exhibition Adaptability after applying changes. The optimiser does not trade wall area against connectivity.
 
 ## Limits and verification
 
-The combined tools require exactly one entrance, at least one gallery and at most 20 rooms. Optimisation needs a feasible baseline tour. Unreachable galleries prevent a complete tour. Sequence enumeration stops at 500,000 calls. Tour searches allow 200,000 movements each. Each exhibition count allows 300,000 group trials and caches group validity. Ordered viewing requires at most 20,000 retained patterns per count.
+The combined tools require exactly one entrance, at least one gallery and at most 20 rooms. Optimisation needs a feasible baseline tour. Unreachable galleries prevent a complete tour. Tour searches allow 200,000 movements each. Each exhibition count allows 300,000 group trials and caches group validity. Ordered viewing requires at most 20,000 retained patterns per count.
 
 Optimisation checks at most 2,000 door sets with shared budgets of 2,000,000 tour moves and 1,800,000 group trials. It avoids sequence counting during optimisation. If a budget runs out, reduce the door limit or narrow the eligible rooms. Incomplete results do not establish an optimum.
 

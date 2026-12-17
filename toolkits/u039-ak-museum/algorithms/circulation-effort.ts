@@ -1,8 +1,6 @@
 import { defineDesignAnalysis } from '@student-api';
 import { museum } from '../lib/graph';
 import { tour } from '../lib/tours';
-import { circulation } from '../lib/circulation';
-import { space } from '../lib/space';
 import { card } from '../lib/pattern-display';
 
 export default defineDesignAnalysis({
@@ -11,27 +9,29 @@ export default defineDesignAnalysis({
   inputs: [],
   uses: { edgeFields: ['walkable'], functions: ['gallery', 'entrance'] },
   run(ctx) {
+    // Use the same revisit-first search as Connection Optimisation. Steps break ties.
     const m = museum(ctx.design, id => ctx.metrics.value('resolution-status', id));
     if (typeof m === 'string') return card(m);
-    const area = space(ctx).text;
-    if (m.unreachable.length) return card('Unreachable galleries. No return tour. 0 valid sequences. ' + area);
+    const chosen = tour(m, 'revisits');
+    if (typeof chosen === 'string') return card(chosen);
 
-    // Optimise each cost independently. Only the shortest route is drawn.
-    const shortest = tour(m, 'steps');
-    const fewest = tour(m, 'revisits');
-    const sequences = circulation(m.graph, m.galleries, m.entrance).count;
-    const revisits = typeof fewest === 'string' ? 'incomplete' : fewest.revisits;
-    const text = `Min revisits ${revisits}. Revisit-free sequences ${sequences ?? 'incomplete'}. ${area}`;
-    if (typeof shortest === 'string') return card(shortest + ' ' + text);
+    // Count every arrival in a gallery, including the first visit.
+    const visits: Record<number, number> = {};
+    for (const id of m.galleries) visits[id] = 0;
+    for (const id of chosen.route) {
+      if (visits[id] !== undefined) visits[id]++;
+    }
+    const repeated = m.galleries.filter(id => visits[id]! > 1);
 
-    // Repeated traversals appear in the ordered route.
+    // Highlight each used connection once and show the full walking order in text.
     const edges = new Set<number>();
-    for (const [i, a] of shortest.route.slice(0, -1).entries()) {
-      const b = shortest.route[i + 1];
+    for (const [i, a] of chosen.route.slice(0, -1).entries()) {
+      const b = chosen.route[i + 1];
       const edge = m.edges.find(e => (e.source === a && e.target === b) || (e.target === a && e.source === b));
       if (edge) edges.add(edge.id);
     }
-    return card(`Min steps ${shortest.steps}. ${text} Shortest route: ${shortest.route.join('→')}`,
-      shortest.steps, undefined, [...edges]);
+    const text = `Minimum revisits: ${chosen.revisits}. Steps: ${chosen.steps}. ` +
+      `Revisited galleries: ${repeated.join(', ') || 'none'}. Route: ${chosen.route.join('→')}`;
+    return { ...card(text, chosen.revisits, undefined, [...edges]), nodeValues: visits };
   },
 });

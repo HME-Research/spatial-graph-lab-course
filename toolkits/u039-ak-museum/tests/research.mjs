@@ -40,7 +40,7 @@ check(two.operations.length === 2 && three.operations.length === 3, 'different c
 check(run(base,'Minimum Intervention').operations.length === 1, 'both improve');
 check(run(base,'Minimum Intervention','2',30).operations.length === 0, 'no joint gain');
 check(JSON.stringify(base.design) === original, 'no mutation');
-check(two.summary.includes('Gallery 36 / all rooms 72 m² (50.0%)'), 'built area ratio');
+check(adaptability.run(base).text.includes('Gallery 36 / all rooms 72 m² (50.0%)'), 'built area ratio');
 
 // Apply each returned edge to a fresh in-memory graph and recount.
 function apply(plan) {
@@ -53,7 +53,7 @@ function apply(plan) {
   return ctx;
 }
 const loop = apply(one);
-check(circulation.run(loop).text.includes('Min revisits 0. Revisit-free sequences 2.'), 'revisit-free');
+check(circulation.run(loop).value === 0 && circulation.run(loop).text.includes('Steps: 5. Revisited galleries: none.'), 'revisit-free');
 check(!run(loop,'Circulation').operations.length, 'already zero');
 check(adaptability.run(loop).text.includes('feasible: 2'), 'two exhibitions');
 const next = run(loop,'Adaptability','1');
@@ -63,7 +63,8 @@ check(!run(apply(three),'Adaptability').operations.length, 'no more walls');
 
 // Use the identical threshold in the analysis, viewer and optimisation.
 check(adaptability.run({...loop,inputs:[18]}).value === 1, 'area threshold');
-check(viewer.run({...loop,inputs:[2,1,18]}).text.includes('A 18 m²'), 'group area');
+const pattern = viewer.run({...loop,inputs:[2,1,18]});
+check(pattern.text.includes('Pattern 1/1') && !pattern.text.includes('m²'), 'filtered viewer');
 check(!run(loop,'Adaptability','3',18).operations.length, 'no extra valid splits');
 loop.metrics.value = key => key === 'actual-area' ? null : 'direct';
 check(adaptability.run(loop).text.includes('N/A'), 'missing measurement');
@@ -82,3 +83,22 @@ const dense = layout(19);
 for (let i=3;i<=20;i++) dense.design.edges.push({id:20+i,source:1,target:i,custom:{}});
 const limited = run(dense,'Adaptability');
 check(!limited.operations.length && limited.summary.includes('incomplete'), 'search limit');
+
+// A chain requires three revisits. Common spaces receive no gallery colour.
+const chain = circulation.run(base);
+check(chain.value === 3 && chain.text.includes('Steps: 8. Revisited galleries: 2, 3, 4.'), 'chain revisits');
+check(chain.highlightEdges.length === 4 && chain.nodeValues[1] === undefined, 'route highlights');
+check([2,3,4,5].map(id => chain.nodeValues[id]).join() === '2,2,2,1', 'visit colours');
+check(one.summary.includes('Before: 3 revisits') && one.summary.includes('After: 0 revisits'), 'shared objective');
+check(!/sequence|m²|wall/i.test(chain.text + two.summary) && !adaptability.run(base).text.includes('Net walls'), 'display scope');
+
+// A five-step loop avoids the revisit on the shorter four-step tour.
+const trade = layout();
+trade.design.nodes[3].function = 'landing';
+trade.design.nodes[4].function = 'corridor';
+trade.design.edges.push({id:5,source:5,target:1,custom:{}});
+const longer = circulation.run(trade);
+check(longer.value === 0 && longer.text.includes('Steps: 5.') && longer.highlightEdges.length === 5, 'revisits first');
+trade.design.edges.push({id:6,source:3,target:1,custom:{}});
+const shorter = circulation.run(trade);
+check(shorter.value === 0 && shorter.text.includes('Steps: 3.') && shorter.highlightEdges.length === 3, 'steps break ties');

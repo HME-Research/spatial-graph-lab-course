@@ -34,7 +34,7 @@ export function optimise(ctx: SpatialAlgorithmContext) {
     const operations = doors.map(({source, target}) =>
       ({ op: 'add-edge' as const, source, target, relationship: 'access' as const }));
     return { kind: 'transformation' as const, operations,
-      summary: summary + ' ' + area.text + ' Net wall loss unavailable. Added doors: ' + doors.length + '.' };
+      summary: summary + ' Added doors: ' + doors.length + '.' };
   }
   if (area.missing) return result('Gallery area missing. Cannot check minimum.');
   if (![1,2,3].includes(maximum)) return result('Choose one, two or three doors.');
