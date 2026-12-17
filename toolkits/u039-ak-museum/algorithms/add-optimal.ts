@@ -1,11 +1,16 @@
 import { defineSpatialAlgorithm } from '@student-api';
-import { proposal } from '../lib/movement';
+import { optimise } from '../lib/optimise';
 
 export default defineSpatialAlgorithm({
   id: 'add-optimal',
-  label: '03 — Add Optimal Connection',
+  label: '03 Connection Optimisation',
+  parameters: {
+    priority: { kind: 'enum', values: ['Circulation', 'Adaptability', 'Minimum Intervention'],
+      default: 'Circulation', label: 'Priority' },
+    maximum: { kind: 'enum', values: ['1', '2', '3'], default: '1', label: 'Maximum new doors' },
+    minimum: { kind: 'number', default: 0, min: 0, label: 'Minimum m² per exhibition' },
+  },
   run(ctx) {
-    // Preview exactly the door ranked first by 02-B if it improves the mean.
-    return { kind: 'transformation', ...proposal(ctx) };
+    return optimise(ctx);
   },
 });

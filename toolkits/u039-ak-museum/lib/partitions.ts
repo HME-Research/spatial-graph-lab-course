@@ -120,7 +120,8 @@ function comparePatterns(a: Pattern, b: Pattern) {
 }
 
 // Each bit represents one gallery in ascending ID order.
-export function multi(m: Museum, budget = { trials: 900000 }, countsOnly = false, requested = [2,3,4]) {
+export function multi(m: Museum, budget = { trials: 900000 }, countsOnly = false, requested = [2,3,4],
+                      accepts: (group: number[]) => boolean = () => true) {
   const ids = m.galleries;
   const entries = entryGalleries(m);
   const full = (1 << ids.length) - 1;
@@ -155,7 +156,8 @@ export function multi(m: Museum, budget = { trials: 900000 }, countsOnly = false
   function allowed(mask: number) {
     if (!cache.has(mask)) {
       const splitsFixed = fixed.some(e => (e.ends & mask) && (e.ends & ~mask));
-      cache.set(mask, !splitsFixed && validGroup(m, members(mask), entries, full ^ mask));
+      const group = members(mask);
+      cache.set(mask, !splitsFixed && accepts(group) && validGroup(m, group, entries, full ^ mask));
     }
     return cache.get(mask)!;
   }

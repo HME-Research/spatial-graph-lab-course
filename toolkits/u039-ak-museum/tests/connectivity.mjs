@@ -1,4 +1,4 @@
-import transform from '../algorithms/add-optimal.ts';
+import './research.mjs';
 import { movement, routes, efficiency, study, proposal } from '../lib/movement.ts';
 
 // Supply small in-memory graphs with the app's contact and resolution answers.
@@ -75,17 +75,17 @@ const analysis = { design: square.design, metrics: square.metrics, touches: squa
 const original = JSON.stringify(square.design);
 const baseline = stats(analysis);
 const preview = study(analysis);
-const result = transform.run(square);
+const result = proposal(square);
 check(baseline.mean === 10 / 6 && Math.abs(preview.best.gain - 1 / 3) < 1e-10, 'virtual gain');
 check(preview.best.after.mean === 8 / 6 && preview.best.after.max === 2, 'virtual distances');
-check(result.kind === 'transformation' && JSON.stringify(result.operations) === JSON.stringify(plan.operations), 'transform');
+check(JSON.stringify(result.operations) === JSON.stringify(plan.operations), 'transform');
 check(JSON.stringify(square.design) === original, 'no design mutation');
 square.canRelate = () => false;
-check(!transform.run(square).operations.length, 'app disallows edge');
+check(!proposal(square).operations.length, 'app disallows edge');
 
 // Preserve the museum default for projects with no explicit walkable value.
 delete square.design.edges[0].custom.walkable;
 check(stats(analysis).mean === baseline.mean, 'legacy walkable');
 square.edgeCustom = () => ({ walkable: false });
 square.canRelate = () => true;
-check(!transform.run(square).operations.length, 'project edge defaults');
+check(!proposal(square).operations.length, 'project edge defaults');

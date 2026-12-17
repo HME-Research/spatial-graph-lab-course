@@ -43,9 +43,7 @@ export function efficiency(table: Routes, door?: Door) {
 }
 
 // Reserve even blocked or unresolved relationships because the app forbids duplicates.
-export function study(ctx: Context) {
-  const table = routes(movement(ctx));
-  const before = efficiency(table);
+export function candidates(ctx: Context) {
   const rooms = ctx.design.nodes.filter(room => {
     const fields = 'nodeCustom' in ctx ? ctx.nodeCustom(room.id) : room.custom;
     return fields.connectable === true;
@@ -54,7 +52,7 @@ export function study(ctx: Context) {
     Math.min(source, target) + '-' + Math.max(source, target)));
 
   // Require a shared wall with overlapping storeys. Exclude floor-only contact.
-  const trials = [];
+  const doors: Door[] = [];
   for (const a of rooms) {
     for (const b of rooms) {
       const source = a.id, target = b.id;
@@ -63,12 +61,20 @@ export function study(ctx: Context) {
           b.position[2] >= a.position[2] + a.size[2]) continue;
       if (!ctx.touches(source, target)) continue;
       if ('canRelate' in ctx && !ctx.canRelate(source, target)) continue;
-      const after = efficiency(table, { source, target });
-      trials.push({ source, target, after, gain: before.mean - after.mean,
-        maxGain: before.max - after.max });
+      doors.push({ source, target });
     }
   }
+  return doors.sort((a,b) => a.source - b.source || a.target - b.target);
+}
 
+// Keep the original single-door distance comparison available for research.
+export function study(ctx: Context) {
+  const table = routes(movement(ctx));
+  const before = efficiency(table);
+  const trials = candidates(ctx).map(({ source, target }) => {
+    const after = efficiency(table, { source, target });
+    return { source, target, after, gain: before.mean - after.mean, maxGain: before.max - after.max };
+  });
   // Compare unrounded means, then maxima, then numeric room ids.
   trials.sort((a, b) => a.after.mean - b.after.mean || a.after.max - b.after.max ||
     a.source - b.source || a.target - b.target);

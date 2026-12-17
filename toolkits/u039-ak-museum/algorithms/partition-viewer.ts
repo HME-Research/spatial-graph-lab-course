@@ -1,3 +1,4 @@
+import { minimumInput, space } from '../lib/space';
 import { defineDesignAnalysis } from '@student-api';
 import { museum } from '../lib/graph';
 import { multi } from '../lib/partitions';
@@ -10,6 +11,7 @@ export default defineDesignAnalysis({
   inputs: [
     { kind: 'number', label: 'Exhibitions (2–4)', min: 2, max: 4, default: 2 },
     { kind: 'number', label: 'Pattern number', min: 1, default: 1 },
+    minimumInput,
   ],
   uses: { edgeFields: ['walkable', 'sealable'], functions: ['gallery', 'entrance'] },
   run(ctx) {
@@ -20,12 +22,14 @@ export default defineDesignAnalysis({
     if (![2,3,4].includes(k) || !Number.isInteger(index) || index < 1) {
       return card('Choose 2, 3 or 4 exhibitions and a whole pattern number starting at 1.');
     }
-    const row = multi(m, undefined, false, [k]).rows[0]!;
+    const area = space(ctx, ctx.inputs[2]);
+    if (area.missing) return card('Gallery area missing. Cannot check minimum.');
+    const row = multi(m, undefined, false, [k], area.accepts).rows[0]!;
     if (!row.complete) return card('Search limit reached. Pattern list incomplete.');
     if (row.truncated) return card('More than 20,000 patterns. Ordered viewing unavailable for this count.');
     const pattern = row.patterns[index - 1];
     if (!pattern) return card(row.count ? 'Choose a pattern from 1 to ' + row.count : 'No valid patterns for ' + k + ' exhibitions.');
-    const groups = pattern.groups.map((g,i) => 'ABCD'[i] + ': ' + g.join(', '));
+    const groups = pattern.groups.map((g,i) => 'ABCD'[i] + ' ' + area.label(g) + ': ' + g.join(', '));
     return card('Pattern ' + index + '/' + row.count + ' · ' + k + ' exhibitions · ' +
       pattern.sizes.join('+') + ' · Closures: ' + pattern.cuts.length + '\u2028' + groups.join(' · ') +
       '\u2028Close edges: ' + (pattern.cuts.join(', ') || 'none'), index, pattern);
