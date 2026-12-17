@@ -1,5 +1,3 @@
-import efficiencyTool from '../algorithms/spatial-efficiency.ts';
-import potential from '../algorithms/missing-link.ts';
 import transform from '../algorithms/add-optimal.ts';
 import { movement, routes, efficiency, study, proposal } from '../lib/movement.ts';
 
@@ -68,17 +66,18 @@ isolated.design.edges.pop();
 check(!proposal(isolated).operations.length, 'undefined baseline');
 
 
-// Compare both analysis entry points with the transform on a square of rooms.
+// Compare virtual door scoring with the transform on a square of rooms.
 const square = chain(4, ['1-4']);
 square.design.nodes.forEach((room, i) => {
   room.position = [[0,0,0], [1,0,0], [1,1,0], [0,1,0]][i];
 });
 const analysis = { design: square.design, metrics: square.metrics, touches: square.touches };
 const original = JSON.stringify(square.design);
-const baseline = efficiencyTool.run(analysis);
-const preview = potential.run(analysis);
+const baseline = stats(analysis);
+const preview = study(analysis);
 const result = transform.run(square);
-check(baseline.value === 10 / 6 && Math.abs(preview.value - 1 / 3) < 1e-10, 'analysis values');
+check(baseline.mean === 10 / 6 && Math.abs(preview.best.gain - 1 / 3) < 1e-10, 'virtual gain');
+check(preview.best.after.mean === 8 / 6 && preview.best.after.max === 2, 'virtual distances');
 check(result.kind === 'transformation' && JSON.stringify(result.operations) === JSON.stringify(plan.operations), 'transform');
 check(JSON.stringify(square.design) === original, 'no design mutation');
 square.canRelate = () => false;
@@ -86,7 +85,7 @@ check(!transform.run(square).operations.length, 'app disallows edge');
 
 // Preserve the museum default for projects with no explicit walkable value.
 delete square.design.edges[0].custom.walkable;
-check(efficiencyTool.run(analysis).value === baseline.value, 'legacy walkable');
+check(stats(analysis).mean === baseline.mean, 'legacy walkable');
 square.edgeCustom = () => ({ walkable: false });
 square.canRelate = () => true;
 check(!transform.run(square).operations.length, 'project edge defaults');
