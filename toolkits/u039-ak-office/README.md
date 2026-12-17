@@ -1,5 +1,18 @@
 ﻿# Designing for Interaction
 
+## 04 — Detailed Report
+
+Open **Analyse → Queries → 04 — Detailed Report**. Choose a section and start at page 1. The heading shows the current page and page count. Change the page number and run again. Read the report before applying a change because each run uses the current plan.
+
+| Section | What to read |
+| --- | --- |
+| 1 | Room traffic, E, contributor count, Office occupancy and each Office's share. “8 from Office 3=2” means two trips from Office 3 pass through room 8. |
+| 2 | Each Commons candidate's mean and maximum steps, Offices reached, area, traffic, E and meeting loss. 02-C colours finite mean distances and highlights Pareto candidates. |
+| 3 | All unreachable Office → destination pairs. For depth from a chosen room use 01. Rooms without a depth value are unreachable. |
+| 4 | All proposed links, including rejected ones. Changes are listed in order of circulation E, Office traversal, person-steps and reachable pairs. |
+
+The transformation previews show before → after for changed quantities and one number for unchanged quantities. In 02-A the large number is total person-steps. In 02-B it is peak E.
+
 ## Transforming Office Layouts for Productive Encounters
 
 How can office layouts be selectively transformed to encourage interaction between departments while preserving functional independence?
