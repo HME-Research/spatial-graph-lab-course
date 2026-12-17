@@ -10,7 +10,7 @@ Compare **A · Interconnected Galleries** (one floor) and **B · Atrium-based Ga
 
 ## Drawing a museum
 
-Run `npm run dev`, open http://localhost:5173/?toolkit=u039-ak-museum and choose **Create project** with this toolkit. Draw one Entrance, exhibition rooms as Gallery and shared spaces as Atrium or Landing. Each direct or routed Access or Open relationship counts as one step in both directions. Check unresolved links before comparing designs because they are excluded.
+Run `npm run dev`, open http://localhost:5173/?toolkit=u039-ak-museum and choose **Create project** with this toolkit. Draw one Entrance, exhibition rooms as Gallery and shared spaces as Atrium, Landing or Corridor. Use Corridor to draw a passage as its own room. Each direct or routed Access or Open relationship counts as one step in both directions. Check unresolved links before comparing designs because they are excluded.
 
 Enter visible room IDs such as `2, 5, 8` in each source room's **Visible spaces** field. Leave it blank for no views. Each direction is independent. Duplicate and self references are ignored. Unknown IDs and malformed entries appear in the results.
 
@@ -24,7 +24,7 @@ Enter visible room IDs such as `2, 5, 8` in each source room's **Visible spaces*
 
 ## Understanding circulation diversity
 
-The **Sequence Diversity Ratio (%)** equals 100 × valid sequence count ÷ n!, where n counts galleries only. The entrance, atria and landings are excluded. Eight galleries have 40,320 possible orders. Two valid orders give less than 0.01%, displayed as `<0.01%`. A complete search with no valid order gives `0.00%`.
+The **Sequence Diversity Ratio (%)** equals 100 × valid sequence count ÷ n!, where n counts galleries only. The entrance, atria, landings and corridors are excluded. Eight galleries have 40,320 possible orders. Two valid orders give less than 0.01%, displayed as `<0.01%`. A complete search with no valid order gives `0.00%`.
 
 Depth-first search keeps one path through common spaces to each next gallery because visiting it resets the common-space record. Backtracking tries all gallery orders, including reversals. A central atrium serving four galleries and an entrance gives 24 orders (100.00%). If the search is still unfinished after 500,000 calls, both the count and ratio are unavailable. A route already found proves circulation is possible. Otherwise its status remains unknown.
 
