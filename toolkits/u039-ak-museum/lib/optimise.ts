@@ -3,10 +3,10 @@ import { museum, type Museum } from './graph';
 import { candidates } from './movement';
 import { multi } from './partitions';
 import { space } from './space';
-import { tour } from './tours';
+import { shortestCirculation, tour } from './tours';
 
 type Doors = ReturnType<typeof candidates>;
-type Score = { doors: Doors, revisits: number, capacity: number, total: number };
+type Score = { doors: Doors, revisits: number, repeats: number | null, steps: number, capacity: number, total: number };
 
 // Compare capacity before counting alternative layouts at equal capacity.
 function adaptability(a: Score, b: Score) {
@@ -17,13 +17,16 @@ function adaptability(a: Score, b: Score) {
 function compare(a: Score, b: Score, priority: string) {
   const fewer = b.doors.length - a.doors.length;
   const visits = b.revisits - a.revisits;
-  if (priority === 'Circulation') return visits || fewer || a.total - b.total;
+  const circulation = (b.repeats ?? 0) - (a.repeats ?? 0) || b.steps - a.steps;
+  if (priority === 'Circulation') return circulation || fewer;
   if (priority === 'Adaptability') return adaptability(a,b) || visits || fewer;
-  return fewer || visits || adaptability(a,b);
+  return fewer || circulation || adaptability(a,b);
 }
 
 function metrics(s: Score) {
-  return `${s.revisits} revisits, max exhibitions ${s.capacity || 'none'}, ${s.total} configurations`;
+  const route = s.repeats === null ? `${s.revisits} revisits` :
+    `${s.repeats} repeated traversals, ${s.steps} steps, ${s.revisits} gallery revisits`;
+  return `${route}, max exhibitions ${s.capacity || 'none'}, ${s.total} configurations`;
 }
 
 export function optimise(ctx: SpatialAlgorithmContext) {
@@ -53,34 +56,38 @@ export function optimise(ctx: SpatialAlgorithmContext) {
   // Share work limits across layouts. Multi caches group checks within each layout.
   const budget = { trials: 1800000, moves: 2000000 };
   function score(model: Museum, doors: Doors): Score | undefined {
-    const route = tour(model, 'revisits', 200000, budget);
+    // Adaptability retains its original minimum-revisit tie-break.
+    const route = priority === 'Adaptability' ? tour(model, 'revisits', 200000, budget) :
+      shortestCirculation(model, budget);
     if (typeof route === 'string') return;
     const data = multi(model, budget, true, [2,3,4], area.accepts);
     if (data.total === null) return;
     const capacity = data.rows.reduce((max,r) => r.count ? r.k : max, 0);
-    return { doors, revisits: route.revisits, total: data.total, capacity };
+    const repeats = 'repeats' in route ? Number(route.repeats) : null;
+    return { doors, revisits: route.revisits, repeats, steps: route.steps, total: data.total, capacity };
   }
   const before = score(base, []);
   if (!before) return result('Baseline search incomplete. No optimum established.');
   const start = 'Before: ' + metrics(before) + '. ';
-  if (priority !== 'Adaptability' && !before.revisits) {
-    return result(start + 'Zero revisits already. No reduction possible.');
+  if (before.repeats === 0) {
+    return result(start + 'No repeated connections on the selected shortest tour. No reduction possible.');
   }
   const options = candidates(ctx);
   if (!options.length) return result(start + 'No eligible shared walls. Check Connectable.');
   let best: Score | undefined;
   let tested = 0;
 
-  // Rebuild each virtual layout from the baseline. Negative keys exist only in memory.
+  // Rebuild each virtual layout from the baseline. Keep new edges last, in application order.
+  const lastId = edges.reduce((max, e) => Math.max(max, e.id), 0);
   function evaluate(doors: Doors) {
     if (tested >= 2000) return false;
-    const extra = doors.map((d,i) => ({ ...d, id: -1-i, custom: {walkable: true, sealable} }));
-    const model = museum({nodes, edges: [...edges, ...extra]}, id => id < 0 ? 'direct' : statuses.get(id));
+    const extra = doors.map((d,i) => ({ ...d, id: lastId + i + 1, custom: {walkable: true, sealable} }));
+    const model = museum({nodes, edges: [...edges, ...extra]}, id => id > lastId ? 'direct' : statuses.get(id));
     if (typeof model === 'string') return false;
     const trial = score(model, doors);
     if (!trial) return false;
     tested++;
-    const fewer = trial.revisits < before!.revisits;
+    const fewer = trial.repeats !== null && trial.repeats < before!.repeats!;
     const flexible = adaptability(trial, before!) > 0;
     const qualifies = priority === 'Circulation' ? fewer :
       priority === 'Adaptability' ? flexible : fewer && flexible;

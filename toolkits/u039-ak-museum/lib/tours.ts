@@ -73,3 +73,20 @@ export function tour(m: Museum, priority: 'steps' | 'revisits', limit = 200000, 
   }
   return 'Impossible. No complete return route.';
 }
+
+// Measure the selected shortest tour without searching for a different route.
+export function shortestCirculation(m: Museum, budget?: { moves: number }) {
+  const chosen = tour(m, 'steps', 200000, budget);
+  if (typeof chosen === 'string') return chosen;
+
+  // Each physical edge has one ID for both directions, including common spaces.
+  const counts = new Map<number, number>();
+  for (let i = 1; i < chosen.route.length; i++) {
+    const a = chosen.route[i-1], b = chosen.route[i];
+    const edge = m.edges.find(e => (e.source === a && e.target === b) || (e.source === b && e.target === a))!;
+    counts.set(edge.id, (counts.get(edge.id) ?? 0) + 1);
+  }
+
+  // Deduct the first traversal of each distinct edge.
+  return { ...chosen, counts, repeats: chosen.steps - counts.size };
+}

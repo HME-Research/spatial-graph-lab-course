@@ -7,7 +7,7 @@ How can minimal changes to spatial connectivity improve circulation and exhibiti
 1. Run `npm run dev` and open http://localhost:5173/?toolkit=u039-ak-museum. Open your saved project. For an older project, use **Attributes → Add toolkit attributes** to add missing fields without resetting existing values.
 2. Keep Walkable on for passages and stairs. Turn it off for geometry-only openings. Turn Sealable off where a passage cannot be temporarily closed. Turn Connectable off on either room to exclude a proposed door. These three fields default to true. The original Staircase ID is `landing`. The visibility field remains available but does not influence walking.
 3. Record circulation and adaptability before applying changes. Preview the transformation in a duplicate scenario, inspect the walls in plan, apply and repeat both analyses. Compare the same minimum area across scenarios, the viewer and the transformation. Each input defaults independently to 0 m².
-4. Report added doors alongside any reduction in revisits or increase in exhibition options. The graph models spatial access. It cannot predict visitor behaviour.
+4. Report added doors alongside any reduction in repeated traversals or increase in exhibition options. The graph models spatial access. It cannot predict visitor behaviour.
 
 ## 01 Spatial Depth
 
@@ -15,9 +15,13 @@ Select a room under **Analyse → Node**. Breadth-first search counts one step f
 
 ## 02-A Circulation
 
-Choose **Analyse → Network**. The tour starts and ends at the entrance and visits every gallery. Each gallery arrival after the first adds one revisit. Common spaces can be reused freely. Circulation and Connection Optimisation minimise revisits first, then movement steps.
+Choose **Analyse → Network**. The shortest complete tour starts at the entrance, visits every gallery and returns to the entrance. Equal lengths favour fewer gallery revisits, then discovery order using ascending edge IDs.
 
-The main number is the minimum revisit count. The panel lists steps, revisited gallery IDs and the route in order. Highlighted edges trace that route. Gallery colours show total visits, including the first visit. A gallery visited three times contributes two revisits.
+- **Repeated Connections** is the main result. Subtract the number of distinct connections used from Tour Steps. Each use after the first counts, including reverse travel. A connection used three times contributes two repeats.
+- **Tour Steps** counts every movement along a walkable resolved connection, including corridors, staircases and other common spaces.
+- **Gallery Revisits** counts gallery arrivals after the first on this same route. Walking out and back to a single gallery through a corridor gives four steps, two repeats and zero gallery revisits.
+
+The repeat count describes the selected shortest tour. Another tour may have fewer repeats. The app highlights all used edges in one colour. Repeated edge IDs appear with their total uses (7×2 means edge 7 twice). Other highlighted edges were used once. Gallery colours show total visits. Long text may be shortened by the display limit.
 
 ## 02-B Exhibition Adaptability
 
@@ -35,11 +39,11 @@ Under **Transform**, choose a priority and a maximum of one, two or three new do
 
 | Priority | Improvement required | Tie-breaks in order |
 |---|---|---|
-| Circulation | Fewer minimum revisits | Fewer doors, more configurations |
+| Circulation | Fewer repeats on the selected shortest tour | Fewer tour steps, then fewer doors |
 | Adaptability | Higher capacity, or the same capacity with more configurations | More configurations, fewer revisits, fewer doors |
-| Minimum Intervention | Fewer revisits and improved adaptability | Fewest doors first, then fewer revisits, higher capacity and more configurations |
+| Minimum Intervention | Fewer repeats and improved adaptability | Fewest doors first, then fewer repeats, fewer steps and greater adaptability |
 
-Remaining ties use ascending numeric room pairs. Minimum Intervention completes the smallest qualifying set size before stopping. A zero-revisit baseline rules out further revisit reductions. No improvement or an incomplete search returns no operations.
+Remaining ties use ascending numeric room pairs. Minimum Intervention completes the smallest qualifying set size before stopping. A tour with zero repeats cannot improve on repeats. Adaptability keeps its independent minimum-gallery-revisit tie-break. No improvement or an incomplete search returns no operations.
 
 ## Measuring exhibition space
 

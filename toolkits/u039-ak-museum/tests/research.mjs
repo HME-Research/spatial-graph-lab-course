@@ -53,7 +53,7 @@ function apply(plan) {
   return ctx;
 }
 const loop = apply(one);
-check(circulation.run(loop).value === 0 && circulation.run(loop).text.includes('Steps: 5. Revisited galleries: none.'), 'revisit-free');
+check(circulation.run(loop).value === 0 && circulation.run(loop).text.includes('Tour Steps: 5. Gallery Revisits: 0.'), 'revisit-free');
 check(!run(loop,'Circulation').operations.length, 'already zero');
 check(adaptability.run(loop).text.includes('feasible: 2'), 'two exhibitions');
 const next = run(loop,'Adaptability','1');
@@ -86,10 +86,10 @@ check(!limited.operations.length && limited.summary.includes('incomplete'), 'sea
 
 // A chain requires three revisits. Common spaces receive no gallery colour.
 const chain = circulation.run(base);
-check(chain.value === 3 && chain.text.includes('Steps: 8. Revisited galleries: 2, 3, 4.'), 'chain revisits');
+check(chain.value === 4 && chain.text.includes('Tour Steps: 8. Gallery Revisits: 3.'), 'chain revisits');
 check(chain.highlightEdges.length === 4 && chain.nodeValues[1] === undefined, 'route highlights');
 check([2,3,4,5].map(id => chain.nodeValues[id]).join() === '2,2,2,1', 'visit colours');
-check(one.summary.includes('Before: 3 revisits') && one.summary.includes('After: 0 revisits'), 'shared objective');
+check(one.summary.includes('Before: 4 repeated traversals') && one.summary.includes('After: 0 repeated traversals'), 'shared objective');
 check(!/sequence|m²|wall/i.test(chain.text + two.summary) && !adaptability.run(base).text.includes('Net walls'), 'display scope');
 
 // A five-step loop avoids the revisit on the shorter four-step tour.
@@ -97,8 +97,35 @@ const trade = layout();
 trade.design.nodes[3].function = 'landing';
 trade.design.nodes[4].function = 'corridor';
 trade.design.edges.push({id:5,source:5,target:1,custom:{}});
-const longer = circulation.run(trade);
-check(longer.value === 0 && longer.text.includes('Steps: 5.') && longer.highlightEdges.length === 5, 'revisits first');
+const direct = circulation.run(trade);
+check(direct.value === 2 && direct.text.includes('Tour Steps: 4. Gallery Revisits: 1.') && direct.highlightEdges.length === 2, 'steps first');
 trade.design.edges.push({id:6,source:3,target:1,custom:{}});
 const shorter = circulation.run(trade);
 check(shorter.value === 0 && shorter.text.includes('Steps: 3.') && shorter.highlightEdges.length === 3, 'steps break ties');
+
+// A single gallery beyond common rooms has no gallery revisits but repeats every link.
+const spur = layout(3);
+spur.design.nodes[1].function = 'corridor';
+spur.design.nodes[2].function = 'landing';
+const out = circulation.run(spur);
+check(out.value === 3 && out.text.includes('Tour Steps: 6. Gallery Revisits: 0.'), 'common spaces');
+check(out.text.includes('1×2, 2×2, 3×2'), 'reverse traversal counts');
+const door = run(spur,'Circulation','1');
+check(door.operations[0]?.target === 4 && door.summary.includes('After: 1 repeated traversals'), 'zero revisits can improve');
+
+// One shared approach leads to a gallery loop. Only the approach repeats.
+const approach = layout();
+approach.design.nodes[1].function = 'corridor';
+approach.design.edges.push({id:5,source:5,target:2,custom:{}});
+const mixed = circulation.run(approach);
+check(mixed.value === 1 && mixed.highlightEdges.length === 5 && mixed.text.includes('1×2.'), 'single and repeated edges');
+approach.design.edges.reverse();
+check(circulation.run(approach).text === mixed.text, 'stable tour across input order');
+check(run(approach,'Minimum Intervention','1').operations.length === 0, 'one door cannot improve both');
+check(run(approach,'Minimum Intervention','2').operations.length === 2, 'joint gain with zero revisits');
+
+// Both proposals eliminate repeats. The shorter tour wins even with an extra door.
+const singleDoor = run(approach,'Circulation','1');
+const pair = run(approach,'Circulation','2');
+check(singleDoor.summary.includes('After: 0 repeated traversals, 5 steps'), 'single door route');
+check(pair.operations.length === 2 && pair.summary.includes('After: 0 repeated traversals, 4 steps'), 'steps before door count');
