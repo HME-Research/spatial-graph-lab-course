@@ -17,6 +17,7 @@ export default defineDesignAnalysis({
     const values = [...scores.values()];
     const rows: string[] = [];
     const nodeValues: Record<number, number> = {};
+    let meanPercent: number | undefined;
     if (values.length) {
       const mean = values.reduce((sum, score) => sum + score, 0) / values.length;
       const highest = Math.max(...values);
@@ -30,8 +31,10 @@ export default defineDesignAnalysis({
           .map(([id]) => id);
         return (ids.length === 1 ? 'Gallery ' : 'Galleries ') + ids.join(', ');
       };
+      // The large result accepts only a number, so put its unit in the detail.
+      meanPercent = Number(percent(mean));
       rows.push(
-        'Mean: ' + percent(mean) + '%',
+        'Mean (%)',
         'Max: ' + percent(highest) + '% (' + galleriesAt(highest) + ')',
         'Min: ' + percent(lowest) + '% (' + galleriesAt(lowest) + ')',
       );
@@ -42,7 +45,12 @@ export default defineDesignAnalysis({
       rows.push('Betweenness unavailable (no reachable pairs of other galleries)');
     }
     if (excluded.size) rows.push('Excluded unreachable pairs ' + [...excluded].join(', '));
-    // Separate the rows with a plain-text Unicode line separator.
-    return { kind: 'analysis', text: rows.join('\u2028'), nodeValues };
+    // Omit the primary number when no gallery has a valid score.
+    return {
+      kind: 'analysis',
+      ...(meanPercent !== undefined && { value: meanPercent }),
+      text: rows.join('\u2028'),
+      nodeValues,
+    };
   },
 });
