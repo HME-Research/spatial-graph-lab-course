@@ -3,7 +3,7 @@ type Edge = { id: number, source: number, target: number, custom?: { walkable?: 
 export type Graph = Map<number, Set<number>>;
 
 // Include isolated rooms and count each built connection once in both directions.
-export function physicalGraph(design: { nodes: readonly Room[], edges: readonly Edge[] },
+export function physicalGraph(design: { nodes: readonly { id: number }[], edges: readonly Edge[] },
                               status: (id: number) => unknown, included: Edge[] = []) {
   const graph: Graph = new Map();
   for (const room of design.nodes) graph.set(room.id, new Set());
@@ -62,10 +62,23 @@ export function museum(design: { nodes: readonly Room[], edges: readonly Edge[] 
   const edges: Edge[] = [];
   const ordered = [...design.edges].sort((a, b) => a.id - b.id);
   const graph = physicalGraph({ nodes: design.nodes, edges: ordered }, status, edges);
+  return snapshot(graph, galleries, entrance, edges);
+}
+
+// Baseline distances must be recalculated for every simulated removal.
+function snapshot(graph: Graph, galleries: number[], entrance: number, edges: Edge[]) {
   const baseline = bfs(graph, entrance).depth;
   const unreachable = galleries.filter(id => !baseline.has(id));
   const search = repeatedBfs(graph, galleries);
   return { graph, galleries, entrance, edges, search, baseline, unreachable };
+}
+
+// Rebuild each trial from the same resolved edges, without editing the design.
+export function removeConnection(m: Museum, id: number) {
+  const nodes = [...m.graph.keys()].map(id => ({ id }));
+  const edges = m.edges.filter(e => e.id !== id);
+  const graph = physicalGraph({ nodes, edges }, () => 'direct');
+  return snapshot(graph, m.galleries, m.entrance, edges);
 }
 
 export type Museum = Exclude<ReturnType<typeof museum>, string>;

@@ -6,7 +6,7 @@ type State = {
 };
 
 // Dijkstra's search keeps the best cost for each room and visited-gallery set.
-export function tour(m: Museum, priority: 'steps' | 'revisits', limit = 200000) {
+export function tour(m: Museum, priority: 'steps' | 'revisits', limit = 200000, budget?: { moves: number }) {
   if (m.unreachable.length) return 'Impossible. Unreachable galleries ' + m.unreachable.join(', ');
   const bits = new Map(m.galleries.map((id, i) => [id, 1 << i]));
   const full = (1 << bits.size) - 1;
@@ -64,7 +64,7 @@ export function tour(m: Museum, priority: 'steps' | 'revisits', limit = 200000) 
       return { steps: current.steps, revisits: current.revisits, route: route.reverse() };
     }
     for (const room of m.graph.get(current.room)!) {
-      if (order >= limit) return 'Search incomplete. Movement limit reached. Optimum unavailable.';
+      if (order >= limit || (budget && budget.moves-- <= 0)) return 'Search incomplete. Movement limit reached. Optimum unavailable.';
       const bit = bits.get(room) ?? 0;
       const revisit = (current.mask & bit) !== 0;
       offer({ room, previous: current, order: order++, mask: current.mask | bit,

@@ -90,3 +90,139 @@ export function partitions(m: Museum, record?: (split: Partition) => void) {
     min: count ? Math.min(...costs) : null, max: count ? Math.max(...costs) : null,
     mean: count ? sum / count : null };
 }
+
+
+export type Pattern = { groups: number[][], cuts: number[], sizes: number[], balance: number };
+
+// S(n,k) adds one new singleton or puts the last gallery into an existing group.
+export function stirling(n: number, k: number) {
+  const counts = Array<number>(k + 1).fill(0);
+  counts[0] = 1;
+  for (let i = 1; i <= n; i++) {
+    for (let j = k; j > 0; j--) counts[j] = counts[j - 1]! + j * counts[j]!;
+    counts[0] = 0;
+  }
+  return counts[k]!;
+}
+
+// Sum of squared group sizes favours even splits at a fixed exhibition count.
+function comparePatterns(a: Pattern, b: Pattern) {
+  const first = a.groups.length - b.groups.length || a.balance - b.balance || a.cuts.length - b.cuts.length;
+  if (first) return first;
+  for (let i = 0; i < a.groups.length; i++) {
+    const x = a.groups[i]!, y = b.groups[i]!;
+    for (let j = 0; j < Math.min(x.length, y.length); j++) {
+      if (x[j] !== y[j]) return x[j]! - y[j]!;
+    }
+    if (x.length !== y.length) return x.length - y.length;
+  }
+  return 0;
+}
+
+// Each bit represents one gallery in ascending ID order.
+export function multi(m: Museum, budget = { trials: 900000 }, countsOnly = false, requested = [2,3,4]) {
+  const ids = m.galleries;
+  const entries = entryGalleries(m);
+  const full = (1 << ids.length) - 1;
+  const links = m.edges.filter(e => ids.includes(e.source) && ids.includes(e.target))
+    .map(e => ({ id: e.id, fixed: e.custom?.sealable === false,
+      ends: (1 << ids.indexOf(e.source)) | (1 << ids.indexOf(e.target)) }));
+  const fixed = links.filter(e => e.fixed);
+  // Count set bits without allocating a list for every rejected branch.
+  function enough(mask: number, needed: number) {
+    while (mask && needed > 0) {
+      mask &= mask - 1;
+      needed--;
+    }
+    return needed === 0;
+  }
+  const members = (mask: number) => ids.filter((_, i) => mask & (1 << i));
+
+  // A connected group cannot span separate gallery-only components.
+  const components: number[] = [];
+  let unseen = full;
+  while (unseen) {
+    const first = members(unseen)[0]!;
+    const { depth } = m.search(first, 0, true);
+    let component = 0;
+    ids.forEach((_, i) => { if (depth[i]! >= 0) component |= 1 << i; });
+    components.push(component);
+    unseen &= ~component;
+  }
+
+  // A shared-space entry followed by internal paths never crosses a closed edge.
+  const cache = new Map<number, boolean>();
+  function allowed(mask: number) {
+    if (!cache.has(mask)) {
+      const splitsFixed = fixed.some(e => (e.ends & mask) && (e.ends & ~mask));
+      cache.set(mask, !splitsFixed && validGroup(m, members(mask), entries, full ^ mask));
+    }
+    return cache.get(mask)!;
+  }
+
+  function enumerate(k: number) {
+    const theoretical = stirling(ids.length, k);
+    const patterns: Pattern[] = [];
+    const frequencies: Record<number, number> = {};
+    const sizes: Record<string, number> = {};
+    const distribution: Record<number, number> = {};
+    let count = 0, sum = 0;
+    let example: Pattern | undefined;
+    const groups: number[] = [];
+    let remainingTrials = 300000;
+
+    function accept() {
+      count++;
+      if (countsOnly) return;
+      const cuts = links.filter(e => !groups.some(g => (g & e.ends) === e.ends)).map(e => e.id);
+      const assignment = groups.map(members);
+      const lengths = assignment.map(g => g.length).sort((a,b) => a-b);
+      const key = lengths.join('+');
+      sizes[key] = (sizes[key] ?? 0) + 1;
+      distribution[cuts.length] = (distribution[cuts.length] ?? 0) + 1;
+      sum += cuts.length;
+      for (const id of cuts) frequencies[id] = (frequencies[id] ?? 0) + 1;
+      const balance = lengths.reduce((s,n) => s + n*n, 0);
+      const pattern = { groups: assignment, cuts, sizes: lengths, balance };
+      if (!example || comparePatterns(pattern, example) < 0) example = pattern;
+      if (count <= 20000) patterns.push(pattern);
+    }
+
+    // Anchor the next group on the smallest unused ID to remove label permutations.
+    function visit(left: number, needed: number): boolean {
+      const anchor = left & -left;
+      const component = components.find(c => c & anchor)!;
+      const options = (component & left) ^ anchor;
+      for (let rest = options; ; rest = (rest - 1) & options) {
+        if (--remainingTrials < 0 || --budget.trials < 0) return false;
+        const group = needed === 1 ? left : rest | anchor;
+        const remaining = left ^ group;
+        if (enough(remaining, needed - 1) && allowed(group)) {
+          groups.push(group);
+          if (needed === 1) accept();
+          else if (!visit(remaining, needed - 1)) return false;
+          groups.pop();
+        }
+        if (!rest || needed === 1) break;
+      }
+      return true;
+    }
+
+    const impossible = !theoretical || components.length > k || entries.size < k || m.unreachable.length > 0;
+    if (!impossible && !visit(full, k)) {
+      return { k, theoretical, complete: false as const, count: null, patterns: [], truncated: true };
+    }
+    patterns.sort(comparePatterns);
+    const costs = Object.keys(distribution).map(Number);
+    return { k, theoretical, complete: true as const, count, patterns,
+      truncated: count > patterns.length, example, sizes, distribution, frequencies,
+      ratio: theoretical ? 100 * count / theoretical : null,
+      min: costs.length ? Math.min(...costs) : null, max: costs.length ? Math.max(...costs) : null,
+      mean: count && !countsOnly ? sum / count : null };
+  }
+  const rows = requested.map(enumerate);
+  const total = rows.every(r => r.complete) ? rows.reduce((s,r) => s + (r.count ?? 0), 0) : null;
+  return { rows, total };
+}
+
+export type Multi = ReturnType<typeof multi>;

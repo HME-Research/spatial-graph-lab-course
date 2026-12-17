@@ -1,0 +1,16 @@
+import type { Pattern } from './partitions';
+
+// Keep common rooms unassigned. A single edge highlight style covers all changes.
+export function card(text: string, value?: number, pattern?: Pattern, edges = pattern?.cuts ?? []) {
+  const nodeValues: Record<number, string> = {};
+  pattern?.groups.forEach((group, i) => {
+    for (const id of group) nodeValues[id] = 'Exhibition ' + 'ABCD'[i];
+  });
+  return { kind: 'analysis' as const, text: text.length > 300 ? text.slice(0, 299) + '…' : text,
+    ...(value === undefined ? {} : { value }), ...(pattern && { nodeValues }), highlightEdges: edges };
+}
+
+export function percent(value: number | null) {
+  if (value === null) return 'N/A';
+  return value > 0 && value < 0.01 ? '<0.01%' : value.toFixed(2) + '%';
+}
