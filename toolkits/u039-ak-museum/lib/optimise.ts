@@ -39,7 +39,6 @@ export function optimise(ctx: SpatialAlgorithmContext, stats = searchStats()) {
   if (!enabled('walkable')) return result('New edges default to non-walkable. Check project attributes.');
 
   // Each priority evaluates only its own research objective.
-  const options = candidates(ctx);
   const permanent = circulation ? [] : permanentIds(ctx);
   const budget = { trials: 1800000, work: 2000000 };
   function score(model: Museum): Score | undefined {
@@ -60,6 +59,9 @@ export function optimise(ctx: SpatialAlgorithmContext, stats = searchStats()) {
   const before = score(base);
   if (!before) return result('Baseline search incomplete. No optimum established.');
   const start = 'Before: ' + before.text + '. ';
+
+  // Identify eligible walls only after the baseline search completes.
+  const options = candidates(ctx);
   if (!options.length) return result(start + 'No eligible shared walls. Check shared circulation and adjacency.');
   let best: (Score & { door: Door }) | undefined;
   let tested = 0;

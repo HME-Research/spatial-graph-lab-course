@@ -98,7 +98,7 @@ Under **Transform**, choose Circulation (default) or Adaptability. Each run prop
 | Circulation | Strictly reduce the first differing metric in (repeats, gallery revisits, steps) | Ascending numeric endpoint IDs |
 | Adaptability | Increase maximum feasible exhibitions, or increase total configurations at equal capacity | Ascending numeric endpoint IDs |
 
-The search identifies eligible walls, scores the baseline, then tests each location separately in ascending endpoint ID order. Proposed doors have no saved IDs yet. Each simulation starts from the original graph. Only the chosen priority runs. Circulation ignores minimum area and exhibition status. Adaptability uses the 02-B engine in counting mode. It can repair a currently invalid permanent group by adding access or connectivity. Keep the first exact tie. Compare the winner against the baseline on research metrics alone. Equal results, incomplete searches and unavailable baselines return no operations.
+The search scores the baseline, identifies eligible walls, then tests each location separately in ascending endpoint ID order. Proposed doors have no saved IDs yet. Each simulation starts from the original graph. Only the chosen priority runs. Circulation ignores minimum area and exhibition status. Adaptability uses the 02-B engine in counting mode. It can repair a currently invalid permanent group by adding access or connectivity. Keep the first exact tie. Compare the winner against the baseline on research metrics alone. Equal results, incomplete searches and unavailable baselines return no operations.
 
 ## Measuring exhibition space
 
