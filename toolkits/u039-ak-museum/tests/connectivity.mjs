@@ -1,3 +1,4 @@
+import './extension.mjs';
 import './research.mjs';
 import { movement, routes, efficiency, study, proposal } from '../lib/movement.ts';
 

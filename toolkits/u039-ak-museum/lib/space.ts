@@ -19,6 +19,7 @@ export function space(ctx: DesignAnalysisContext | SpatialAlgorithmContext, mini
   const total = sum(rooms.map(r => r.id));
   const ratio = total && gallery !== undefined ? (100 * gallery / total).toFixed(1) + '%' : 'N/A';
   return {
+    gallery, total, sum,
     text: `Gallery ${gallery ?? 'N/A'} / all rooms ${total ?? 'N/A'} m² (${ratio}).`,
     missing: minimum > 0 && gallery === undefined,
     accepts: (ids: number[]) => minimum === 0 || (sum(ids) ?? -1) >= minimum,

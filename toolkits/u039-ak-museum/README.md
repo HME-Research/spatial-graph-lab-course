@@ -35,7 +35,7 @@ Each group must be connected internally by gallery-only links and have an entry 
 
 Under **Analyse → Queries**, select 2, 3 or 4 exhibitions, a pattern number starting at 1 and the same minimum area. The panel lists each group's room IDs and the links to close. Colours identify exhibitions and highlights show closures. Numbering restarts for each count and can change with the threshold. Long text may be shortened to fit the 300-character display.
 
-## 03 Connection Optimisation
+## 03-A Connection Optimisation
 
 Under **Transform**, choose a priority and a maximum of one, two or three new doors. The default is Circulation with one door. Candidates are unlinked Connectable rooms sharing a wall on overlapping storeys. Stacked-only contact, duplicate relationships and connections rejected by the app are excluded. The search simulates each distinct set of doors using the project's Walkable and Sealable defaults. Applying the preview creates Access edges together.
 
@@ -59,11 +59,48 @@ The viewer and transformation still apply the minimum-area filter. Recheck areas
 
 ### Exhibition Wall Area Lost (m²)
 
-After 03 Connection Optimisation selects a proposal, the preview lists each new door by room IDs and sums the estimated loss of gallery-facing display surface. The estimate has no effect on door selection or tie-breaking.
+After 03-A Connection Optimisation selects a proposal, the preview lists each new door by room IDs and sums the estimated loss of gallery-facing display surface. The estimate has no effect on door selection or tie-breaking.
 
 Each standard interior doorway measures 1.00 m × 2.20 m. Count 2.20 m² for each endpoint whose Function is Gallery. Two galleries lose 4.40 m² between them, a gallery and a common space lose 2.20 m², and two common spaces lose 0.00 m².
 
 This assumes solid, usable wall on each gallery side before the opening. Existing glazing or open sides can reduce the actual loss. The estimate excludes frames, door swings and display clearances. It covers only new direct interior doors and cannot establish the building's total net exhibition wall area. The Student API does not expose opening dimensions, so recheck the constants if the app's standard door geometry changes.
+
+## 03-B Strategic Extension
+
+Choose **Transform → 03-B Strategic Extension** to compare locations for one new rectangular Gallery. Start from a duplicate scenario with at most 19 rooms. Use the same minimum area as in 02-B. Check the proposed coordinates and doors, then **Apply** to add the room and doors together. **Discard** leaves the original unchanged. Inspect the plan and rerun 02-A and 02-B after applying.
+
+| Input | Default | Meaning |
+|---|---|---|
+| Priority | Adaptability | Choose Adaptability or Circulation |
+| Gallery width and depth | 3 × 2 | Whole grid cells, 1–32 along each axis. A cell is 3 × 3 m |
+| Allow rotation | Yes | Also test the swapped dimensions |
+| Maximum new doors | 2 | Test one through the chosen maximum of 1, 2 or 3 |
+| Minimum area per exhibition | 0 m² | Every exhibition must meet this threshold before and after extension |
+
+### How the search works
+
+1. Slide the footprint along every side of each eligible room occupying level zero, including partial wall contacts and internal courtyard gaps. The lower corner is [x, y, 0] and the height is one storey. Remove duplicate footprints, overlaps and placements beyond the grid bounds. Upper rooms are unchanged.
+2. Reserve the entire band of possible straight ground-floor corridor lanes between the facing sides of routed rooms, including non-walkable routes. The API does not identify the occupied lane. This conservative check can exclude otherwise free sites. Unknown route status or unresolvable corridor geometry stops the search.
+3. Keep placements with at least one Connectable neighbour sharing a horizontal wall. Corners and floor contact do not qualify. Test each combination of distinct neighbours up to the door limit. Every proposed door is a direct Access edge. New doors must default to walkable and inherit the project's Sealable setting. Existing room permissions and resolved walking links are preserved.
+4. Run the shortest complete tour and the two-, three- and four-exhibition calculations on temporary graphs. The new gallery is a required destination. The minimum-area filter includes its footprint. Graphs with identical sorted door endpoints share one calculation because rotation preserves area and the existing walking graph stays fixed.
+5. Compare each candidate with the original. A **Circulation** proposal must strictly reduce repeated traversals. An **Adaptability** proposal must strictly increase maximum feasible simultaneous exhibitions in the tested range. More patterns at unchanged capacity do not qualify. If four exhibitions already work, this priority cannot improve capacity.
+
+| Priority | Ranking, in order |
+|---|---|
+| Circulation | Fewest repeated traversals, fewest steps, fewest gallery revisits, fewest new doors, most configurations |
+| Adaptability | Highest feasible exhibition count, most configurations, fewest repeated traversals, fewest steps, fewest new doors |
+
+Remaining ties favour the lowest x, then y, then width, then the first ascending list of room IDs. There are no weights. Configuration counts compare different numbers of galleries. Compare equal-area extensions as well to study the effect of location.
+
+### Reading the preview
+
+The summary gives position, size, connected room IDs, door count and changes in both analyses. Feasible placements count distinct rectangles with eligible contact. Evaluated candidates count placement and door-set combinations, including cache hits. Subtract reused evaluations to find the number of distinct candidate graphs scored.
+
+The extension adds 9 × width × depth m² to both gallery and total modelled area. The gallery ratio uses the updated totals. The preview assumes existing built areas and boundary adjustments remain unchanged. The site test uses nominal room boxes. It does not check site ownership, structural support, setback rules or construction feasibility.
+
+Each new door occupies 1.00 × 2.20 m of wall. **Existing exhibition wall lost** counts 2.20 m² per existing gallery endpoint. **Total gallery-facing door openings** adds another 2.20 m² for every door on the new gallery side. These estimates assume previously solid walls and exclude frames and clearances. Neither affects ranking.
+
+03-B keeps the 20-room limit including the new gallery. It needs a complete baseline tour and measured room areas. It applies the same search budgets as 03-A to distinct graphs, with the baseline sharing the movement and partition budgets. An incomplete search returns no changes. A complete search covers the eligible rectangles and door sets under the stated clearance rules.
 
 ## Limits and verification
 
@@ -78,7 +115,7 @@ node toolkits/u039-ak-museum/tests/change.mjs
 node toolkits/u039-ak-museum/tests/exhibitions.mjs
 node toolkits/u039-ak-museum/tests/circulation.mjs
 node toolkits/u039-ak-museum/tests/walkable.mjs
-# Use Vite to resolve the app imports in the connectivity tests.
+# Run connectivity, optimisation and strategic extension tests through Vite.
 node --input-type=module -e "import {createServer} from 'vite'; const s=await createServer({server:{middlewareMode:true,hmr:false,watch:null},optimizeDeps:{noDiscovery:true}}); try {await s.ssrLoadModule('/toolkits/u039-ak-museum/tests/connectivity.mjs');} finally {await s.close()}"
 npm run check:toolkit -- -t u039-ak-museum
 npm run typecheck
