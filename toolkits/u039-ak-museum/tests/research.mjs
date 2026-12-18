@@ -179,7 +179,7 @@ check(!limited.operations.length && limited.summary.includes('incomplete after 2
 for(let a=2;a<=20;a++) for(let b=a+2;b<=20;b++)
   dense.design.edges.push({id:100+a*20+b,source:a,target:b,custom:{}});
 const capped = run(dense,'Circulation');
-check(!capped.operations.length && capped.summary.includes('incomplete'),'circulation limit');
+check(!capped.operations.length && capped.summary.includes('Baseline: Search incomplete.') && capped.summary.includes('limit reached'),'circulation limit');
 
 // The first wall closes a triangle. The second opens a large optional component.
 // Failure on that later trial must discard the provisional winning door.
@@ -190,7 +190,7 @@ for(let a=4;a<=20;a++) for(let b=a+1;b<=20;b++)
   partial.design.edges.push({id:100+a*20+b,source:a,target:b,custom:{}});
 partial.touches=(a,b)=>a===1 && (b===3 || b===4);
 const rejected=run(partial,'Circulation');
-check(!rejected.operations.length && rejected.summary.includes('incomplete after 1 of 2'),'discard provisional door');
+check(!rejected.operations.length && rejected.summary.includes('1 of 2 locations completed') && rejected.summary.includes('limit reached'),'discard provisional door');
 
 // A chain requires three revisits. Common spaces receive no gallery colour.
 const chain = circulation.run(base);

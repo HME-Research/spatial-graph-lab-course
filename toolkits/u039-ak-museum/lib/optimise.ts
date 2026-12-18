@@ -44,10 +44,10 @@ export function optimise(ctx: SpatialAlgorithmContext, stats = searchStats()) {
   const permanent = classification;
   const budget = { trials: 1800000 };
   const search = circulation ? circulationBudget() : undefined;
-  function score(model: Museum): Score | undefined {
+  function score(model: Museum): Score | string | undefined {
     if (!area) {
       const net = circulationNetwork(model, moveLimit, search, stats);
-      if (typeof net === 'string') return;
+      if (typeof net === 'string') return net;
       const {repeats, revisits, steps} = net;
       return { costs: [repeats, revisits, steps],
         text: `${repeats} repeated traversals, ${revisits} gallery revisits, ${steps} steps` };
@@ -60,6 +60,7 @@ export function optimise(ctx: SpatialAlgorithmContext, stats = searchStats()) {
       text: `max exhibitions ${capacity || 'none'}, ${data.total} configurations${reason}` };
   }
   const before = score(base);
+  if (typeof before === 'string') return result('Baseline: ' + before);
   if (!before) return result('Baseline search incomplete. No optimum established.');
   const start = 'Before: ' + before.text + '. ';
 
@@ -76,6 +77,9 @@ export function optimise(ctx: SpatialAlgorithmContext, stats = searchStats()) {
     const extra = { ...door, id: lastId + 1, relationship: 'access', custom: { walkable: true } };
     const model = museum({nodes, edges: [...edges, extra]}, id => id === extra.id ? 'direct' : statuses.get(id));
     const trial = typeof model === 'string' ? undefined : score(model);
+    if (typeof trial === 'string') {
+      return result(start + `Door ${door.source}–${door.target} (${tested} of ${options.length} locations completed): ${trial}`);
+    }
     if (!trial) return result(start + `Search incomplete after ${tested} of ${options.length} locations. No optimum established.`);
     tested++;
     if (!best || better(trial, best)) best = { ...trial, door };

@@ -1,6 +1,6 @@
 import { museum } from '../lib/graph.ts';
 import { circulationNetwork as cycles } from './cycle-reference.ts';
-import { circulationNetwork, searchStats } from '../lib/edge-search.ts';
+import { circulationNetwork, searchStats, circulationBudget, moveLimit, stateLimit } from '../lib/edge-search.ts';
 
 function check(ok, message) {
   if (!ok) throw new Error(message);
@@ -96,10 +96,14 @@ const reordered = museum({nodes:[1,2,3,4].map(id => ({id,function: ['entrance','
   edges:[...tie.edges].reverse()}, () => 'direct');
 check(JSON.stringify([...selected.counts])===JSON.stringify([...verify(reordered).counts]),'deterministic tie');
 check(circulationNetwork(layout('EGG',[[1,2]])).includes('Unreachable'),'unreachable');
-check(circulationNetwork(tie,6).includes('incomplete'),'cutoff must discard partial results');
+const startTime = performance.now();
+const deadline = circulationBudget().deadline;
+check(deadline >= startTime + 10000 && deadline <= performance.now() + 10000,'10-second deadline');
+check(moveLimit === 3000000 && stateLimit === 1200000,'unchanged work and storage limits');
+check(circulationNetwork(tie,6).includes('Attempted-movement limit reached (6)'),'cutoff must discard partial results');
 
-check(circulationNetwork(tie,undefined,{deadline:0}).includes('incomplete'),'deadline');
-check(circulationNetwork(tie,undefined,undefined,undefined,2).includes('incomplete'),'state limit');
+check(circulationNetwork(tie,undefined,{deadline:0}).includes('Elapsed-time limit reached (10 seconds)'),'deadline');
+check(circulationNetwork(tie,undefined,undefined,undefined,2).includes('Stored-state limit reached (2)'),'state limit');
 
 // Force the return edge into bit 31 and bit 32. Other edges are outside the entrance component.
 for(const size of [32,33]){

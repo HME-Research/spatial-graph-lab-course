@@ -16,7 +16,7 @@ function storage(capacity: number) {
 }
 
 export function circulationBudget() {
-  return { deadline: performance.now() + 2500, slots: undefined as ReturnType<typeof storage> | undefined };
+  return { deadline: performance.now() + 10_000, slots: undefined as ReturnType<typeof storage> | undefined };
 }
 
 export function searchStats() {
@@ -26,8 +26,9 @@ export function searchStats() {
 export function circulationNetwork(m: Museum, limit = moveLimit, budget = circulationBudget(),
                                    stats = searchStats(), maxStates = stateLimit) {
   if (m.unreachable.length) return 'Impossible. Unreachable galleries: ' + m.unreachable.join(', ');
-  const incomplete = 'Search incomplete. Limit reached. Minimum unavailable.';
-  if (performance.now() >= budget.deadline) return incomplete;
+  const timeout = 'Search incomplete. Elapsed-time limit reached (10 seconds). Minimum unavailable.';
+  const maxMoves = limit;
+  if (performance.now() >= budget.deadline) return timeout;
   const bits = new Map(m.galleries.map((id,i) => [id,1 << i]));
   const full = (1 << bits.size) - 1;
 
@@ -100,7 +101,7 @@ export function circulationNetwork(m: Museum, limit = moveLimit, budget = circul
   let next = 1, popped = 0;
   while (heap.length) {
     // Check periodically, including when removing superseded arrivals.
-    if ((popped++ & 2047) === 0 && performance.now() >= budget.deadline) return incomplete;
+    if ((popped++ & 2047) === 0 && performance.now() >= budget.deadline) return timeout;
     const current = take();
     const at = room[current]!;
     const mask = narrow ? used[current]! : wide[current]!;
@@ -119,7 +120,8 @@ export function circulationNetwork(m: Museum, limit = moveLimit, budget = circul
     }
     stats.expanded++;
     for (const move of moves[at]!) {
-      if (--limit < 0 || next >= capacity) return incomplete;
+      if (--limit < 0) return `Search incomplete. Attempted-movement limit reached (${maxMoves.toLocaleString('en-US')}). Minimum unavailable.`;
+      if (next >= capacity) return `Search incomplete. Stored-state limit reached (${capacity.toLocaleString('en-US')}). Minimum unavailable.`;
       stats.generated++;
       const g = gallery[move.room]!;
       // Adding an already used edge leaves the mask unchanged in either direction.
