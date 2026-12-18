@@ -43,7 +43,7 @@ Select a room under **Analyse → Node**. Use all rooms, including BOH and Toile
 
 The architectural objective is to minimise retracing while visiting every gallery and returning to the entrance. A longer loop can therefore beat a shorter out-and-back walk. Every resolved, walkable connection costs one step in either direction, including connections through common spaces. A routed connection counts once per crossing regardless of its physical length.
 
-Choose **Analyse → Queries → 02-A Circulation**. **1 Complete Circulation Network** (default) highlights all selected connections. **2 Repeated Connections** highlights only the doubled connections. Colours show total visits to each gallery. Both modes report the same scores. The panel lists repeated room pairs with their traversal counts, switching to shorter edge IDs when necessary. The app limits text to 300 characters.
+Choose **Analyse → Queries → 02-A Circulation**. **1 Complete Circulation Network** (default) highlights all selected connections. **2 Repeated Connections** highlights only the doubled connections. Colours show total visits to each gallery. Both modes show minimum repeated connections, gallery revisits, tour steps and search completion status.
 
 ### Calculation steps
 

@@ -23,15 +23,13 @@ export default defineDesignAnalysis({
 
     // Every selected connection outside the repeated list is used once.
     const repeated = m.edges.filter(edge => chosen.counts.get(edge.id) === 2);
-    const labels = repeated.map(({source,target}) =>
-      `${Math.min(source,target)}–${Math.max(source,target)}: 2 visits`);
-    const scores = `Search complete. Minimum Repeated Connections: ${chosen.repeats}. Gallery Revisits: ${chosen.revisits}. ` +
-      `Tour Steps: ${chosen.steps}. Used once: ${chosen.counts.size - chosen.repeats}. `;
-    // Use the shorter edge IDs if the room pairs would overflow the result panel.
-    const pairs = `Repeated pairs: ${labels.join(', ') || 'none'}.`;
-    const text = scores + (scores.length + pairs.length <= 300 ? pairs :
-      'Used twice (edge IDs): ' + repeated.map(e => e.id).join(', '));
+    const text = [
+      `Minimum Repeated Connections: ${chosen.repeats}`,
+      `Gallery Revisits: ${chosen.revisits}`,
+      `Tour Steps: ${chosen.steps}`,
+      'Search complete.',
+    ].join('\u2028');
     const highlights = mode === 2 ? repeated.map(edge => edge.id) : [...chosen.counts.keys()];
-    return { ...card(text, chosen.repeats, undefined, highlights), nodeValues: chosen.visits };
+    return { ...card(text, undefined, undefined, highlights), nodeValues: chosen.visits };
   },
 });

@@ -17,6 +17,10 @@ function check(ok, name) {
   if (!ok) throw new Error(name);
 }
 
+function summary(repeats, revisits, steps) {
+  return `Minimum Repeated Connections: ${repeats}\u2028Gallery Revisits: ${revisits}\u2028Tour Steps: ${steps}\u2028Search complete.`;
+}
+
 // The entrance shares a long wall with four galleries in a row.
 function layout(n = 4) {
   const nodes = Array.from({length:n+1}, (_,i) => ({
@@ -60,13 +64,13 @@ for (const service of [boh,toilet]) {
   const walls={...ctx,touches:()=>true};
   check(candidates(walls).map(d=>d.source+'-'+d.target).join()==='1-3,1-4','service excluded');
   s.custom.sharedCirculation=true;
-  check(candidates(walls).length===3 && circulation.run(ctx).value===3,'override and required galleries');
+  check(candidates(walls).length===3 && circulation.run(ctx).text.startsWith('Minimum Repeated Connections: 3'),'override and required galleries');
   ctx.design.edges.push({id:4,source:1,target:4,relationship:'access',custom:{}});
   const view=()=>viewer.run({...ctx,inputs:[2,1,9]});
   const count=()=>adaptability.run({...ctx,inputs:[9]});
-  check(count().value===1 && view().value===1 && circulation.run(ctx).value===0,'shared independent access');
+  check(count().value===1 && view().value===1 && circulation.run(ctx).text.startsWith('Minimum Repeated Connections: 0'),'shared independent access');
   s.custom.sharedCirculation=false;
-  check(count().value===0 && !view().value && circulation.run(ctx).value===2,'gallery cannot serve as shared path');
+  check(count().value===0 && !view().value && circulation.run(ctx).text.startsWith('Minimum Repeated Connections: 2'),'gallery cannot serve as shared path');
   check(count().text.includes('Gallery 18 / all rooms 54'),'service area retained');
   const plan=run(ctx,'Adaptability',9);
   check(plan.operations[0]?.target===3 && plan.operations[0].relationship==='access','repair independent access');
@@ -126,7 +130,7 @@ function apply(plan) {
   return ctx;
 }
 const loop = apply(one);
-check(circulation.run(loop).value === 0 && circulation.run(loop).text.includes('Gallery Revisits: 0. Tour Steps: 5.'), 'revisit-free');
+check(circulation.run(loop).text === summary(0,0,5), 'revisit-free');
 check(!run(loop,'Circulation').operations.length, 'already zero');
 check(adaptability.run(loop).text.includes('feasible: 2'), 'two exhibitions');
 const next = run(loop,'Adaptability');
@@ -182,7 +186,7 @@ check(!rejected.operations.length && rejected.summary.includes('incomplete after
 
 // A chain requires three revisits. Common spaces receive no gallery colour.
 const chain = circulation.run(base);
-check(chain.value === 4 && chain.text.includes('Gallery Revisits: 3. Tour Steps: 8.'), 'chain revisits');
+check(chain.text === summary(4,3,8), 'chain revisits');
 check(chain.highlightEdges.length === 4 && chain.nodeValues[1] === undefined, 'route highlights');
 check([2,3,4,5].map(id => chain.nodeValues[id]).join() === '2,2,2,1', 'visit colours');
 check(one.summary.includes('Before: 4 repeated traversals') && one.summary.includes('After: 0 repeated traversals'), 'chain scores agree');
@@ -206,18 +210,18 @@ trade.design.nodes[3].function = 'landing';
 trade.design.nodes[4].function = 'corridor';
 trade.design.edges.push({id:5,source:5,target:1,custom:{}});
 const direct = circulation.run(trade);
-check(direct.value === 0 && direct.text.includes('Gallery Revisits: 0. Tour Steps: 5.') && direct.highlightEdges.length === 5, 'repeats first');
+check(direct.text === summary(0,0,5) && direct.highlightEdges.length === 5, 'repeats first');
 trade.design.edges.push({id:6,source:3,target:1,custom:{}});
 const shorter = circulation.run({...trade, inputs:[2]});
-check(shorter.value === 0 && shorter.text.includes('Steps: 3.') && shorter.highlightEdges.length === 0, 'no repeats to highlight');
+check(shorter.text === summary(0,0,3) && shorter.highlightEdges.length === 0, 'no repeats to highlight');
 
 // A single gallery beyond common rooms has no gallery revisits but repeats every link.
 const spur = layout(3);
 spur.design.nodes[1].function = 'corridor';
 spur.design.nodes[2].function = 'landing';
 const out = circulation.run(spur);
-check(out.value === 3 && out.text.includes('Gallery Revisits: 0. Tour Steps: 6.'), 'common spaces');
-check(out.text.includes('1–2: 2 visits, 2–3: 2 visits, 3–4: 2 visits'), 'reverse traversal counts');
+check(out.text === summary(3,0,6), 'common spaces');
+check(out.value === undefined && out.highlightEdges.length === 3, 'text-only summary retains network');
 const door = run(spur,'Circulation');
 check(door.operations[0]?.target === 4 && door.summary.includes('After: 0 repeated traversals'), 'zero revisits can improve');
 
@@ -231,7 +235,7 @@ check(JSON.stringify(complete) === JSON.stringify(circulation.run(approach)), 'c
 check(complete.highlightEdges.length === 5, 'all five tour connections highlighted');
 check(JSON.stringify({...complete, highlightEdges:mixed.highlightEdges}) === JSON.stringify(mixed),
   'only the edge highlights change between modes');
-check(mixed.value === 1 && mixed.highlightEdges.join() === '1' && mixed.text.includes('1–2: 2 visits.'), 'only repeated edge highlighted');
+check(mixed.text === summary(1,0,6) && mixed.highlightEdges.join() === '1', 'only repeated edge highlighted');
 approach.design.edges.reverse();
 check(circulation.run(approach).text === mixed.text, 'stable network across input order');
 
@@ -246,11 +250,11 @@ bypass.design.nodes.slice(5).forEach(n => n.function = 'corridor');
 bypass.design.edges.splice(0,6,...[[1,2],[2,3],[3,1],[2,4],[4,5],[5,2],[3,6],[6,7]]
   .map(([source,target],i)=>({id:i+1,source,target,custom:{}})));
 bypass.touches = (a,b) => a===4 && b===7;
-check(circulation.run(bypass).text.includes('Gallery Revisits: 1. Tour Steps: 6.'),'two loops');
+check(circulation.run(bypass).text === summary(0,1,6),'two loops');
 const bypassPlan = run(bypass,'Circulation');
 check(bypassPlan.operations.length===1 && bypassPlan.summary.includes('After: 0 repeated traversals, 0 gallery revisits, 7 steps'),'revisits before steps');
 bypass.design.edges.push({...bypassPlan.operations[0],id:9,custom:{}});
-check(circulation.run(bypass).text.includes('Gallery Revisits: 0. Tour Steps: 7.'),'applied bypass');
+check(circulation.run(bypass).text === summary(0,0,7),'applied bypass');
 const shortcut = layout();
 shortcut.design.nodes.slice(3).forEach(n=>n.function='corridor');
 shortcut.design.edges.push({id:5,source:5,target:1,custom:{}});
