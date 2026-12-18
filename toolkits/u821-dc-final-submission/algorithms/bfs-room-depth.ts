@@ -1,14 +1,15 @@
 import { defineDesignAnalysis } from '@student-api';
+import { isOpenLink } from '../lib/collective-access';
 
 export default defineDesignAnalysis({
   id: 'bfs-room-depth',
   label: 'BFS Room Depth',
-  description: 'Counts the fewest steps from the selected room along Access and Open connections. Colour by this analysis to see the depth gradient.',
+  description: 'Counts the fewest steps from the selected room along Access and Open connections whose Door status is open. Colour by this analysis to see the depth gradient.',
   inputs: [{ kind: 'node', label: 'Start room' }],
   run({ design, inputs, functions }) {
-    // Build a list of neighbours for each room. Every connection works both ways.
+    // Build a list of neighbours for each room. Every open connection works both ways.
     const neighbours = new Map(design.nodes.map(room => [room.id, [] as number[]]));
-    for (const edge of design.edges) {
+    for (const edge of design.edges.filter(isOpenLink)) {
       neighbours.get(edge.source)!.push(edge.target);
       neighbours.get(edge.target)!.push(edge.source);
     }

@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "metadata": {
     "name": "Design B - Six-person Co-living House",
-    "description": "Two storeys, 20 rooms. Upper bedrooms reach the ground-floor living room through two stair nodes. Run BFS from #1, Collective Accessibility, X (delete link #2-#7 first), then Y."
+    "description": "Two storeys, 19 rooms; the stair is one node spanning both floors (#11). Run BFS from #1, Collective Accessibility (door to door), then X2 (it closes link #2-#7 itself)."
   },
   "nextNodeId": 21,
   "nextEdgeId": 20,
@@ -238,37 +238,15 @@
       "size": [
         1,
         1,
-        1
+        2
       ],
       "custom": {
-        "roomName": "Ground Stair Hall",
+        "roomName": "Stair (both floors)",
         "zone": "circulation",
         "privacy": "shared",
         "collectiveAccess": true,
         "residentGroup": "All",
         "floorLevel": 0
-      }
-    },
-    {
-      "id": 12,
-      "function": "staircase",
-      "position": [
-        0,
-        6,
-        1
-      ],
-      "size": [
-        1,
-        1,
-        1
-      ],
-      "custom": {
-        "roomName": "Upper Stair Hall",
-        "zone": "circulation",
-        "privacy": "shared",
-        "collectiveAccess": true,
-        "residentGroup": "All",
-        "floorLevel": 1
       }
     },
     {
@@ -499,15 +477,8 @@
       "custom": {}
     },
     {
-      "id": 8,
-      "source": 11,
-      "target": 12,
-      "relationship": "open",
-      "custom": {}
-    },
-    {
       "id": 9,
-      "source": 12,
+      "source": 11,
       "target": 18,
       "relationship": "access",
       "custom": {}
@@ -628,10 +599,6 @@
       "11": [
         380,
         550
-      ],
-      "12": [
-        570,
-        220
       ],
       "13": [
         380,

@@ -1,9 +1,44 @@
 import type { SpatialNode } from '@student-api';
 
-export type CollectiveLink = { source: number; target: number; id: number };
+// door: where the door sits along the shared wall (0 = one end, 1 = the other, 0.5 = middle).
+export type CollectiveLink = { source: number; target: number; id: number; door?: number;
+  custom?: { readonly [key: string]: unknown } };
+export const doorPositionOf = (edge: CollectiveLink) => {
+  const value = edge.door ?? edge.custom?.doorPosition;
+  return typeof value === 'number' && value >= 0 && value <= 1 ? value : 0.5;
+};
+
+// A link whose Door status is "closed" stays in the design but no route may use it.
+export function isOpenLink(edge: { readonly custom?: { readonly [key: string]: unknown } }) {
+  return edge.custom?.doorStatus !== 'closed';
+}
+
+type Box = Pick<SpatialNode, 'position' | 'size'>;
+type Point = [number, number, number];
+export type DistanceMetric = 'centre' | 'door';
+
+// The door between two linked rooms sits on their shared wall, at `position` along it
+// (0 = one end, 1 = the other end, kept 0.5 m clear of the corners; 0.5 = middle).
+// The plan drawing does not use this value. Coordinates are in metres (3 m cells).
+export function doorPoint(a: Box, b: Box, position = 0.5): Point {
+  const span = [0, 1, 2].map(axis => [Math.max(a.position[axis]!, b.position[axis]!) * 3,
+    Math.min(a.position[axis]! + a.size[axis]!, b.position[axis]! + b.size[axis]!) * 3] as const);
+  // Along a wall, one horizontal axis has zero overlap (the wall line) and the other runs along the wall.
+  const along = span[0]![1] - span[0]![0] > 0 && span[1]![1] - span[1]![0] === 0 ? 0
+    : span[1]![1] - span[1]![0] > 0 && span[0]![1] - span[0]![0] === 0 ? 1 : -1;
+  return span.map(([lo, hi], axis) => {
+    if (axis !== along || hi - lo <= 1) return (lo + hi) / 2;
+    return lo + 0.5 + position * (hi - lo - 1);
+  }) as Point;
+}
+const between = (p: Point, q: Point) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
 
 // Shared accessibility rules for both analysis and optimisation.
-export function collectiveAccess(nodes: readonly SpatialNode[], edges: readonly CollectiveLink[], limit: number, destinationFunction = 'living-room') {
+// metric 'centre': each link counts as the straight line between the two room centres.
+// metric 'door':   the walk starts at the bedroom door and ends at the destination's door; inside each room
+//                  it is the straight line from the door you enter by to the door you leave by.
+export function collectiveAccess(nodes: readonly SpatialNode[], edges: readonly CollectiveLink[], limit: number,
+  destinationFunction = 'living-room', metric: DistanceMetric = 'centre') {
   const bedrooms = nodes.filter(room => room.function === 'bedroom');
   const shared = new Set(nodes.filter(room => room.function !== 'bedroom' &&
     room.custom.collectiveAccess === true && room.custom.privacy !== 'restricted').map(room => room.id));
@@ -16,6 +51,7 @@ export function collectiveAccess(nodes: readonly SpatialNode[], edges: readonly 
       first.position[axis]! + first.size[axis]! / 2 - second.position[axis]! - second.size[axis]! / 2));
   };
   const neighbours = new Map(nodes.map(room => [room.id, [] as { node: number; edge: number }[]]));
+  const doorAt = new Map<number, number>(edges.map(edge => [edge.id, doorPositionOf(edge)]));
   for (const edge of edges) {
     neighbours.get(edge.source)?.push({ node: edge.target, edge: edge.id });
     neighbours.get(edge.target)?.push({ node: edge.source, edge: edge.id });
@@ -25,16 +61,26 @@ export function collectiveAccess(nodes: readonly SpatialNode[], edges: readonly 
   const depth = new Map(queue.map(id => [id, 0]));
   const metres = new Map(queue.map(id => [id, 0]));
   const nextRoom = new Map<number, { node: number; edge: number }>();
+  // exit[r]: the door r is left by on the way to the destination (null for the destination itself).
+  const exit = new Map<number, Point | null>(queue.map(id => [id, null]));
+  // The walk from `room` to the destination when `room` is left through its link with `via`.
+  const walkFrom = (room: number, via: number, edge: number) => {
+    if (metric === 'centre') return metres.get(via)! + length(room, via);
+    const door = doorPoint(byId.get(room)!, byId.get(via)!, doorAt.get(edge));
+    const out = exit.get(via);
+    return out ? between(door, out) + metres.get(via)! : 0;
+  };
   for (const current of queue) {
     for (const next of neighbours.get(current) ?? []) {
       if (!shared.has(next.node)) continue;
       const steps = depth.get(current)! + 1;
-      const distance = metres.get(current)! + length(current, next.node);
+      const distance = walkFrom(next.node, current, next.edge);
       const known = depth.get(next.node);
       // BFS gives minimum steps; among paths of equal depth retain the shortest metric route.
       if (known !== undefined && (known < steps || (known === steps && metres.get(next.node)! <= distance))) continue;
       depth.set(next.node, steps);
       metres.set(next.node, distance);
+      exit.set(next.node, doorPoint(byId.get(next.node)!, byId.get(current)!, doorAt.get(next.edge)));
       nextRoom.set(next.node, { node: current, edge: next.edge });
       if (known === undefined) queue.push(next.node);
     }
@@ -46,7 +92,7 @@ export function collectiveAccess(nodes: readonly SpatialNode[], edges: readonly 
   let covered = 0;
   for (const room of bedrooms) {
     const options = (neighbours.get(room.id) ?? []).filter(next => depth.has(next.node));
-    const distanceVia = (next: { node: number }) => metres.get(next.node)! + length(room.id, next.node);
+    const distanceVia = (next: { node: number; edge: number }) => walkFrom(room.id, next.node, next.edge);
     options.sort((a, b) => depth.get(a.node)! - depth.get(b.node)! || distanceVia(a) - distanceVia(b) || a.node - b.node);
     const nearest = options[0];
     distances[room.id] = nearest ? depth.get(nearest.node)! + 1 : null;

@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "metadata": {
     "name": "Design A - Three-person Co-living House",
-    "description": "One storey, 10 rooms. Bedroom #6 opens directly onto the communal living room. Run BFS from #1, Collective Accessibility, then X (delete link #2-#6 first)."
+    "description": "One storey, 10 rooms. Bedroom #6 opens directly onto the living room. Run BFS from #1, Collective Accessibility (door to door), then X2 (it closes link #2-#6 itself)."
   },
   "nextNodeId": 11,
   "nextEdgeId": 10,
