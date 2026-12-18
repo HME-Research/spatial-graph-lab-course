@@ -1,8 +1,8 @@
 import type { Museum } from './graph';
 
 // The baseline and every door get a full search allowance, with one deadline per click.
-export const moveLimit = 3_000_000;
-export const stateLimit = 1_200_000;
+export const moveLimit = 4_000_000;
+export const stateLimit = 1_800_000;
 
 // Reuse only numeric storage across trials. State zero stays empty and each new arrival
 // overwrites its own slot. The heap, best scores and wide masks are fresh for every graph.
@@ -15,8 +15,8 @@ function storage(capacity: number) {
   };
 }
 
-export function circulationBudget() {
-  return { deadline: performance.now() + 10_000, slots: undefined as ReturnType<typeof storage> | undefined };
+export function circulationBudget(seconds = 10) {
+  return { seconds, deadline: performance.now() + seconds * 1000, slots: undefined as ReturnType<typeof storage> | undefined };
 }
 
 export function searchStats() {
@@ -26,7 +26,7 @@ export function searchStats() {
 export function circulationNetwork(m: Museum, limit = moveLimit, budget = circulationBudget(),
                                    stats = searchStats(), maxStates = stateLimit) {
   if (m.unreachable.length) return 'Impossible. Unreachable galleries: ' + m.unreachable.join(', ');
-  const timeout = 'Search incomplete. Elapsed-time limit reached (10 seconds). Minimum unavailable.';
+  const timeout = `Search incomplete. Elapsed-time limit reached (${budget.seconds} seconds). Minimum unavailable.`;
   const maxMoves = limit;
   if (performance.now() >= budget.deadline) return timeout;
   const bits = new Map(m.galleries.map((id,i) => [id,1 << i]));

@@ -99,10 +99,13 @@ check(circulationNetwork(layout('EGG',[[1,2]])).includes('Unreachable'),'unreach
 const startTime = performance.now();
 const deadline = circulationBudget().deadline;
 check(deadline >= startTime + 10000 && deadline <= performance.now() + 10000,'10-second deadline');
-check(moveLimit === 3000000 && stateLimit === 1200000,'unchanged work and storage limits');
+const shared = circulationBudget(20);
+check(shared.deadline >= startTime + 20000 && shared.deadline <= performance.now() + 20000,'20-second shared deadline');
+check(moveLimit === 4000000 && stateLimit === 1800000,'per-evaluation work and storage limits');
 check(circulationNetwork(tie,6).includes('Attempted-movement limit reached (6)'),'cutoff must discard partial results');
 
-check(circulationNetwork(tie,undefined,{deadline:0}).includes('Elapsed-time limit reached (10 seconds)'),'deadline');
+check(circulationNetwork(tie,undefined,{...circulationBudget(),deadline:0}).includes('Elapsed-time limit reached (10 seconds)'),'deadline');
+check(circulationNetwork(tie,undefined,{...shared,deadline:0}).includes('Elapsed-time limit reached (20 seconds)'),'shared deadline');
 check(circulationNetwork(tie,undefined,undefined,undefined,2).includes('Stored-state limit reached (2)'),'state limit');
 
 // Force the return edge into bit 31 and bit 32. Other edges are outside the entrance component.

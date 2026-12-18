@@ -43,7 +43,7 @@ export function optimise(ctx: SpatialAlgorithmContext, stats = searchStats()) {
   if (typeof classification === 'string') return result(classification);
   const permanent = classification;
   const budget = { trials: 1800000 };
-  const search = circulation ? circulationBudget() : undefined;
+  const search = circulation ? circulationBudget(20) : undefined;
   function score(model: Museum): Score | string | undefined {
     if (!area) {
       const net = circulationNetwork(model, moveLimit, search, stats);
