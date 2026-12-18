@@ -1,47 +1,68 @@
 import type { Museum } from './graph';
 
-type State = {
-  room: number, galleries: number, used: bigint, repeats: number, revisits: number, steps: number,
-  order: number, previous?: State, edge?: number,
-};
+// The baseline and every door get a full search allowance, with one deadline per click.
+export const moveLimit = 3_000_000;
+export const stateLimit = 1_200_000;
+
+// Reuse only numeric storage across trials. State zero stays empty and each new arrival
+// overwrites its own slot. The heap, best scores and wide masks are fresh for every graph.
+function storage(capacity: number) {
+  return {
+    room: new Uint8Array(capacity), incoming: new Uint8Array(capacity),
+    previous: new Uint32Array(capacity), galleries: new Uint32Array(capacity),
+    used: new Int32Array(capacity), repeats: new Uint32Array(capacity),
+    revisits: new Uint32Array(capacity), steps: new Uint32Array(capacity),
+  };
+}
+
+export function circulationBudget() {
+  return { deadline: performance.now() + 2500, slots: undefined as ReturnType<typeof storage> | undefined };
+}
 
 export function searchStats() {
   return { generated: 0, expanded: 0, peakQueue: 0, retained: 0 };
 }
 
-// Prefer lower costs in research order, then discovery order on sorted edge IDs.
-function earlier(a: State, b: State) {
-  return (a.repeats - b.repeats || a.revisits - b.revisits || a.steps - b.steps || a.order - b.order) < 0;
-}
-
-export function circulationNetwork(m: Museum, limit = 1000000, budget = { work: limit }, stats = searchStats()) {
+export function circulationNetwork(m: Museum, limit = moveLimit, budget = circulationBudget(),
+                                   stats = searchStats(), maxStates = stateLimit) {
   if (m.unreachable.length) return 'Impossible. Unreachable galleries: ' + m.unreachable.join(', ');
   const incomplete = 'Search incomplete. Limit reached. Minimum unavailable.';
+  if (performance.now() >= budget.deadline) return incomplete;
   const bits = new Map(m.galleries.map((id,i) => [id,1 << i]));
   const full = (1 << bits.size) - 1;
 
-  // One bit per physical edge, shared by both directions, including graphs over 32 edges.
+  // Use local indices for rooms and edges. Keep the original IDs for the result.
+  const ids = [...m.graph.keys()];
+  const entrance = ids.indexOf(m.entrance);
+  const gallery = ids.map(id => bits.get(id) ?? 0);
   type Move = { room: number, edge: number, bit: bigint };
-  const moves = new Map([...m.graph.keys()].map(id => [id, [] as Move[]]));
-  m.edges.forEach(({source,target,id},i) => {
-    const bit = 1n << BigInt(i);
-    moves.get(source)!.push({room:target, edge:id, bit});
-    moves.get(target)!.push({room:source, edge:id, bit});
+  const moves = ids.map(() => [] as Move[]);
+  m.edges.forEach(({source,target},edge) => {
+    const a = ids.indexOf(source), b = ids.indexOf(target);
+    const bit = 1n << BigInt(edge);
+    moves[a]!.push({room:b,edge,bit});
+    moves[b]!.push({room:a,edge,bit});
   });
 
-  // The used edges determine every visited gallery through their endpoints.
-  const best = new Map([...moves.keys()].map(id => [id, new Map<bigint, State>()]));
-  const heap: State[] = [];
-  let retained = 0;
-  function offer(state: State) {
-    const costs = best.get(state.room)!;
-    const old = costs.get(state.used);
-    if (old && !earlier(state, old)) return;
-    if (!old) {
-      retained++;
-      stats.retained++;
-    }
-    costs.set(state.used, state);
+  // Store states by queue insertion number to avoid a separate object for every arrival.
+  // A settled (room, mask) expands once. For each mask the sum of degrees is 2E.
+  // This upper bound keeps tiny graphs from allocating the full search storage.
+  const edges = m.edges.length;
+  const capacity = Math.min(maxStates, limit + 1, 1 + 2 * edges * 2 ** edges);
+  // Local indices fit in one byte (20 rooms and at most 190 unordered pairs).
+  if (!budget.slots || budget.slots.room.length < capacity) budget.slots = storage(capacity);
+  const { room, incoming, previous, galleries, used, repeats, revisits, steps } = budget.slots;
+  // One bit per undirected edge. Use arbitrary precision beyond 32 bits.
+  const narrow = edges <= 32;
+  const wide: bigint[] = [0n];
+  const best = ids.map(() => new Map<number | bigint,number>());
+  const heap: number[] = [];
+
+  // Prefer repeats, then revisits, then steps. Lower state indices were queued first.
+  function earlier(a: number,b: number) {
+    return (repeats[a]! - repeats[b]! || revisits[a]! - revisits[b]! || steps[a]! - steps[b]! || a - b) < 0;
+  }
+  function offer(state: number) {
     let i = heap.length;
     while (i > 0) {
       const parent = Math.floor((i - 1) / 2);
@@ -53,7 +74,7 @@ export function circulationNetwork(m: Museum, limit = 1000000, budget = { work: 
     stats.peakQueue = Math.max(stats.peakQueue, heap.length);
   }
 
-  // Remove the cheapest state and restore the queue order.
+  // Pop the cheapest arrival from the same binary minimum heap.
   function take() {
     const first = heap[0]!;
     const last = heap.pop()!;
@@ -61,7 +82,7 @@ export function circulationNetwork(m: Museum, limit = 1000000, budget = { work: 
     let i = 0;
     while (2 * i + 1 < heap.length) {
       let child = 2 * i + 1;
-      if (heap[child + 1] && earlier(heap[child + 1]!, heap[child]!)) child++;
+      if (heap[child + 1] !== undefined && earlier(heap[child + 1]!, heap[child]!)) child++;
       if (!earlier(heap[child]!, last)) break;
       heap[i] = heap[child]!;
       i = child;
@@ -70,29 +91,55 @@ export function circulationNetwork(m: Museum, limit = 1000000, budget = { work: 
     return first;
   }
 
-  offer({room:m.entrance, galleries:0, used:0n, repeats:0, revisits:0, steps:0, order:stats.generated++});
+  // State zero starts at the Entrance with no galleries or connections visited.
+  room[0] = entrance;
+  best[entrance]!.set(narrow ? 0 : 0n,0);
+  offer(0);
+  stats.generated++;
+  stats.retained++;
+  let next = 1, popped = 0;
   while (heap.length) {
+    // Check periodically, including when removing superseded arrivals.
+    if ((popped++ & 2047) === 0 && performance.now() >= budget.deadline) return incomplete;
     const current = take();
-    if (best.get(current.room)!.get(current.used) !== current) continue;
-    // Only the first complete return removed from the queue proves optimality.
-    if (current.room === m.entrance && current.galleries === full) {
+    const at = room[current]!;
+    const mask = narrow ? used[current]! : wide[current]!;
+    if (best[at]!.get(mask) !== current) continue;
+    // Only a complete return removed from the queue proves optimality.
+    if (at === entrance && galleries[current] === full) {
       const counts = new Map<number, number>();
       const visits: Record<number, number> = {};
-      for (let s: State = current; s.previous; s = s.previous) {
-        counts.set(s.edge!, (counts.get(s.edge!) ?? 0) + 1);
-        if (bits.has(s.room)) visits[s.room] = (visits[s.room] ?? 0) + 1;
+      for (let s = current; s; s = previous[s]!) {
+        const id = m.edges[incoming[s]!]!.id;
+        counts.set(id, (counts.get(id) ?? 0) + 1);
+        const node = ids[room[s]!]!;
+        if (bits.has(node)) visits[node] = (visits[node] ?? 0) + 1;
       }
-      const {repeats, revisits, steps} = current;
-      return {repeats, revisits, steps, counts, visits};
+      return {repeats:repeats[current]!, revisits:revisits[current]!, steps:steps[current]!, counts, visits};
     }
     stats.expanded++;
-    for (const {room, edge, bit} of moves.get(current.room)!) {
-      if (--limit < 0 || --budget.work < 0 || retained >= 300000) return incomplete;
-      const gallery = bits.get(room) ?? 0;
-      offer({room, edge, previous:current, order:stats.generated++, steps:current.steps+1,
-        galleries:current.galleries | gallery, used:current.used | bit,
-        revisits:current.revisits + Number((current.galleries & gallery) !== 0),
-        repeats:current.repeats + Number((current.used & bit) !== 0n)});
+    for (const move of moves[at]!) {
+      if (--limit < 0 || next >= capacity) return incomplete;
+      stats.generated++;
+      const g = gallery[move.room]!;
+      // Adding an already used edge leaves the mask unchanged in either direction.
+      const seen = typeof mask === 'number' ? mask | (1 << move.edge) : mask | move.bit;
+      repeats[next] = repeats[current]! + Number(mask === seen);
+      revisits[next] = revisits[current]! + Number((galleries[current]! & g) !== 0);
+      steps[next] = steps[current]! + 1;
+      // Used edges determine all visited galleries. Compare identical room/mask keys only.
+      const costs = best[move.room]!;
+      const old = costs.get(seen);
+      if (old !== undefined && !earlier(next,old)) continue;
+      if (old === undefined) stats.retained++;
+      costs.set(seen,next);
+      room[next] = move.room;
+      incoming[next] = move.edge;
+      previous[next] = current;
+      galleries[next] = galleries[current]! | g;
+      if (typeof seen === 'number') used[next] = seen;
+      else wide[next] = seen;
+      offer(next++);
     }
   }
   return 'No valid closed circulation network.';

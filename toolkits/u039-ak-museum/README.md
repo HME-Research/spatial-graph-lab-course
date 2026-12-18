@@ -142,7 +142,9 @@ This assumes solid, usable wall on each gallery side before the opening. Existin
 
 Use one entrance, at least one gallery and at most 20 rooms. Circulation requires reachable galleries. The exhibition engine allows 900,000 trials overall for a standalone query, including 300,000 combination trials per requested exhibition count. Each temporary subset tested in Stage 1 costs one overall trial. Each saved group considered or final group lookup in Stage 2 costs one overall trial and one trial for that count. Stage 1 can require up to 524,287 subset tests at 19 temporary galleries. An incomplete count leaves the total and maximum unknown. Ordered viewing requires at most 20,000 valid patterns per count.
 
-Each circulation search allows 1,000,000 attempted moves and up to 300,000 distinct room and used-connection states. A 03-A run shares 2,000,000 attempted moves or 1,800,000 exhibition trials across both stages across the baseline and all candidates. If any required search is incomplete, no door is proposed. Many different connection sets can reach the same room. With V rooms and E edges, up to V × 2^E keys are possible even below the 20-room ceiling. A single-door run needs one baseline plus one evaluation per eligible wall.
+Each circulation search allows 3,000,000 attempted moves and 1,200,000 stored arrivals, including the start and superseded entries. Each 03-A circulation trial gets these same allowances. Numeric storage can be reused between trials. The baseline and all eligible walls share a 2.5-second time guard, checked at the start of each search and every 2,048 queue removals. This is a soft limit. The app can pause during computation and garbage collection. On slower devices the same graph can reach the time limit sooner.
+
+A single-door run needs one baseline plus one evaluation per eligible wall. If any required search is incomplete, no door is proposed. The Adaptability budget remains 1,800,000 exhibition trials across the baseline and candidates. Many different connection sets can reach the same room. With V rooms and E edges, up to V × 2^E keys are possible even within the 20-room limit. The number of floors alone does not predict search size.
 
 For benchmarking, generated states include the initial state and attempted arrivals before pruning. Expanded states are current, non-goal states taken for expansion. Queue peaks include superseded entries awaiting removal. Node peak resident memory includes the entire test process. The retired cycle solver is a test reference only. Synthetic benchmarks do not measure saved designs.
 
@@ -151,6 +153,9 @@ Run the checks from the repository root.
 ```powershell
 # Compare 02-A with exhaustive edge multiplicities and the retired cycle solver.
 node toolkits/u039-ak-museum/tests/network.mjs
+# Two-storey stress test. Optional arguments set the stored arrival and attempted move limits.
+node toolkits/u039-ak-museum/tests/limits.mjs 300000 1000000
+node toolkits/u039-ak-museum/tests/limits.mjs
 node toolkits/u039-ak-museum/tests/change.mjs
 node toolkits/u039-ak-museum/tests/exhibitions.mjs
 node toolkits/u039-ak-museum/tests/circulation.mjs

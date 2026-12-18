@@ -98,6 +98,17 @@ check(JSON.stringify([...selected.counts])===JSON.stringify([...verify(reordered
 check(circulationNetwork(layout('EGG',[[1,2]])).includes('Unreachable'),'unreachable');
 check(circulationNetwork(tie,6).includes('incomplete'),'cutoff must discard partial results');
 
+check(circulationNetwork(tie,undefined,{deadline:0}).includes('incomplete'),'deadline');
+check(circulationNetwork(tie,undefined,undefined,undefined,2).includes('incomplete'),'state limit');
+
+// Force the return edge into bit 31 and bit 32. Other edges are outside the entrance component.
+for(const size of [32,33]){
+  const filler = Array.from({length:9},(_,i)=>Array.from({length:i},(_,j)=>[i+4,j+4])).flat();
+  const triangle = layout('EGG'+'C'.repeat(9),[[1,2],[2,3],...filler.slice(0,size-3),[3,1]]);
+  const route = verify(triangle,[0,3,0]);
+  check(route.counts.get(size)===1,'edge mask width '+size);
+}
+
 // Compare every connected simple graph up to five rooms and six edges, for every gallery subset.
 let checked = 0;
 for (let n=2; n<=5; n++) {
@@ -132,7 +143,7 @@ function benchmark(name, width, roles, omit = [], stairs = []) {
   const m = layout(roles,[...links.filter(e => !omit.includes(e.join('-'))),...stairs]);
   const stats = searchStats();
   const start = performance.now();
-  const answer = circulationNetwork(m,1000000,undefined,stats);
+  const answer = circulationNetwork(m,undefined,undefined,stats);
   const ms = performance.now()-start;
   const old = cycles(m);
   const score = a => typeof a==='string' ? a : [a.repeats,a.revisits,a.steps].join('/');

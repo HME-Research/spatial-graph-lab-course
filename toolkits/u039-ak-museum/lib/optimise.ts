@@ -3,7 +3,7 @@ import { museum, type Museum } from './graph';
 import { candidates } from './movement';
 import { multi, permanentIds } from './partitions';
 import { space } from './space';
-import { circulationNetwork, searchStats } from './edge-search';
+import { circulationBudget, circulationNetwork, moveLimit, searchStats } from './edge-search';
 
 type Door = ReturnType<typeof candidates>[number];
 type Score = { costs: number[], text: string };
@@ -42,10 +42,11 @@ export function optimise(ctx: SpatialAlgorithmContext, stats = searchStats()) {
   const classification = circulation ? [] : permanentIds(ctx);
   if (typeof classification === 'string') return result(classification);
   const permanent = classification;
-  const budget = { trials: 1800000, work: 2000000 };
+  const budget = { trials: 1800000 };
+  const search = circulation ? circulationBudget() : undefined;
   function score(model: Museum): Score | undefined {
     if (!area) {
-      const net = circulationNetwork(model, 1000000, budget, stats);
+      const net = circulationNetwork(model, moveLimit, search, stats);
       if (typeof net === 'string') return;
       const {repeats, revisits, steps} = net;
       return { costs: [repeats, revisits, steps],
