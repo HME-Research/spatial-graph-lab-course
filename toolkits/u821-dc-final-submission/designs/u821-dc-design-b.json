@@ -1,0 +1,697 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "name": "Design B - Six-person Co-living House",
+    "description": "Two storeys, 20 rooms. Upper bedrooms reach the ground-floor living room through two stair nodes. Run BFS from #1, Collective Accessibility, X (delete link #2-#7 first), then Y."
+  },
+  "nextNodeId": 21,
+  "nextEdgeId": 20,
+  "nodes": [
+    {
+      "id": 1,
+      "function": "main-entrance",
+      "position": [
+        0,
+        2,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Main Entrance",
+        "zone": "public",
+        "privacy": "shared",
+        "collectiveAccess": true,
+        "residentGroup": "All",
+        "floorLevel": 0
+      }
+    },
+    {
+      "id": 2,
+      "function": "living-room",
+      "position": [
+        2,
+        3,
+        0
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Ground Communal Living Room",
+        "zone": "public",
+        "privacy": "shared",
+        "collectiveAccess": true,
+        "residentGroup": "All",
+        "floorLevel": 0
+      }
+    },
+    {
+      "id": 3,
+      "function": "kitchen",
+      "position": [
+        2,
+        1,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Shared Kitchen",
+        "zone": "public",
+        "privacy": "shared",
+        "collectiveAccess": true,
+        "residentGroup": "All",
+        "floorLevel": 0
+      }
+    },
+    {
+      "id": 4,
+      "function": "dining-room",
+      "position": [
+        2,
+        2,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Shared Dining Room",
+        "zone": "public",
+        "privacy": "shared",
+        "collectiveAccess": true,
+        "residentGroup": "All",
+        "floorLevel": 0
+      }
+    },
+    {
+      "id": 5,
+      "function": "bedroom",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Bedroom A",
+        "zone": "private",
+        "privacy": "restricted",
+        "collectiveAccess": false,
+        "residentGroup": "A",
+        "floorLevel": 0
+      }
+    },
+    {
+      "id": 6,
+      "function": "bedroom",
+      "position": [
+        2,
+        6,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Bedroom B",
+        "zone": "private",
+        "privacy": "restricted",
+        "collectiveAccess": false,
+        "residentGroup": "B",
+        "floorLevel": 0
+      }
+    },
+    {
+      "id": 7,
+      "function": "bedroom",
+      "position": [
+        2,
+        5,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Bedroom C",
+        "zone": "private",
+        "privacy": "restricted",
+        "collectiveAccess": false,
+        "residentGroup": "C",
+        "floorLevel": 0
+      }
+    },
+    {
+      "id": 8,
+      "function": "bathroom",
+      "position": [
+        0,
+        4,
+        0
+      ],
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Ground Shared Bathroom",
+        "zone": "public",
+        "privacy": "shared",
+        "collectiveAccess": true,
+        "residentGroup": "All",
+        "floorLevel": 0
+      }
+    },
+    {
+      "id": 9,
+      "function": "hallway",
+      "position": [
+        1,
+        1,
+        0
+      ],
+      "size": [
+        1,
+        6,
+        1
+      ],
+      "custom": {
+        "roomName": "Ground Hallway",
+        "zone": "circulation",
+        "privacy": "shared",
+        "collectiveAccess": true,
+        "residentGroup": "All",
+        "floorLevel": 0
+      }
+    },
+    {
+      "id": 10,
+      "function": "laundry-room",
+      "position": [
+        0,
+        3,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Laundry & Utility Room",
+        "zone": "service",
+        "privacy": "shared",
+        "collectiveAccess": true,
+        "residentGroup": "All",
+        "floorLevel": 0
+      }
+    },
+    {
+      "id": 11,
+      "function": "staircase",
+      "position": [
+        0,
+        6,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Ground Stair Hall",
+        "zone": "circulation",
+        "privacy": "shared",
+        "collectiveAccess": true,
+        "residentGroup": "All",
+        "floorLevel": 0
+      }
+    },
+    {
+      "id": 12,
+      "function": "staircase",
+      "position": [
+        0,
+        6,
+        1
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Upper Stair Hall",
+        "zone": "circulation",
+        "privacy": "shared",
+        "collectiveAccess": true,
+        "residentGroup": "All",
+        "floorLevel": 1
+      }
+    },
+    {
+      "id": 13,
+      "function": "coworking-room",
+      "position": [
+        1,
+        0,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Shared Workspace",
+        "zone": "public",
+        "privacy": "shared",
+        "collectiveAccess": true,
+        "residentGroup": "All",
+        "floorLevel": 0
+      }
+    },
+    {
+      "id": 14,
+      "function": "bedroom",
+      "position": [
+        0,
+        2,
+        1
+      ],
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Bedroom D",
+        "zone": "private",
+        "privacy": "restricted",
+        "collectiveAccess": false,
+        "residentGroup": "D",
+        "floorLevel": 1
+      }
+    },
+    {
+      "id": 15,
+      "function": "bedroom",
+      "position": [
+        2,
+        6,
+        1
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Bedroom E",
+        "zone": "private",
+        "privacy": "restricted",
+        "collectiveAccess": false,
+        "residentGroup": "E",
+        "floorLevel": 1
+      }
+    },
+    {
+      "id": 16,
+      "function": "bedroom",
+      "position": [
+        2,
+        5,
+        1
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Bedroom F",
+        "zone": "private",
+        "privacy": "restricted",
+        "collectiveAccess": false,
+        "residentGroup": "F",
+        "floorLevel": 1
+      }
+    },
+    {
+      "id": 17,
+      "function": "bathroom",
+      "position": [
+        0,
+        4,
+        1
+      ],
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Upper Shared Bathroom",
+        "zone": "public",
+        "privacy": "shared",
+        "collectiveAccess": true,
+        "residentGroup": "All",
+        "floorLevel": 1
+      }
+    },
+    {
+      "id": 18,
+      "function": "hallway",
+      "position": [
+        1,
+        2,
+        1
+      ],
+      "size": [
+        1,
+        5,
+        1
+      ],
+      "custom": {
+        "roomName": "Upper Hallway",
+        "zone": "circulation",
+        "privacy": "shared",
+        "collectiveAccess": true,
+        "residentGroup": "All",
+        "floorLevel": 1
+      }
+    },
+    {
+      "id": 19,
+      "function": "utility-room",
+      "position": [
+        2,
+        3,
+        1
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Upper Utility Room",
+        "zone": "service",
+        "privacy": "shared",
+        "collectiveAccess": true,
+        "residentGroup": "All",
+        "floorLevel": 1
+      }
+    },
+    {
+      "id": 20,
+      "function": "storage-room",
+      "position": [
+        2,
+        2,
+        1
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Shared Storage",
+        "zone": "service",
+        "privacy": "shared",
+        "collectiveAccess": true,
+        "residentGroup": "All",
+        "floorLevel": 1
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": 1,
+      "source": 1,
+      "target": 9,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "source": 9,
+      "target": 2,
+      "relationship": "open",
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "source": 2,
+      "target": 4,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "source": 4,
+      "target": 3,
+      "relationship": "open",
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "source": 9,
+      "target": 8,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "source": 9,
+      "target": 10,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "source": 9,
+      "target": 11,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 8,
+      "source": 11,
+      "target": 12,
+      "relationship": "open",
+      "custom": {}
+    },
+    {
+      "id": 9,
+      "source": 12,
+      "target": 18,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 10,
+      "source": 9,
+      "target": 13,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 11,
+      "source": 18,
+      "target": 19,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 12,
+      "source": 18,
+      "target": 17,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 13,
+      "source": 18,
+      "target": 20,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 14,
+      "source": 9,
+      "target": 5,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 15,
+      "source": 2,
+      "target": 7,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 16,
+      "source": 9,
+      "target": 6,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 17,
+      "source": 18,
+      "target": 14,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 18,
+      "source": 18,
+      "target": 15,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 19,
+      "source": 18,
+      "target": 16,
+      "relationship": "access",
+      "custom": {}
+    }
+  ],
+  "diagram": {
+    "positions": {
+      "1": [
+        0,
+        0
+      ],
+      "2": [
+        380,
+        0
+      ],
+      "3": [
+        760,
+        0
+      ],
+      "4": [
+        570,
+        0
+      ],
+      "5": [
+        380,
+        110
+      ],
+      "6": [
+        380,
+        220
+      ],
+      "7": [
+        570,
+        110
+      ],
+      "8": [
+        380,
+        330
+      ],
+      "9": [
+        190,
+        0
+      ],
+      "10": [
+        380,
+        440
+      ],
+      "11": [
+        380,
+        550
+      ],
+      "12": [
+        570,
+        220
+      ],
+      "13": [
+        380,
+        660
+      ],
+      "14": [
+        950,
+        0
+      ],
+      "15": [
+        999,
+        111
+      ],
+      "16": [
+        950,
+        220
+      ],
+      "17": [
+        950,
+        330
+      ],
+      "18": [
+        760,
+        110
+      ],
+      "19": [
+        950,
+        440
+      ],
+      "20": [
+        950,
+        550
+      ]
+    }
+  },
+  "settings": {
+    "styleBy": "function",
+    "styles": {
+      "function": {
+        "groups": [
+          {
+            "value": "main-entrance",
+            "look": {
+              "walls": "open"
+            }
+          },
+          {
+            "value": "utility-room",
+            "look": {
+              "windowFraction": 0
+            }
+          },
+          {
+            "value": "laundry-room",
+            "look": {
+              "windowFraction": 0
+            }
+          }
+        ]
+      }
+    }
+  }
+}
