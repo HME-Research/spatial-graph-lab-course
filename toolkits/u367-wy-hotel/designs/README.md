@@ -1,6 +1,6 @@
 # designs/ — your designs (JSON)
 
-Your designs go here, one schema-v2 `.json` file each. There are none yet: you draw them in the app.
+Your designs go here, one schema-v2 `.json` file each. Design A (`u367-wy-design-a.json`) and Design B (`u367-wy-design-b.json`) are here.
 
 **Add a design**
 

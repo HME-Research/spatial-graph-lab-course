@@ -1,63 +1,29 @@
 import { defineToolkit } from '@student-api';
 
 /**
- * Small hotel: hotels and guesthouses on one to four levels (entrances, a lobby, corridors, stairs
- * and guest rooms; see `functions/`).
+ * Backpacker hostel: a small city hostel for young travellers on one or two levels. Social rooms
+ * (reception, lounge, shared kitchen, bar) sit next to sleeping rooms (dorms, private rooms), so the
+ * toolkit checks how deep each room lies and whether loud rooms are too close to quiet ones.
  *
- * - `name` is what the app shows ("Toolkit: u367-wy-hotel").
- * - No `defaultDesign` yet: the designs are drawn in the app and added to `designs/` later.
- * - `custom` lists attributes that EVERY room of a project with this toolkit has. Each Function in
- *   `functions/` gives its own default for the ones it uses.
+ * - `name` is the folder name, so the app shows "Toolkit: u367-wy-hotel".
+ * - `custom` lists the two attributes EVERY room has. Each Function in `functions/` gives its own
+ *   default; a design can change a single room's value.
  */
 export default defineToolkit({
   name: 'u367-wy-hotel',
   custom: {
     nodes: {
-      countsAsExit: {
-        kind: 'boolean',
-        label: 'Counts as an exit',
-        description: 'Yes if this entrance is an escape exit. "Escape distance" walks to the nearest one.',
-      },
-      hasReceptionDesk: {
-        kind: 'boolean',
-        label: 'Has a reception desk',
-        description: 'Yes if this lobby has a reception desk.',
-      },
-      corridorWidth: {
-        kind: 'number',
-        min: 1.2,
-        max: 3,
-        label: 'Corridor width (m)',
-        description: 'Clear width of the corridor, 1.2 to 3.0 m.',
-      },
-      isEscapeStair: {
-        kind: 'boolean',
-        label: 'Is an escape stair',
-        description: 'Yes if this stair counts as an escape route. "Escape distance" walks to the nearest one.',
-      },
-      roomType: {
+      noise: {
         kind: 'enum',
-        values: ['single', 'double', 'family'],
-        label: 'Room type',
-        description: 'Single, double or family room. "Room type from area" sets it from the floor area.',
+        values: ['quiet', 'medium', 'loud'],
+        label: 'Noise level',
+        description: 'How much noise the room makes or needs to be protected from. "Noise buffer" checks quiet rooms against loud ones.',
       },
-      guests: {
-        kind: 'number',
-        min: 1,
-        max: 4,
-        label: 'Number of guests',
-        description: 'Guests who sleep in this room, 1 to 4.',
-      },
-      windowArea: {
-        kind: 'number',
-        min: 0,
-        label: 'Window area (m²)',
-        description: 'Glass area of the room\'s windows. "Daylight" compares it with the floor area.',
-      },
-      hasOutsideWindow: {
-        kind: 'boolean',
-        label: 'Has an outside window',
-        description: 'Yes if the room has a window to the outside.',
+      privacy: {
+        kind: 'enum',
+        values: ['public', 'semi-private', 'private'],
+        label: 'Privacy',
+        description: 'Who may enter: anyone (public), only guests (semi-private) or only the room\'s own guests or staff (private).',
       },
     },
   },

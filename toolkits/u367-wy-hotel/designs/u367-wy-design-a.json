@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "name": "Design A: one-level hostel (8 rooms)",
+    "description": "A small one-level backpacker hostel: entrance, lounge and shared kitchen at the front, one corridor to a shared bathroom, two dorms and a private room. Social and sleeping rooms share one floor."
+  },
+  "nextNodeId": 9,
+  "nextEdgeId": 8,
+  "nodes": [
+    {
+      "id": 1,
+      "function": "reception",
+      "position": [0, 0, 0],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "function": "lounge",
+      "position": [1, 0, 0],
+      "size": [2, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "function": "kitchen",
+      "position": [3, 0, 0],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "function": "corridor",
+      "position": [0, 1, 0],
+      "size": [3, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "function": "bathroom",
+      "position": [3, 1, 0],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "function": "dorm",
+      "position": [0, 2, 0],
+      "size": [1, 2, 1],
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "function": "dorm",
+      "position": [1, 2, 0],
+      "size": [1, 2, 1],
+      "custom": {}
+    },
+    {
+      "id": 8,
+      "function": "private-room",
+      "position": [2, 2, 0],
+      "size": [1, 1, 1],
+      "custom": {}
+    }
+  ],
+  "edges": [
+    {
+      "id": 1,
+      "source": 1,
+      "target": 2,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "source": 2,
+      "target": 3,
+      "relationship": "open",
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "source": 2,
+      "target": 4,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "source": 4,
+      "target": 5,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "source": 4,
+      "target": 6,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "source": 4,
+      "target": 7,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "source": 4,
+      "target": 8,
+      "relationship": "access",
+      "custom": {}
+    }
+  ],
+  "diagram": {
+    "positions": {
+      "1": [80, 520],
+      "2": [320, 520],
+      "3": [560, 520],
+      "4": [240, 360],
+      "5": [560, 360],
+      "6": [80, 120],
+      "7": [240, 120],
+      "8": [400, 200]
+    }
+  },
+  "settings": {
+    "styleBy": "function",
+    "styles": {}
+  }
+}

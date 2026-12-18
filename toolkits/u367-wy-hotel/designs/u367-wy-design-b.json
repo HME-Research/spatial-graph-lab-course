@@ -1,0 +1,247 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "name": "Design B: two-level hostel (16 rooms)",
+    "description": "A larger backpacker hostel on two levels: reception, lounge, kitchen, bar, laundry, staff office and storage downstairs; a stair to a corridor with two dorms, two private rooms and two bathrooms upstairs. The storage room is deliberately left unconnected."
+  },
+  "nextNodeId": 17,
+  "nextEdgeId": 15,
+  "nodes": [
+    {
+      "id": 1,
+      "function": "reception",
+      "position": [0, 0, 0],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "function": "lounge",
+      "position": [1, 0, 0],
+      "size": [2, 2, 1],
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "function": "kitchen",
+      "position": [3, 0, 0],
+      "size": [1, 2, 1],
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "function": "bar",
+      "position": [1, 2, 0],
+      "size": [2, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "function": "stair",
+      "position": [0, 1, 0],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "function": "laundry",
+      "position": [0, 2, 0],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "function": "staff",
+      "position": [3, 2, 0],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 8,
+      "function": "storage",
+      "position": [4, 0, 0],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 9,
+      "function": "stair",
+      "position": [0, 1, 1],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 10,
+      "function": "corridor",
+      "position": [1, 1, 1],
+      "size": [3, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 11,
+      "function": "dorm",
+      "position": [0, 2, 1],
+      "size": [2, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 12,
+      "function": "dorm",
+      "position": [2, 2, 1],
+      "size": [2, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 13,
+      "function": "private-room",
+      "position": [1, 0, 1],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 14,
+      "function": "private-room",
+      "position": [2, 0, 1],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 15,
+      "function": "bathroom",
+      "position": [3, 0, 1],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 16,
+      "function": "bathroom",
+      "position": [0, 0, 1],
+      "size": [1, 1, 1],
+      "custom": {}
+    }
+  ],
+  "edges": [
+    {
+      "id": 1,
+      "source": 1,
+      "target": 2,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "source": 1,
+      "target": 5,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "source": 2,
+      "target": 3,
+      "relationship": "open",
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "source": 2,
+      "target": 4,
+      "relationship": "open",
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "source": 3,
+      "target": 7,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "source": 5,
+      "target": 6,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "source": 5,
+      "target": 9,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 8,
+      "source": 9,
+      "target": 10,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 9,
+      "source": 9,
+      "target": 16,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 10,
+      "source": 10,
+      "target": 11,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 11,
+      "source": 10,
+      "target": 12,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 12,
+      "source": 10,
+      "target": 13,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 13,
+      "source": 10,
+      "target": 14,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 14,
+      "source": 10,
+      "target": 15,
+      "relationship": "access",
+      "custom": {}
+    }
+  ],
+  "diagram": {
+    "positions": {
+      "1": [80, 520],
+      "2": [320, 440],
+      "3": [560, 440],
+      "4": [320, 200],
+      "5": [80, 360],
+      "6": [80, 200],
+      "7": [560, 200],
+      "8": [720, 520],
+      "9": [80, -240],
+      "10": [400, -240],
+      "11": [160, -400],
+      "12": [480, -400],
+      "13": [240, -80],
+      "14": [400, -80],
+      "15": [560, -80],
+      "16": [80, -80]
+    }
+  },
+  "settings": {
+    "styleBy": "function",
+    "styles": {}
+  }
+}
