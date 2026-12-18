@@ -1,8 +1,8 @@
 import { minimumInput, space } from '../lib/space';
 import { defineDesignAnalysis } from '@student-api';
 import { museum } from '../lib/graph';
-import { multi } from '../lib/partitions';
-import { card } from '../lib/pattern-display';
+import { multi, permanentIds } from '../lib/partitions';
+import { card, groupLabel } from '../lib/pattern-display';
 
 
 export default defineDesignAnalysis({
@@ -13,7 +13,7 @@ export default defineDesignAnalysis({
     { kind: 'number', label: 'Pattern number', min: 1, default: 1 },
     minimumInput,
   ],
-  uses: { edgeFields: ['walkable', 'sealable'], functions: ['gallery', 'entrance'] },
+  uses: { nodeFields: ['exhibitionStatus'], edgeFields: ['walkable', 'sealable'], functions: ['gallery', 'entrance'] },
   run(ctx) {
     // Evaluate only resolved walkable edges on a separate graph.
     const m = museum(ctx.design, id => ctx.metrics.value('resolution-status', id));
@@ -24,12 +24,14 @@ export default defineDesignAnalysis({
     }
     const area = space(ctx, ctx.inputs[2]);
     if (area.missing) return card('Gallery area missing. Cannot check minimum.');
-    const row = multi(m, undefined, false, [k], area.accepts).rows[0]!;
+    const data = multi(m, undefined, false, [k], area.accepts, permanentIds(ctx));
+    if (data.invalid) return card('Invalid permanent exhibition: ' + data.invalid + '. No valid patterns.');
+    const row = data.rows[0]!;
     if (!row.complete) return card('Search limit reached. Pattern list incomplete.');
     if (row.truncated) return card('More than 20,000 patterns. Ordered viewing unavailable for this count.');
     const pattern = row.patterns[index - 1];
     if (!pattern) return card(row.count ? 'Choose a pattern from 1 to ' + row.count : 'No valid patterns for ' + k + ' exhibitions.');
-    const groups = pattern.groups.map((g,i) => 'ABCD'[i] + ': ' + g.join(', '));
+    const groups = pattern.groups.map((g,i) => groupLabel(i, pattern.permanent) + ': ' + g.join(', '));
     return card('Pattern ' + index + '/' + row.count + ' · ' + k + ' exhibitions · ' +
       pattern.sizes.join('+') + ' · Closures: ' + pattern.cuts.length + '\u2028' + groups.join(' · ') +
       '\u2028Close edges: ' + (pattern.cuts.join(', ') || 'none'), index, pattern);

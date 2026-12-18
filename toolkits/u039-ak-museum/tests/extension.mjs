@@ -1,4 +1,4 @@
-import extension from '../algorithms/strategic-extension.ts';
+import extension from '../lib/strategic-extension.ts';
 import circulation from '../algorithms/circulation-effort.ts';
 import adaptability from '../algorithms/multi-exhibition.ts';
 import { placements } from '../lib/placements.ts';
@@ -59,7 +59,7 @@ for (const plan of [flexible,loop]) {
   }
   const c = circulation.run({...applied,inputs:[1]});
   const a = adaptability.run({...applied,inputs:[0]});
-  check(c.value === 0 && c.text.includes('Tour Steps: 4. Gallery Revisits: 0.'), 'applied tour');
+  check(c.value === 0 && c.text.includes('Gallery Revisits: 0. Tour Steps: 4.'), 'applied tour');
   check(plan.summary.includes('Repeated Connections: 2 → 0. Tour Steps: 4 → 4. Gallery Revisits: 0 → 0.'), 'predicted tour');
   check(plan.summary.includes('Total configurations: 1 → ' + a.value + '.'), 'configuration count');
   check(a.text.includes('Gallery 27 / all rooms 54 m² (50.0%)'), 'applied areas');

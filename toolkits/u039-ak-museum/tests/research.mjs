@@ -37,8 +37,6 @@ const two = run(base,'Adaptability');
 const three = run(base,'Adaptability','3');
 check(one.operations.length === 1 && one.operations[0].target === 5, 'shortest intervention for circulation');
 check(two.operations.length === 2 && three.operations.length === 3, 'different capacities');
-check(run(base,'Minimum Intervention').operations.length === 1, 'both improve');
-check(run(base,'Minimum Intervention','2',30).operations.length === 0, 'no joint gain');
 check(JSON.stringify(base.design) === original, 'no mutation');
 check(adaptability.run(base).text.includes('Gallery 36 / all rooms 72 m² (50.0%)'), 'built area ratio');
 
@@ -53,7 +51,7 @@ function apply(plan) {
   return ctx;
 }
 const loop = apply(one);
-check(circulation.run(loop).value === 0 && circulation.run(loop).text.includes('Tour Steps: 5. Gallery Revisits: 0.'), 'revisit-free');
+check(circulation.run(loop).value === 0 && circulation.run(loop).text.includes('Gallery Revisits: 0. Tour Steps: 5.'), 'revisit-free');
 check(!run(loop,'Circulation').operations.length, 'already zero');
 check(adaptability.run(loop).text.includes('feasible: 2'), 'two exhibitions');
 const next = run(loop,'Adaptability','1');
@@ -84,9 +82,14 @@ for (let i=3;i<=20;i++) dense.design.edges.push({id:20+i,source:1,target:i,custo
 const limited = run(dense,'Adaptability');
 check(!limited.operations.length && limited.summary.includes('incomplete'), 'search limit');
 
+// Force the circulation pattern count alone above the work limit.
+dense.design.edges.push({id:99,source:2,target:4,custom:{}},{id:100,source:3,target:5,custom:{}});
+const capped = run(dense,'Circulation');
+check(!capped.operations.length && capped.summary.includes('incomplete'),'circulation limit');
+
 // A chain requires three revisits. Common spaces receive no gallery colour.
 const chain = circulation.run(base);
-check(chain.value === 4 && chain.text.includes('Tour Steps: 8. Gallery Revisits: 3.'), 'chain revisits');
+check(chain.value === 4 && chain.text.includes('Gallery Revisits: 3. Tour Steps: 8.'), 'chain revisits');
 check(chain.highlightEdges.length === 4 && chain.nodeValues[1] === undefined, 'route highlights');
 check([2,3,4,5].map(id => chain.nodeValues[id]).join() === '2,2,2,1', 'visit colours');
 check(one.summary.includes('Before: 4 repeated traversals') && one.summary.includes('After: 0 repeated traversals'), 'chain scores agree');
@@ -98,7 +101,6 @@ check(one.summary.includes('1–5: 2.20 m². Total: 2.20 m²'), 'one gallery fac
 check(two.operations.every(d => two.summary.includes(d.source + '–' + d.target + ': 2.20 m²')) &&
   two.summary.includes('Total: 4.40 m²'), 'both doors and sum');
 check(three.summary.includes('Total: 6.60 m²'), 'three-door sum');
-check(run(base,'Minimum Intervention').summary.includes('Total: 2.20 m²'), 'minimum intervention loss');
 const internal = layout();
 internal.touches = (a,b) => a === 2 && b === 5;
 check(run(internal,'Circulation').summary.includes('2–5: 4.40 m². Total: 4.40 m²'), 'two gallery faces');
@@ -113,7 +115,7 @@ trade.design.nodes[3].function = 'landing';
 trade.design.nodes[4].function = 'corridor';
 trade.design.edges.push({id:5,source:5,target:1,custom:{}});
 const direct = circulation.run(trade);
-check(direct.value === 0 && direct.text.includes('Tour Steps: 5. Gallery Revisits: 0.') && direct.highlightEdges.length === 5, 'repeats first');
+check(direct.value === 0 && direct.text.includes('Gallery Revisits: 0. Tour Steps: 5.') && direct.highlightEdges.length === 5, 'repeats first');
 trade.design.edges.push({id:6,source:3,target:1,custom:{}});
 const shorter = circulation.run({...trade, inputs:[2]});
 check(shorter.value === 0 && shorter.text.includes('Steps: 3.') && shorter.highlightEdges.length === 0, 'no repeats to highlight');
@@ -123,10 +125,10 @@ const spur = layout(3);
 spur.design.nodes[1].function = 'corridor';
 spur.design.nodes[2].function = 'landing';
 const out = circulation.run(spur);
-check(out.value === 3 && out.text.includes('Tour Steps: 6. Gallery Revisits: 0.'), 'common spaces');
+check(out.value === 3 && out.text.includes('Gallery Revisits: 0. Tour Steps: 6.'), 'common spaces');
 check(out.text.includes('1–2: 2 visits, 2–3: 2 visits, 3–4: 2 visits'), 'reverse traversal counts');
 const door = run(spur,'Circulation','1');
-check(door.operations[0]?.target === 4 && door.summary.includes('After: 1 repeated traversals'), 'zero revisits can improve');
+check(door.operations[0]?.target === 4 && door.summary.includes('After: 0 repeated traversals'), 'zero revisits can improve');
 
 // One shared approach leads to a gallery loop. Only the approach repeats.
 const approach = layout();
@@ -141,11 +143,91 @@ check(JSON.stringify({...complete, highlightEdges:mixed.highlightEdges}) === JSO
 check(mixed.value === 1 && mixed.highlightEdges.join() === '1' && mixed.text.includes('1–2: 2 visits.'), 'only repeated edge highlighted');
 approach.design.edges.reverse();
 check(circulation.run(approach).text === mixed.text, 'stable network across input order');
-check(run(approach,'Minimum Intervention','1').operations.length === 0, 'one door cannot improve both');
-check(run(approach,'Minimum Intervention','2').operations.length === 2, 'joint gain with zero revisits');
 
 // Both proposals eliminate repeats. The shorter tour wins even with an extra door.
 const singleDoor = run(approach,'Circulation','1');
 const pair = run(approach,'Circulation','2');
-check(singleDoor.summary.includes('After: 0 repeated traversals, 5 steps'), 'single door route');
-check(pair.operations.length === 2 && pair.summary.includes('After: 0 repeated traversals, 4 steps'), 'steps before door count');
+check(singleDoor.summary.includes('After: 0 repeated traversals, 0 gallery revisits, 5 steps'), 'single door route');
+check(pair.operations.length === 2 && pair.summary.includes('After: 0 repeated traversals, 0 gallery revisits, 4 steps'), 'steps before door count');
+
+// Two triangles share gallery 2. Completing a longer bypass saves a gallery revisit.
+const bypass = layout(6);
+bypass.design.nodes.slice(5).forEach(n => n.function = 'corridor');
+bypass.design.edges.splice(0,6,...[[1,2],[2,3],[3,1],[2,4],[4,5],[5,2],[3,6],[6,7]]
+  .map(([source,target],i)=>({id:i+1,source,target,custom:{}})));
+bypass.touches = (a,b) => a===4 && b===7;
+check(circulation.run(bypass).text.includes('Gallery Revisits: 1. Tour Steps: 6.'),'two loops');
+const bypassPlan = run(bypass,'Circulation');
+check(bypassPlan.operations.length===1 && bypassPlan.summary.includes('After: 0 repeated traversals, 0 gallery revisits, 7 steps'),'revisits before steps');
+bypass.design.edges.push({...bypassPlan.operations[0],id:9,custom:{}});
+check(circulation.run(bypass).text.includes('Gallery Revisits: 0. Tour Steps: 7.'),'applied bypass');
+const shortcut = layout();
+shortcut.design.nodes.slice(3).forEach(n=>n.function='corridor');
+shortcut.design.edges.push({id:5,source:5,target:1,custom:{}});
+check(run(shortcut,'Circulation','1').operations[0]?.target===3,'steps alone can improve');
+check(run(trade,'Circulation').operations.length===0,'shortest zero-repeat solution');
+check(optimise.parameters.priority.values.join()==='Circulation,Adaptability','two priorities only');
+
+// All six consecutive galleries have an independent door to the entrance.
+function mark(ctx,...ids) {
+  for (const n of ctx.design.nodes) n.custom.exhibitionStatus = ids.includes(n.id) ? 'Permanent' : 'Temporary';
+}
+const six = layout(6);
+for (let target=3;target<=7;target++) six.design.edges.push({id:10+target,source:1,target,custom:{}});
+check(adaptability.run(six).value===25,'legacy 5 + 10 + 10');
+mark(six,1);
+check(adaptability.run(six).value===25,'ignore status outside galleries');
+mark(six,2,3);
+const fixedGroup = adaptability.run(six);
+check(fixedGroup.value===7 && fixedGroup.text.includes('4 (1P+3T): 3'),'fixed 1 + 3 + 3');
+for (const [k,count] of [[2,1],[3,3],[4,3]]) {
+  for(let index=1;index<=count;index++) {
+    const v=viewer.run({...six,inputs:[k,index,0]});
+    check(v.text.includes('Pattern '+index+'/'+count) && v.nodeValues[2]==='Permanent' &&
+      v.nodeValues[3]==='Permanent' && [4,5,6,7].every(i=>v.nodeValues[i].startsWith('Temporary')),'fixed viewer');
+    if(k===4 && index===1) check(JSON.stringify(v.nodeValues)===JSON.stringify(fixedGroup.nodeValues),'same example');
+  }
+}
+function invalid(reason,minimum=0) {
+  const a=adaptability.run({...six,inputs:[minimum]});
+  check(a.value===0 && a.text.includes(reason) && viewer.run({...six,inputs:[2,1,minimum]}).text.includes(reason),reason);
+}
+invalid('below minimum',19);
+six.design.edges[2].custom.sealable=false;
+invalid('non-sealable');
+six.design.edges[2].custom.sealable=true;
+mark(six,2,4);
+invalid('disconnected');
+mark(six,3,4);
+six.design.edges.filter(e=>e.source===1 && [3,4].includes(e.target)).forEach(e=>e.custom.walkable=false);
+invalid('no independent');
+mark(six,2,3,4,5,6,7);
+check(adaptability.run(six).value===0,'no temporary galleries');
+
+// Two eligible doors tie on adaptability. Smaller IDs win even though the far door improves circulation more.
+const tie = layout();
+mark(tie,2,3);
+const selectedDoor=run(tie,'Adaptability','1',18);
+check(selectedDoor.operations[0]?.target===4 && selectedDoor.summary.includes('max exhibitions 2, 1 configurations'),'ID tie without circulation');
+const applied=apply(selectedDoor);
+mark(applied,2,3);
+check(adaptability.run({...applied,inputs:[18]}).value===1,'same fixed group and minimum');
+check(!run(tie,'Adaptability','2',19).operations.length,'permanent too small');
+check(run(tie,'Circulation','1',19).operations[0].target===5,'independent circulation score');
+check(!run(applied,'Adaptability','1',18).operations.length,'equal metrics give no change');
+
+// Time a complete 20-room search over six eligible doors, including all 41 sets up to size three.
+const bench=layout(19);
+bench.design.nodes.slice(15).forEach(n=>n.function='corridor');
+bench.touches=(a,b)=>a===1 && b>=10 && b<=15;
+for(const priority of ['Circulation','Adaptability']){
+  const times=[];
+  for(let i=0;i<6;i++){
+    const start=performance.now();
+    const plan=run(bench,priority,'3');
+    if(i) times.push(performance.now()-start);
+    check(plan.operations.length>0,plan.summary);
+  }
+  console.log(priority,'20 rooms, 41 sets, median ms',times.sort((a,b)=>a-b)[2].toFixed(2));
+}
+console.log('Research alignment passed');

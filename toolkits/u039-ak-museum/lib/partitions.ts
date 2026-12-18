@@ -1,3 +1,4 @@
+import type { DesignAnalysisContext, SpatialAlgorithmContext } from '@student-api';
 import type { Museum } from './graph';
 
 type Partition = { a: number[], b: number[], cuts: number[] };
@@ -92,7 +93,13 @@ export function partitions(m: Museum, record?: (split: Partition) => void) {
 }
 
 
-export type Pattern = { groups: number[][], cuts: number[], sizes: number[], balance: number };
+// Ignore status on shared rooms. Missing gallery values are Temporary.
+export function permanentIds(ctx: DesignAnalysisContext | SpatialAlgorithmContext) {
+  return ctx.design.nodes.filter(n => n.function === 'gallery' &&
+    ('nodeCustom' in ctx ? ctx.nodeCustom(n.id) : n.custom).exhibitionStatus === 'Permanent').map(n => n.id);
+}
+
+export type Pattern = { permanent?: boolean, groups: number[][], cuts: number[], sizes: number[], balance: number };
 
 // S(n,k) adds one new singleton or puts the last gallery into an existing group.
 export function stirling(n: number, k: number) {
@@ -121,7 +128,7 @@ function comparePatterns(a: Pattern, b: Pattern) {
 
 // Each bit represents one gallery in ascending ID order.
 export function multi(m: Museum, budget = { trials: 900000 }, countsOnly = false, requested = [2,3,4],
-                      accepts: (group: number[]) => boolean = () => true) {
+                      accepts: (group: number[]) => boolean = () => true, permanent: number[] = []) {
   const ids = m.galleries;
   const entries = entryGalleries(m);
   const full = (1 << ids.length) - 1;
@@ -162,15 +169,29 @@ export function multi(m: Museum, budget = { trials: 900000 }, countsOnly = false
     return cache.get(mask)!;
   }
 
+  // Validate the fixed group once before searching any temporary partitions.
+  const fixedGroup = ids.reduce((mask,id,i) => permanent.includes(id) ? mask | (1 << i) : mask, 0);
+  const temporary = full ^ fixedGroup;
+  const offset = fixedGroup ? 1 : 0;
+  function permanentError() {
+    if (!fixedGroup) return;
+    if (fixed.some(e => (e.ends & fixedGroup) && (e.ends & temporary))) return 'non-sealable boundary';
+    const group = members(fixedGroup);
+    if (!accepts(group)) return 'below minimum area';
+    if (!group.some(id => entries.has(id))) return 'no independent entrance access';
+    if (!validGroup(m, group, entries, temporary)) return 'disconnected galleries';
+  }
+  const invalid = permanentError();
+
   function enumerate(k: number) {
-    const theoretical = stirling(ids.length, k);
+    const theoretical = stirling(members(temporary).length, k - offset);
     const patterns: Pattern[] = [];
     const frequencies: Record<number, number> = {};
     const sizes: Record<string, number> = {};
     const distribution: Record<number, number> = {};
     let count = 0, sum = 0;
     let example: Pattern | undefined;
-    const groups: number[] = [];
+    const groups: number[] = fixedGroup ? [fixedGroup] : [];
     let remainingTrials = 300000;
 
     function accept() {
@@ -185,7 +206,7 @@ export function multi(m: Museum, budget = { trials: 900000 }, countsOnly = false
       sum += cuts.length;
       for (const id of cuts) frequencies[id] = (frequencies[id] ?? 0) + 1;
       const balance = lengths.reduce((s,n) => s + n*n, 0);
-      const pattern = { groups: assignment, cuts, sizes: lengths, balance };
+      const pattern = { permanent: !!fixedGroup, groups: assignment, cuts, sizes: lengths, balance };
       if (!example || comparePatterns(pattern, example) < 0) example = pattern;
       if (count <= 20000) patterns.push(pattern);
     }
@@ -210,8 +231,8 @@ export function multi(m: Museum, budget = { trials: 900000 }, countsOnly = false
       return true;
     }
 
-    const impossible = !theoretical || components.length > k || entries.size < k || m.unreachable.length > 0;
-    if (!impossible && !visit(full, k)) {
+    const impossible = invalid || !theoretical || components.length > k || entries.size < k || m.unreachable.length > 0;
+    if (!impossible && !visit(temporary, k - offset)) {
       return { k, theoretical, complete: false as const, count: null, patterns: [], truncated: true };
     }
     patterns.sort(comparePatterns);
@@ -224,7 +245,7 @@ export function multi(m: Museum, budget = { trials: 900000 }, countsOnly = false
   }
   const rows = requested.map(enumerate);
   const total = rows.every(r => r.complete) ? rows.reduce((s,r) => s + (r.count ?? 0), 0) : null;
-  return { rows, total };
+  return { rows, total, invalid, offset };
 }
 
 export type Multi = ReturnType<typeof multi>;

@@ -1,10 +1,15 @@
 import type { Pattern } from './partitions';
 
+export function groupLabel(i: number, permanent = false) {
+  if (permanent && !i) return 'Permanent';
+  return 'Temporary ' + 'ABCD'[i - Number(permanent)];
+}
+
 // Keep common rooms unassigned. A single edge highlight style covers all changes.
 export function card(text: string, value?: number, pattern?: Pattern, edges = pattern?.cuts ?? []) {
   const nodeValues: Record<number, string> = {};
   pattern?.groups.forEach((group, i) => {
-    for (const id of group) nodeValues[id] = 'Exhibition ' + 'ABCD'[i];
+    for (const id of group) nodeValues[id] = groupLabel(i, pattern?.permanent);
   });
   return { kind: 'analysis' as const, text: text.length > 300 ? text.slice(0, 299) + '…' : text,
     ...(value === undefined ? {} : { value }), ...(pattern && { nodeValues }), highlightEdges: edges };

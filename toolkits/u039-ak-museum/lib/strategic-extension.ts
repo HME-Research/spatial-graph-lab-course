@@ -1,5 +1,5 @@
 import { defineSpatialAlgorithm } from '@student-api';
-import { extend } from '../lib/extension';
+import { extend } from './extension';
 
 export default defineSpatialAlgorithm({
   id: 'strategic-extension',

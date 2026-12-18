@@ -6,7 +6,7 @@ import { card } from '../lib/pattern-display';
 export default defineDesignAnalysis({
   id: 'circulation-effort',
   label: '02-A Circulation',
-  description: '1 = Complete Circulation Network. 2 = Repeated Connections. Both modes minimise repeats, then steps, then gallery revisits.',
+  description: '1 = Complete Circulation Network. 2 = Repeated Connections. Both modes minimise repeats, then gallery revisits, then steps.',
   inputs: [
     { kind: 'number', label: '1 Full network / 2 Repeated connections', min: 1, max: 2, default: 1 },
   ],
@@ -25,8 +25,8 @@ export default defineDesignAnalysis({
     const repeated = m.edges.filter(edge => chosen.counts.get(edge.id) === 2);
     const labels = repeated.map(({source,target}) =>
       `${Math.min(source,target)}–${Math.max(source,target)}: 2 visits`);
-    const scores = `Search complete. Minimum Repeated Connections: ${chosen.repeats}. Tour Steps: ${chosen.steps}. ` +
-      `Gallery Revisits: ${chosen.revisits}. Used once: ${chosen.counts.size - chosen.repeats}. `;
+    const scores = `Search complete. Minimum Repeated Connections: ${chosen.repeats}. Gallery Revisits: ${chosen.revisits}. ` +
+      `Tour Steps: ${chosen.steps}. Used once: ${chosen.counts.size - chosen.repeats}. `;
     // Use the shorter edge IDs if the room pairs would overflow the result panel.
     const pairs = `Repeated pairs: ${labels.join(', ') || 'none'}.`;
     const text = scores + (scores.length + pairs.length <= 300 ? pairs :

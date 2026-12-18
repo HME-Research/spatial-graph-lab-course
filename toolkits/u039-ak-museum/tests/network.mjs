@@ -48,7 +48,7 @@ function exhaustive(m) {
     }
     const s = score(m,counts);
     if (s && (!best || s[0]<best[0] || (s[0]===best[0] &&
-        (s[1]<best[1] || (s[1]===best[1] && s[2]<best[2]))))) best=s;
+        (s[2]<best[2] || (s[2]===best[2] && s[1]<best[1]))))) best=s;
   }
   return best;
 }
@@ -76,6 +76,9 @@ verify(layout('EGGCC',[...line,[4,5],[5,1]]),[0,5,0]);
 verify(layout('ECGGG',[...square,[4,5]]),[1,6,1]);
 verify(layout('EGSSG',[...line,[4,5]]),[4,8,1]);
 verify(layout('EGGGC',[...line,[1,4,'off'],[1,3,'blocked']]),[3,6,2]);
+
+// A seven-edge loop beats two triangles revisiting their shared gallery.
+verify(layout('EGGGGCC',[[1,2],[2,3],[3,1],[2,4],[4,5],[5,2],[3,6],[6,7],[7,4]]),[0,7,0]);
 
 // Two squares share edge 3. Only XOR of both cycles gives their outer perimeter.
 const perimeter = verify(layout('EGGGGG',[...square,[3,5],[5,6],[6,4]]),[0,6,0]);

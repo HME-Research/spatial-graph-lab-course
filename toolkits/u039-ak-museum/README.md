@@ -27,9 +27,9 @@ Choose **Analyse → Queries → 02-A Circulation**. **1 Complete Circulation Ne
 4. Include or exclude each cycle, giving 2^C patterns including the empty pattern. Combine included cycles by XOR. An edge appearing an odd number of times is used once. Even occurrences cancel.
 5. Include the entrance, all galleries and every room on a single-use edge. Enumerate every subset of the remaining common spaces, including none.
 6. Count the connected components K, counting each isolated selected room separately. Adding one optional room to the fixed set adds one component.
-7. If K = 1, evaluate the single-use network directly. Otherwise enumerate combinations of exactly K − 1 unused physical connections between selected rooms. Count each chosen connection twice. Skip sets that cannot beat the incumbent on repeats or, for equal repeats, steps. Keep equal scores eligible for the gallery-revisit comparison.
+7. If K = 1, evaluate the single-use network directly. Otherwise enumerate combinations of exactly K − 1 unused physical connections between selected rooms. Count each chosen connection twice. Skip sets requiring more repeats than the best network so far. At equal repeats even longer networks can save gallery revisits.
 8. Check that all required rooms are present, every selected room is reachable from the entrance and each selected room has a positive even traversal degree. Degree counts a doubled connection twice at each endpoint.
-9. Compare valid networks in strict order. First minimise **Repeated Connections** (number of doubled edges), then **Tour Steps** (single edges + 2 × doubled edges), then **Gallery Revisits** (sum of gallery visits minus one per gallery). Gallery visits equal traversal degree divided by two. Common-space visits carry no gallery penalty.
+9. Compare valid networks in strict order. First minimise **Repeated Connections** (number of doubled edges), then **Gallery Revisits** (sum of gallery visits minus one per gallery), then **Tour Steps** (single edges + 2 × doubled edges). Gallery visits equal traversal degree divided by two. Common-space visits carry no gallery penalty.
 10. Keep the first exact tie. The search includes each cycle before excluding it, considers optional subsets in increasing numeric mask order over sorted room IDs, and chooses doubled edges in ascending ID order. Retain the winning edge counts and gallery visit counts.
 
 ### Why the calculation works
@@ -42,13 +42,24 @@ An optimal network needs at most two traversals per physical edge. Removing two 
 
 The search allows 1,000,000 work units. Each cycle pattern, optional subset and recursive doubled-edge selection call costs one unit. If the patterns alone exceed this budget, the search stops immediately. A limit reached later also returns **Search incomplete**, without publishing a provisional score or highlights. The number of cycle combinations, optional subsets and possible doubled-edge sets can grow exponentially even within 20 rooms.
 
-**03-A and 03-B still measure repeats on their selected shortest tours.** Their previews can differ from 02-A for the same design. For a consistent before/after comparison, run 02-A independently in both scenarios. The existing transformation and report calculations are unchanged.
+03-A Circulation uses this same network search. For a hand check, draw triangles 1–2–3–1 and 2–4–5–2 with Entrance 1 and Galleries 2–5. Both loops together give zero repeats, one gallery revisit and six steps. A bypass 3–6–7–4 through two shared rooms permits 1–2–5–4–7–6–3–1. Zero repeats and zero revisits win despite seven steps.
 
 ## 02-B Exhibition Adaptability
 
 Choose **Analyse → Queries** and enter the minimum area of each exhibition. Zero disables the area filter. For two, three and four exhibitions, the analysis counts distinct ways to assign every gallery once. Swapping group labels gives the same pattern. The total sums all three counts. The maximum is the largest feasible count tested, or none if no pattern works.
 
-Each group must be connected internally by gallery-only links and have an entry from the entrance through common spaces alone. Each crossing gallery link must be sealable. Shared spaces stay open. The example colours show a pattern at the largest feasible count.
+### Exhibition Status
+
+Choose **Temporary** (default) or **Permanent**. The field is project-wide and only galleries participate. Missing values count as Temporary. If an older project's field definition is absent, use **Attributes → Add toolkit attributes** to enable the two queries. Keep the same status and area settings for comparisons.
+
+1. Build the resolved walkable graph. Record gallery-only components, non-sealable links and galleries reachable from the Entrance through shared rooms alone.
+2. Combine all Permanent galleries into one fixed group and check it once. Reject a non-sealable gallery boundary, insufficient actual area, missing independent access or disconnected interior, in that order. Report the first failure and zero configurations.
+3. For each total of 2, 3 and 4 exhibitions, subtract one when the permanent group exists. The theoretical count is the Stirling number S(temporary galleries, temporary groups). Skip impossible counts, including unreachable galleries, too few independent entries or too many gallery components.
+4. Anchor each temporary group on its smallest unused ID. Try subsets from its gallery component, leaving enough rooms for every remaining group. The last group receives all remaining galleries.
+5. Check each group against the same four conditions. Internal BFS may use only its own galleries. One independent entry suffices. Cache group results and abandon invalid branches immediately.
+6. Count each full assignment once. The panel gives permanent (P) and temporary (T) counts at each total. At the largest feasible total, show a pattern minimising the sum of squared gallery counts, then closures, then ordered group IDs. The graph distinguishes Permanent and each Temporary group and highlights doors to close.
+
+**Hand check.** Give six consecutive galleries independent doors to a shared entrance. Make all links sealable and set the minimum to zero. Splitting at one, two or three of five boundaries gives 5 + 10 + 10 = 25 valid configurations out of 186. Fixing the first two galleries leaves four temporary galleries and three boundaries. The result is 1 + 3 + 3 = 7 out of 14. A non-sealable link across the fixed boundary gives zero.
 
 ## Partition Viewer
 
@@ -60,11 +71,10 @@ Under **Transform**, choose a priority and a maximum of one, two or three new do
 
 | Priority | Improvement required | Tie-breaks in order |
 |---|---|---|
-| Circulation | Fewer repeats on the selected shortest tour | Fewer tour steps, then fewer doors |
-| Adaptability | Higher capacity, or the same capacity with more configurations | More configurations, fewer revisits, fewer doors |
-| Minimum Intervention | Fewer repeats and improved adaptability | Fewest doors first, then fewer repeats, fewer steps and greater adaptability |
+| Circulation | Strictly reduce the first differing metric in (repeats, gallery revisits, steps) | Fewer doors, then numeric room pairs |
+| Adaptability | Increase maximum feasible exhibitions, or increase total configurations at equal capacity | Fewer doors, then numeric room pairs |
 
-Remaining ties use ascending numeric room pairs. Minimum Intervention completes the smallest qualifying set size before stopping. A tour with zero repeats cannot improve on repeats. Adaptability keeps its independent minimum-gallery-revisit tie-break. No improvement or an incomplete search returns no operations.
+The search identifies eligible walls, scores the baseline, then tests combinations in increasing size and ascending endpoint ID order. Proposed doors have no saved IDs yet. Each simulation starts from the original graph. Only the chosen priority runs. Circulation ignores minimum area and exhibition status. Adaptability uses the 02-B engine in counting mode. It can repair a currently invalid permanent group by adding access or connectivity. Keep the first exact tie. Compare the winner against the baseline on research metrics alone. Equal results, incomplete searches and unavailable baselines return no operations.
 
 ## Measuring exhibition space
 
@@ -74,7 +84,7 @@ The app supplies `actual-area` in m² for each room after applied boundary shift
 - **All rooms** sums every modelled room plan once, including rooms on different levels. A tall room contributes once. Generated connectors and unmodelled space are outside this sum. The API does not supply verified gross building floor area.
 - **Gallery share** is 100 × gallery area / all-room area. Missing measurements show N/A. A positive minimum requires reliable areas for every gallery.
 
-The viewer and transformation still apply the minimum-area filter. Recheck areas in Exhibition Adaptability after applying changes. The optimiser does not trade wall area against connectivity.
+The viewer and Adaptability priority apply the minimum-area filter. Recheck areas in Exhibition Adaptability after applying changes. The optimiser does not trade wall area against connectivity.
 
 ### Exhibition Wall Area Lost (m²)
 
@@ -84,48 +94,11 @@ Each standard interior doorway measures 1.00 m × 2.20 m. Count 2.20 m² for eac
 
 This assumes solid, usable wall on each gallery side before the opening. Existing glazing or open sides can reduce the actual loss. The estimate excludes frames, door swings and display clearances. It covers only new direct interior doors and cannot establish the building's total net exhibition wall area. The Student API does not expose opening dimensions, so recheck the constants if the app's standard door geometry changes.
 
-## 03-B Strategic Extension
-
-Choose **Transform → 03-B Strategic Extension** to compare locations for one new rectangular Gallery. Start from a duplicate scenario with at most 19 rooms. Use the same minimum area as in 02-B. Check the proposed coordinates and doors, then **Apply** to add the room and doors together. **Discard** leaves the original unchanged. Inspect the plan and rerun 02-A and 02-B after applying.
-
-| Input | Default | Meaning |
-|---|---|---|
-| Priority | Adaptability | Choose Adaptability or Circulation |
-| Gallery width and depth | 3 × 2 | Whole grid cells, 1–32 along each axis. A cell is 3 × 3 m |
-| Allow rotation | Yes | Also test the swapped dimensions |
-| Maximum new doors | 2 | Test one through the chosen maximum of 1, 2 or 3 |
-| Minimum area per exhibition | 0 m² | Every exhibition must meet this threshold before and after extension |
-
-### How the search works
-
-1. Slide the footprint along every side of each eligible room occupying level zero, including partial wall contacts and internal courtyard gaps. The lower corner is [x, y, 0] and the height is one storey. Remove duplicate footprints, overlaps and placements beyond the grid bounds. Upper rooms are unchanged.
-2. Reserve the entire band of possible straight ground-floor corridor lanes between the facing sides of routed rooms, including non-walkable routes. The API does not identify the occupied lane. This conservative check can exclude otherwise free sites. Unknown route status or unresolvable corridor geometry stops the search.
-3. Keep placements with at least one Connectable neighbour sharing a horizontal wall. Corners and floor contact do not qualify. Test each combination of distinct neighbours up to the door limit. Every proposed door is a direct Access edge. New doors must default to walkable and inherit the project's Sealable setting. Existing room permissions and resolved walking links are preserved.
-4. Run the shortest complete tour and the two-, three- and four-exhibition calculations on temporary graphs. The new gallery is a required destination. The minimum-area filter includes its footprint. Graphs with identical sorted door endpoints share one calculation because rotation preserves area and the existing walking graph stays fixed.
-5. Compare each candidate with the original. A **Circulation** proposal must strictly reduce repeated traversals. An **Adaptability** proposal must strictly increase maximum feasible simultaneous exhibitions in the tested range. More patterns at unchanged capacity do not qualify. If four exhibitions already work, this priority cannot improve capacity.
-
-| Priority | Ranking, in order |
-|---|---|
-| Circulation | Fewest repeated traversals, fewest steps, fewest gallery revisits, fewest new doors, most configurations |
-| Adaptability | Highest feasible exhibition count, most configurations, fewest repeated traversals, fewest steps, fewest new doors |
-
-Remaining ties favour the lowest x, then y, then width, then the first ascending list of room IDs. There are no weights. Configuration counts compare different numbers of galleries. Compare equal-area extensions as well to study the effect of location.
-
-### Reading the preview
-
-The summary gives position, size, connected room IDs, door count and changes in both analyses. Feasible placements count distinct rectangles with eligible contact. Evaluated candidates count placement and door-set combinations, including cache hits. Subtract reused evaluations to find the number of distinct candidate graphs scored.
-
-The extension adds 9 × width × depth m² to both gallery and total modelled area. The gallery ratio uses the updated totals. The preview assumes existing built areas and boundary adjustments remain unchanged. The site test uses nominal room boxes. It does not check site ownership, structural support, setback rules or construction feasibility.
-
-Each new door occupies 1.00 × 2.20 m of wall. **Existing exhibition wall lost** counts 2.20 m² per existing gallery endpoint. **Total gallery-facing door openings** adds another 2.20 m² for every door on the new gallery side. These estimates assume previously solid walls and exclude frames and clearances. Neither affects ranking.
-
-03-B keeps the 20-room limit including the new gallery. It needs a complete baseline tour and measured room areas. It applies the same search budgets as 03-A to distinct graphs, with the baseline sharing the movement and partition budgets. An incomplete search returns no changes. A complete search covers the eligible rectangles and door sets under the stated clearance rules.
-
 ## Limits and verification
 
-The combined tools require exactly one entrance, at least one gallery and at most 20 rooms. Optimisation needs a feasible baseline tour. Unreachable galleries prevent a complete tour. The older tour searches in the transformations allow 200,000 movements each. Each exhibition count allows 300,000 group trials and caches group validity. Ordered viewing requires at most 20,000 retained patterns per count.
+Use one entrance, at least one gallery and at most 20 rooms. Circulation requires reachable galleries. Exhibition searches allow 300,000 group trials per count. An incomplete count leaves the total and maximum unknown. Ordered viewing requires at most 20,000 valid patterns per count.
 
-Optimisation checks at most 2,000 door sets with shared budgets of 2,000,000 tour moves and 1,800,000 group trials. It avoids sequence counting during optimisation. If a budget runs out, reduce the door limit or narrow the eligible rooms. Incomplete results do not establish an optimum.
+03-A checks up to 2,000 door sets. The baseline and simulations share a budget of 2,000,000 circulation work units or 1,800,000 exhibition group trials. Each network retains its own 1,000,000 unit limit. Dense graphs can exceed these limits. Reduce the door maximum or restrict eligible rooms if the combination search is incomplete.
 
 Run the checks from the repository root.
 
@@ -136,7 +109,7 @@ node toolkits/u039-ak-museum/tests/change.mjs
 node toolkits/u039-ak-museum/tests/exhibitions.mjs
 node toolkits/u039-ak-museum/tests/circulation.mjs
 node toolkits/u039-ak-museum/tests/walkable.mjs
-# Run connectivity, optimisation and strategic extension tests through Vite.
+# Run connectivity, optimisation and archived extension regressions through Vite.
 node --input-type=module -e "import {createServer} from 'vite'; const s=await createServer({server:{middlewareMode:true,hmr:false,watch:null},optimizeDeps:{noDiscovery:true}}); try {await s.ssrLoadModule('/toolkits/u039-ak-museum/tests/connectivity.mjs');} finally {await s.close()}"
 npm run check:toolkit -- -t u039-ak-museum
 npm run typecheck
@@ -145,7 +118,7 @@ npm run typecheck
 
 ## Generate JSON, an interactive gallery and PowerPoint SVG sheets
 
-The separate report utility uses the original zero-area threshold and toolkit defaults. Use **Project → Export project**. In PowerShell at the repository root, change the file path, scenario number and unresolved edge list. The utility reads the export and prints output. Store the generated reports outside the repository. Use fresh filenames to keep previous exports.
+The separate legacy report utility assumes all exhibitions are Temporary and uses the original zero-area threshold and toolkit defaults. Use the app for final research results. Use **Project → Export project**. In PowerShell at the repository root, change the file path, scenario number and unresolved edge list. The utility reads the export and prints output. Store the generated reports outside the repository. Use fresh filenames to keep previous exports.
 
 ```powershell
 $project = 'C:\path\museum.project.json'

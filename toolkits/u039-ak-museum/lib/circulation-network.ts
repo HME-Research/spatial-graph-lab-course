@@ -44,11 +44,11 @@ function component(start: number, neighbours: number[]) {
 // Compare only the three requested costs. The first exact tie wins.
 function improves(best: Network | undefined, repeats: number, steps: number, revisits: number) {
   if (!best || repeats !== best.repeats) return !best || repeats < best.repeats;
-  if (steps !== best.steps) return steps < best.steps;
-  return revisits < best.revisits;
+  if (revisits !== best.revisits) return revisits < best.revisits;
+  return steps < best.steps;
 }
 
-export function circulationNetwork(m: Museum, limit = 1000000) {
+export function circulationNetwork(m: Museum, limit = 1000000, budget = { work: limit }) {
   if (m.unreachable.length) return 'Impossible. Unreachable galleries: ' + m.unreachable.join(', ');
 
   // Ignore isolated optional rooms outside the entrance component. Keep original IDs for display.
@@ -102,7 +102,7 @@ export function circulationNetwork(m: Museum, limit = 1000000) {
 
   // Enumerate combinations explicitly in ascending edge order, then undo each choice.
   function choose(pool: Link[], first: number, left: number, selected: number, singles: number): boolean {
-    if (--limit < 0) return false;
+    if (--limit < 0 || --budget.work < 0) return false;
     if (!left) {
       evaluate(selected, singles);
       return true;
@@ -121,7 +121,7 @@ export function circulationNetwork(m: Museum, limit = 1000000) {
 
   // Count the single-use components, including each isolated required room.
   function completePattern() {
-    if (--limit < 0) return false;
+    if (--limit < 0 || --budget.work < 0) return false;
     let fixed = required, singles = 0;
     for (const [i,edge] of links.entries()) {
       if (!once[i]) continue;
@@ -138,14 +138,13 @@ export function circulationNetwork(m: Museum, limit = 1000000) {
     // Each extra optional room starts isolated, adding one to K and to K - 1.
     const optional = ((1 << n) - 1) ^ fixed;
     for (let extra = 0; ; extra = (extra - optional) & optional) {
-      if (--limit < 0) return false;
+      if (--limit < 0 || --budget.work < 0) return false;
       const selected = fixed | extra;
       let needed = components - 1;
       for (let bits = extra; bits; bits &= bits - 1) needed++;
-      const steps = singles + 2 * needed;
 
-      // Skip only strictly worse scores. Tied step counts can still improve revisits.
-      if (!best || needed < best.repeats || (needed === best.repeats && steps <= best.steps)) {
+      // Equal repeats can improve gallery revisits even on a longer network.
+      if (!best || needed <= best.repeats) {
         if (!needed) evaluate(selected, singles);
         else {
           const pool = links.filter((e,i) => !once[i] && (selected & (1 << e.a)) && (selected & (1 << e.b)));
