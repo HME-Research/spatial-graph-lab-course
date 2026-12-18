@@ -48,25 +48,23 @@ Choose **Analyse → Queries → 02-A Circulation**. **1 Complete Circulation Ne
 ### Calculation steps
 
 1. Check for one entrance, at least one gallery and at most 20 rooms. Retain the Entrance, every Gallery and other rooms with Shared Circulation enabled. Remove links incident to excluded rooms. Sort physical connections by numeric ID. Exclude unresolved links and those explicitly marked non-walkable.
-2. Check reachability from the entrance using BFS. Stop if any gallery is unreachable. Ignore rooms outside the entrance component. Call its room and connection counts V and E.
-3. Build a tree by adding edges in ID order. Each edge whose endpoints are already joined in the tree forms an independent cycle with the unique tree path. There are C = E − V + 1 such cycles.
-4. Include or exclude each cycle, giving 2^C patterns including the empty pattern. Combine included cycles by XOR. An edge appearing an odd number of times is used once. Even occurrences cancel.
-5. Include the entrance, all galleries and every room on a single-use edge. Enumerate every subset of the remaining shared rooms, including none.
-6. Count the connected components K, counting each isolated selected room separately. Adding one optional room to the fixed set adds one component.
-7. If K = 1, evaluate the single-use network directly. Otherwise enumerate combinations of exactly K − 1 unused physical connections between selected rooms. Count each chosen connection twice. Skip sets requiring more repeats than the best network so far. At equal repeats even longer networks can save gallery revisits.
-8. Check that all required rooms are present, every selected room is reachable from the entrance and each selected room has a positive even traversal degree. Degree counts a doubled connection twice at each endpoint.
-9. Compare valid networks in strict order. First minimise **Repeated Connections** (number of doubled edges), then **Gallery Revisits** (sum of gallery visits minus one per gallery), then **Tour Steps** (single edges + 2 × doubled edges). Gallery visits equal traversal degree divided by two. Common-space visits carry no gallery penalty.
-10. Keep the first exact tie. The search includes each cycle before excluding it, considers optional subsets in increasing numeric mask order over sorted room IDs, and chooses doubled edges in ascending ID order. Retain the winning edge counts and gallery visit counts.
+2. Use BFS from the Entrance. Stop if any Gallery is unreachable.
+3. Give each Gallery and each physical connection its own bit in two separate sets. Both directions use the same connection bit. Start the priority queue at the Entrance with empty sets and zero counts.
+4. Remove the state with fewest repeated traversals, then fewest gallery revisits, then fewest steps. Break exact ties by insertion order. Skip superseded states.
+5. If this state is at the Entrance with every Gallery visited, stop. Follow its predecessor links backwards to count physical connection traversals and gallery visits for the two displays. No sequential route viewer is needed.
+6. Otherwise consider each incident connection in numeric edge ID order. Move to its neighbour and add one step. Add one repeat if the connection was already used, even in reverse. Add one gallery revisit if entering a previously visited Gallery. Mark the connection and destination Gallery as used and remember the predecessor.
+7. Compare the new state with the best known arrival at the same room using exactly the same physical connection set. Discard an equal or worse score. Queue an improvement.
+8. Repeat from step 4. An empty queue means no feasible return. A work or storage limit means **Search incomplete** with no provisional optimum or highlights.
 
-### Why the calculation works
+### Why the result is exact
 
-Every closed walk has even traversal degree at every used room. Conversely, a connected network of positive even degrees admits a closed walk using every selected traversal. The entrance can be its start and finish. No sequential walking route is reconstructed or displayed.
+This is Dijkstra’s search over movement histories. The same room and used connections imply the same galleries visited, since the walk starts at the Entrance and every visited Gallery is an endpoint of a used connection. The gallery set is kept explicitly for quick checks. Future moves therefore add exactly the same costs to either arrival. Keeping only the best arrival is safe. Different used connection sets stay separate.
 
-An optimal network needs at most two traversals per physical edge. Removing two copies from any edge used three or more times keeps it connected and preserves parity while reducing repeats. Single-use edges must therefore form an even-degree subgraph, represented by a cycle combination. Each doubled connection preserves parity and joins at most two components. Joining K components needs at least K − 1 connections. Any surplus doubled connection can be removed if the components remain connected, improving the primary objective.
+Every move adds nonnegative costs and one step. Extending a route cannot improve its score, so the first complete return **removed from the queue** is optimal. Repeats equal steps minus distinct connections used. A third crossing adds another repeat. A winning route never needs three crossings of one edge because removing two copies preserves connectivity and even degrees and reduces repeats.
 
-### Limits and comparison with transformations
+### Hand checks
 
-The search allows 1,000,000 work units. Each cycle pattern, optional subset and recursive doubled-edge selection call costs one unit. If the patterns alone exceed this budget, the search stops immediately. A limit reached later also returns **Search incomplete**, without publishing a provisional score or highlights. The number of cycle combinations, optional subsets and possible doubled-edge sets can grow exponentially even within 20 rooms.
+For Entrance 1 and Galleries 2 and 3 in a line, 1–2–3–2–1 gives two repeats, one gallery revisit and four steps. With an eligible door 1–3 the triangle gives zero repeats, zero revisits and three steps.
 
 03-A Circulation uses this same network search. For a hand check, draw triangles 1–2–3–1 and 2–4–5–2 with Entrance 1 and Galleries 2–5. Both loops together give zero repeats, one gallery revisit and six steps. A bypass 3–6–7–4 through two shared rooms permits 1–2–5–4–7–6–3–1. Zero repeats and zero revisits win despite seven steps.
 
@@ -93,14 +91,14 @@ Under **Analyse → Queries**, select 2, 3 or 4 exhibitions, a pattern number st
 
 ## 03-A Connection Optimisation
 
-Under **Transform**, choose a priority and a maximum of one, two or three new doors. The default is Circulation with one door. Both endpoints must be the Entrance, a Gallery or a Shared Circulation room. They must share a wall on overlapping storeys. Structural feasibility, load-bearing walls and detailed construction constraints are outside this study. Stacked-only contact, duplicate relationships and connections rejected by the app are excluded. Each hypothetical and applied door is a direct horizontal Access relationship. The preview is withheld if the project defaults new edges to non-walkable. Apply creates all proposed doors together.
+Under **Transform**, choose Circulation (default) or Adaptability. Each run proposes at most one new door. Both endpoints must be the Entrance, a Gallery or a Shared Circulation room. They must share a wall on overlapping storeys. Structural feasibility, load-bearing walls and detailed construction constraints are outside this study. Stacked-only contact, duplicate relationships and connections rejected by the app are excluded. Each hypothetical and applied door is a direct horizontal Access relationship. The preview is withheld if the project defaults new edges to non-walkable. Review the proposed pair in Preview and choose Apply or Discard. You may run the transformation again manually after applying. Repeated single-door decisions do not guarantee the globally best multi-door combination.
 
 | Priority | Improvement required | Tie-breaks in order |
 |---|---|---|
-| Circulation | Strictly reduce the first differing metric in (repeats, gallery revisits, steps) | Fewer doors, then numeric room pairs |
-| Adaptability | Increase maximum feasible exhibitions, or increase total configurations at equal capacity | Fewer doors, then numeric room pairs |
+| Circulation | Strictly reduce the first differing metric in (repeats, gallery revisits, steps) | Ascending numeric endpoint IDs |
+| Adaptability | Increase maximum feasible exhibitions, or increase total configurations at equal capacity | Ascending numeric endpoint IDs |
 
-The search identifies eligible walls, scores the baseline, then tests combinations in increasing size and ascending endpoint ID order. Proposed doors have no saved IDs yet. Each simulation starts from the original graph. Only the chosen priority runs. Circulation ignores minimum area and exhibition status. Adaptability uses the 02-B engine in counting mode. It can repair a currently invalid permanent group by adding access or connectivity. Keep the first exact tie. Compare the winner against the baseline on research metrics alone. Equal results, incomplete searches and unavailable baselines return no operations.
+The search identifies eligible walls, scores the baseline, then tests each location separately in ascending endpoint ID order. Proposed doors have no saved IDs yet. Each simulation starts from the original graph. Only the chosen priority runs. Circulation ignores minimum area and exhibition status. Adaptability uses the 02-B engine in counting mode. It can repair a currently invalid permanent group by adding access or connectivity. Keep the first exact tie. Compare the winner against the baseline on research metrics alone. Equal results, incomplete searches and unavailable baselines return no operations.
 
 ## Measuring exhibition space
 
@@ -114,7 +112,7 @@ The viewer and Adaptability priority apply the minimum-area filter. Recheck area
 
 ### Exhibition Wall Area Lost (m²)
 
-After 03-A Connection Optimisation selects a proposal, the preview lists each new door by room IDs and sums the estimated loss of gallery-facing display surface. The estimate has no effect on door selection or tie-breaking.
+After 03-A Connection Optimisation selects a proposal, the preview identifies the door by room IDs and estimates the loss of gallery-facing display surface. The estimate has no effect on door selection or tie-breaking.
 
 Each standard interior doorway measures 1.00 m × 2.20 m. Count 2.20 m² for each endpoint whose Function is Gallery. Two galleries lose 4.40 m² between them, a gallery and a common space lose 2.20 m², and two common spaces lose 0.00 m².
 
@@ -124,19 +122,21 @@ This assumes solid, usable wall on each gallery side before the opening. Existin
 
 Use one entrance, at least one gallery and at most 20 rooms. Circulation requires reachable galleries. Exhibition searches allow 300,000 group trials per count. An incomplete count leaves the total and maximum unknown. Ordered viewing requires at most 20,000 valid patterns per count.
 
-03-A checks up to 2,000 door sets. The baseline and simulations share a budget of 2,000,000 circulation work units or 1,800,000 exhibition group trials. Each network retains its own 1,000,000 unit limit. Dense graphs can exceed these limits. Reduce the door maximum or restrict eligible rooms if the combination search is incomplete.
+Each circulation search allows 1,000,000 attempted moves and up to 300,000 distinct room and used-connection states. A 03-A run shares 2,000,000 attempted moves or 1,800,000 exhibition group trials across the baseline and all candidates. If any required search is incomplete, no door is proposed. Many different connection sets can reach the same room. With V rooms and E edges, up to V × 2^E keys are possible even below the 20-room ceiling. A single-door run needs one baseline plus one evaluation per eligible wall.
+
+For benchmarking, generated states include the initial state and attempted arrivals before pruning. Expanded states are current, non-goal states taken for expansion. Queue peaks include superseded entries awaiting removal. Node peak resident memory includes the entire test process. The retired cycle solver is a test reference only. Synthetic benchmarks do not measure saved designs.
 
 Run the checks from the repository root.
 
 ```powershell
-# Verify 02-A against exhaustive edge multiplicities and time synthetic layouts.
+# Compare 02-A with exhaustive edge multiplicities and the retired cycle solver.
 node toolkits/u039-ak-museum/tests/network.mjs
 node toolkits/u039-ak-museum/tests/change.mjs
 node toolkits/u039-ak-museum/tests/exhibitions.mjs
 node toolkits/u039-ak-museum/tests/circulation.mjs
 node toolkits/u039-ak-museum/tests/walkable.mjs
 # Run connectivity, optimisation and archived extension regressions through Vite.
-node --input-type=module -e "import {createServer} from 'vite'; const s=await createServer({server:{middlewareMode:true,hmr:false,watch:null},optimizeDeps:{noDiscovery:true}}); try {await s.ssrLoadModule('/toolkits/u039-ak-museum/tests/connectivity.mjs');} finally {await s.close()}"
+node --input-type=module -e "import {createServer} from 'vite'; const s=await createServer({server:{middlewareMode:true,hmr:false,watch:null},optimizeDeps:{noDiscovery:true}}); try {for(const test of ['connectivity','doors']) await s.ssrLoadModule('/toolkits/u039-ak-museum/tests/'+test+'.mjs');} finally {await s.close()}"
 npm run check:toolkit -- -t u039-ak-museum
 npm run typecheck
 ```

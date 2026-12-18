@@ -1,6 +1,6 @@
 import { defineDesignAnalysis } from '@student-api';
 import { museum } from '../lib/graph';
-import { circulationNetwork } from '../lib/circulation-network';
+import { circulationNetwork } from '../lib/edge-search';
 import { card } from '../lib/pattern-display';
 
 export default defineDesignAnalysis({

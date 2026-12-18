@@ -1,4 +1,4 @@
-import type { Museum } from './graph';
+import type { Museum } from '../lib/graph';
 
 type Link = { id: number, a: number, b: number };
 type Network = {

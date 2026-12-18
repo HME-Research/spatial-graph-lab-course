@@ -1,5 +1,6 @@
 import { museum } from '../lib/graph.ts';
-import { circulationNetwork } from '../lib/circulation-network.ts';
+import { circulationNetwork as cycles } from './cycle-reference.ts';
+import { circulationNetwork, searchStats } from '../lib/edge-search.ts';
 
 function check(ok, message) {
   if (!ok) throw new Error(message);
@@ -56,6 +57,8 @@ function exhaustive(m) {
 // Verify both the optimum and the actual connection multiplicities returned.
 function verify(m, expected = exhaustive(m)) {
   const a = circulationNetwork(m);
+  const old = cycles(m);
+  check([old.repeats,old.steps,old.revisits].join()===expected.join(),'cycle reference');
   const label = JSON.stringify([m.galleries,m.edges]);
   check(typeof a !== 'string',label);
   check([a.repeats,a.steps,a.revisits].join() === expected.join(),label);
@@ -80,7 +83,7 @@ verify(layout('EGGGC',[...line,[1,4,'off'],[1,3,'blocked']]),[3,6,2]);
 // A seven-edge loop beats two triangles revisiting their shared gallery.
 verify(layout('EGGGGCC',[[1,2],[2,3],[3,1],[2,4],[4,5],[5,2],[3,6],[6,7],[7,4]]),[0,7,0]);
 
-// Two squares share edge 3. Only XOR of both cycles gives their outer perimeter.
+// The optimal perimeter skips the shared edge.
 const perimeter = verify(layout('EGGGGG',[...square,[3,5],[5,6],[6,4]]),[0,6,0]);
 check(!perimeter.counts.has(3),'shared edge failed to cancel');
 const joined = verify(layout('EGGGGG',[[1,2],[2,3],[3,1],[3,4],[4,5],[5,6],[6,4]]),[1,8,2]);
@@ -118,7 +121,7 @@ for (let n=2; n<=5; n++) {
 }
 console.log('Exact network comparisons passed:',checked);
 
-// Time the implemented search on synthetic graphs after three warm-ups.
+// Time the implemented search on synthetic graphs and compare completed cycle references.
 function benchmark(name, width, roles, omit = [], stairs = []) {
   const links = [];
   const perLevel = stairs.length ? roles.length/2 : roles.length;
@@ -127,16 +130,14 @@ function benchmark(name, width, roles, omit = [], stairs = []) {
     if (i%perLevel>=width) links.push([i-width+1,i+1]);
   }
   const m = layout(roles,[...links.filter(e => !omit.includes(e.join('-'))),...stairs]);
-  const times = [];
-  let answer;
-  for (let i=0; i<24; i++) {
-    const start = performance.now();
-    answer = circulationNetwork(m);
-    if (i>=3) times.push(performance.now()-start);
-  }
-  const median = times.sort((a,b) => a-b)[10];
-  const result = typeof answer==='string' ? answer : [answer.repeats,answer.steps,answer.revisits].join('/');
-  console.log(name, m.graph.size, m.edges.length, m.galleries.length, median.toFixed(3)+' ms',result);
+  const stats = searchStats();
+  const start = performance.now();
+  const answer = circulationNetwork(m,1000000,undefined,stats);
+  const ms = performance.now()-start;
+  const old = cycles(m);
+  const score = a => typeof a==='string' ? a : [a.repeats,a.revisits,a.steps].join('/');
+  if (typeof old!=='string') check(score(answer)===score(old),name+' reference');
+  console.log(name,m.graph.size,m.edges.length,m.galleries.length,ms.toFixed(2),score(answer),stats,score(old));
   return answer;
 }
 benchmark('Chain',1,'EGGCGGGGCGGGCGGCGGGG');
@@ -146,4 +147,8 @@ benchmark('Grid minus one edge',4,'EGGCGGGGCGGGCGGCGGGG',['16-20']);
 benchmark('Grid',4,'EGGCGGGGCGGGCGGCGGGG');
 const vertical = Array.from({length:9},(_,i) => [i+1,i+10]);
 const stress = benchmark('Two dense levels',3,'E'+'C'.repeat(16)+'G',[],vertical);
-check(typeof stress === 'string' && stress.includes('incomplete'),'default workload cap');
+check(stress.steps===10 && stress.repeats===0 && stress.revisits===0,'two levels');
+const dense=layout('E'+'G'.repeat(19),Array.from({length:20},(_,i)=>
+  Array.from({length:i},(_,j)=>[j+1,i+1])).flat());
+check(circulationNetwork(dense).includes('incomplete'),'dense limit');
+console.log('Process peak RSS MiB',Math.round(process.resourceUsage().maxRSS/1024));

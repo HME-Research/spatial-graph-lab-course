@@ -35,8 +35,8 @@ function layout(n = 4) {
     metrics:{value:(key,id) => key === 'actual-area' ? nodes[id-1].size[0]*9 : 'direct'},
   };
 }
-function run(ctx,priority,maximum = '2',minimum = 0) {
-  return optimise.run({...ctx,params:{priority,maximum,minimum}});
+function run(ctx,priority,minimum = 0) {
+  return optimise.run({...ctx,params:{priority,minimum}});
 }
 
 // Check the actual definitions, including the retained staircase ID.
@@ -68,7 +68,7 @@ for (const service of [boh,toilet]) {
   s.custom.sharedCirculation=false;
   check(count().value===0 && !view().value && circulation.run(ctx).value===2,'gallery cannot serve as shared path');
   check(count().text.includes('Gallery 18 / all rooms 54'),'service area retained');
-  const plan=run(ctx,'Adaptability','1',9);
+  const plan=run(ctx,'Adaptability',9);
   check(plan.operations[0]?.target===3 && plan.operations[0].relationship==='access','repair independent access');
   s.function='corridor';
   check(count().value===0,'private corridor override');
@@ -90,9 +90,9 @@ const base = layout();
 const original = JSON.stringify(base.design);
 const one = run(base,'Circulation');
 const two = run(base,'Adaptability');
-const three = run(base,'Adaptability','3');
+check(!('maximum' in optimise.parameters),'no maximum input');
 check(one.operations.length === 1 && one.operations[0].target === 5, 'shortest intervention for circulation');
-check(two.operations.length === 2 && three.operations.length === 3, 'different capacities');
+check(two.operations.length === 1 && two.operations[0].target===5, 'one best door');
 check(JSON.stringify(base.design) === original, 'no mutation');
 check(adaptability.run(base).text.includes('Gallery 36 / all rooms 72 m² (50.0%)'), 'built area ratio');
 
@@ -110,19 +110,25 @@ const loop = apply(one);
 check(circulation.run(loop).value === 0 && circulation.run(loop).text.includes('Gallery Revisits: 0. Tour Steps: 5.'), 'revisit-free');
 check(!run(loop,'Circulation').operations.length, 'already zero');
 check(adaptability.run(loop).text.includes('feasible: 2'), 'two exhibitions');
-const next = run(loop,'Adaptability','1');
+const next = run(loop,'Adaptability');
 check(next.summary.includes('max exhibitions 3'), 'two to three');
-check(adaptability.run(apply(two)).value === 5 && adaptability.run(apply(three)).value === 7, 'recount');
-check(!run(apply(three),'Adaptability').operations.length, 'no more walls');
+check(adaptability.run(apply(two)).value===3,'one-door recount');
+const again=apply(two);
+for(let i=0;i<2;i++){
+  const plan=run(again,'Adaptability');
+  check(plan.operations.length===1,'manual repeat adds one');
+  again.design.edges.push({...plan.operations[0],id:again.design.edges.length+1,custom:{}});
+}
+check(adaptability.run(again).value===7 && !run(again,'Adaptability').operations.length,'no more walls');
 
 // Use the identical threshold in the analysis, viewer and optimisation.
 check(adaptability.run({...loop,inputs:[18]}).value === 1, 'area threshold');
 const pattern = viewer.run({...loop,inputs:[2,1,18]});
 check(pattern.text.includes('Pattern 1/1') && !pattern.text.includes('m²'), 'filtered viewer');
-check(!run(loop,'Adaptability','3',18).operations.length, 'no extra valid splits');
+check(!run(loop,'Adaptability',18).operations.length, 'no extra valid splits');
 loop.metrics.value = key => key === 'actual-area' ? null : 'direct';
 check(adaptability.run(loop).text.includes('N/A'), 'missing measurement');
-check(!run(loop,'Adaptability','2',1).operations.length, 'cannot enforce missing measurement');
+check(!run(loop,'Adaptability',1).operations.length, 'cannot enforce missing measurement');
 
 // Check defaults, permissions, project overrides and incomplete searches.
 const fixed = layout();
@@ -135,10 +141,22 @@ for (let i=3;i<=20;i++) dense.design.edges.push({id:20+i,source:1,target:i,custo
 const limited = run(dense,'Adaptability');
 check(!limited.operations.length && limited.summary.includes('incomplete'), 'search limit');
 
-// Force the circulation pattern count alone above the work limit.
-dense.design.edges.push({id:99,source:2,target:4,custom:{}},{id:100,source:3,target:5,custom:{}});
+// A dense graph exceeds the edge-aware state limit.
+for(let a=2;a<=20;a++) for(let b=a+2;b<=20;b++)
+  dense.design.edges.push({id:100+a*20+b,source:a,target:b,custom:{}});
 const capped = run(dense,'Circulation');
 check(!capped.operations.length && capped.summary.includes('incomplete'),'circulation limit');
+
+// The first wall closes a triangle. The second opens a large optional component.
+// Failure on that later trial must discard the provisional winning door.
+const partial=layout(19);
+partial.design.nodes.slice(3).forEach(n=>n.function='corridor');
+partial.design.edges.splice(2);
+for(let a=4;a<=20;a++) for(let b=a+1;b<=20;b++)
+  partial.design.edges.push({id:100+a*20+b,source:a,target:b,custom:{}});
+partial.touches=(a,b)=>a===1 && (b===3 || b===4);
+const rejected=run(partial,'Circulation');
+check(!rejected.operations.length && rejected.summary.includes('incomplete after 1 of 2'),'discard provisional door');
 
 // A chain requires three revisits. Common spaces receive no gallery colour.
 const chain = circulation.run(base);
@@ -151,9 +169,7 @@ check(!/sequence|m²|wall/i.test(chain.text) && !/Gallery .*all rooms/.test(two.
 
 // Check gallery-facing wall loss in the selected proposals across all priorities.
 check(one.summary.includes('1–5: 2.20 m². Total: 2.20 m²'), 'one gallery face');
-check(two.operations.every(d => two.summary.includes(d.source + '–' + d.target + ': 2.20 m²')) &&
-  two.summary.includes('Total: 4.40 m²'), 'both doors and sum');
-check(three.summary.includes('Total: 6.60 m²'), 'three-door sum');
+check(two.summary.includes('1–5: 2.20 m². Total: 2.20 m²'),'adaptability door loss');
 const internal = layout();
 internal.touches = (a,b) => a === 2 && b === 5;
 check(run(internal,'Circulation').summary.includes('2–5: 4.40 m². Total: 4.40 m²'), 'two gallery faces');
@@ -180,7 +196,7 @@ spur.design.nodes[2].function = 'landing';
 const out = circulation.run(spur);
 check(out.value === 3 && out.text.includes('Gallery Revisits: 0. Tour Steps: 6.'), 'common spaces');
 check(out.text.includes('1–2: 2 visits, 2–3: 2 visits, 3–4: 2 visits'), 'reverse traversal counts');
-const door = run(spur,'Circulation','1');
+const door = run(spur,'Circulation');
 check(door.operations[0]?.target === 4 && door.summary.includes('After: 0 repeated traversals'), 'zero revisits can improve');
 
 // One shared approach leads to a gallery loop. Only the approach repeats.
@@ -197,11 +213,10 @@ check(mixed.value === 1 && mixed.highlightEdges.join() === '1' && mixed.text.inc
 approach.design.edges.reverse();
 check(circulation.run(approach).text === mixed.text, 'stable network across input order');
 
-// Both proposals eliminate repeats. The shorter tour wins even with an extra door.
-const singleDoor = run(approach,'Circulation','1');
-const pair = run(approach,'Circulation','2');
+// One run cannot take the shorter two-door shortcut.
+const singleDoor = run(approach,'Circulation');
 check(singleDoor.summary.includes('After: 0 repeated traversals, 0 gallery revisits, 5 steps'), 'single door route');
-check(pair.operations.length === 2 && pair.summary.includes('After: 0 repeated traversals, 0 gallery revisits, 4 steps'), 'steps before door count');
+check(singleDoor.operations.length===1,'one opening only');
 
 // Two triangles share gallery 2. Completing a longer bypass saves a gallery revisit.
 const bypass = layout(6);
@@ -217,7 +232,7 @@ check(circulation.run(bypass).text.includes('Gallery Revisits: 0. Tour Steps: 7.
 const shortcut = layout();
 shortcut.design.nodes.slice(3).forEach(n=>n.function='corridor');
 shortcut.design.edges.push({id:5,source:5,target:1,custom:{}});
-check(run(shortcut,'Circulation','1').operations[0]?.target===3,'steps alone can improve');
+check(run(shortcut,'Circulation').operations[0]?.target===3,'steps alone can improve');
 check(run(trade,'Circulation').operations.length===0,'shortest zero-repeat solution');
 check(optimise.parameters.priority.values.join()==='Circulation,Adaptability','two priorities only');
 
@@ -260,16 +275,16 @@ check(adaptability.run(six).value===0,'no temporary galleries');
 // Two eligible doors tie on adaptability. Smaller IDs win even though the far door improves circulation more.
 const tie = layout();
 mark(tie,2,3);
-const selectedDoor=run(tie,'Adaptability','1',18);
+const selectedDoor=run(tie,'Adaptability',18);
 check(selectedDoor.operations[0]?.target===4 && selectedDoor.summary.includes('max exhibitions 2, 1 configurations'),'ID tie without circulation');
 const applied=apply(selectedDoor);
 mark(applied,2,3);
 check(adaptability.run({...applied,inputs:[18]}).value===1,'same fixed group and minimum');
-check(!run(tie,'Adaptability','2',19).operations.length,'permanent too small');
-check(run(tie,'Circulation','1',19).operations[0].target===5,'independent circulation score');
-check(!run(applied,'Adaptability','1',18).operations.length,'equal metrics give no change');
+check(!run(tie,'Adaptability',19).operations.length,'permanent too small');
+check(run(tie,'Circulation',19).operations[0].target===5,'independent circulation score');
+check(!run(applied,'Adaptability',18).operations.length,'equal metrics give no change');
 
-// Time a complete 20-room search over six eligible doors, including all 41 sets up to size three.
+// Time a complete 20-room search over six eligible doors, one trial per door.
 const bench=layout(19);
 bench.design.nodes.slice(15).forEach(n=>n.function='corridor');
 bench.touches=(a,b)=>a===1 && b>=10 && b<=15;
@@ -277,10 +292,10 @@ for(const priority of ['Circulation','Adaptability']){
   const times=[];
   for(let i=0;i<6;i++){
     const start=performance.now();
-    const plan=run(bench,priority,'3');
+    const plan=run(bench,priority);
     if(i) times.push(performance.now()-start);
     check(plan.operations.length>0,plan.summary);
   }
-  console.log(priority,'20 rooms, 41 sets, median ms',times.sort((a,b)=>a-b)[2].toFixed(2));
+  console.log(priority,'20 rooms, 6 doors, median ms',times.sort((a,b)=>a-b)[2].toFixed(2));
 }
 console.log('Research alignment passed');

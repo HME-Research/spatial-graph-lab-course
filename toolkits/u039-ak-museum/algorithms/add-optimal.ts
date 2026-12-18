@@ -7,7 +7,6 @@ export default defineSpatialAlgorithm({
   parameters: {
     priority: { kind: 'enum', values: ['Circulation', 'Adaptability'],
       default: 'Circulation', label: 'Priority' },
-    maximum: { kind: 'enum', values: ['1', '2', '3'], default: '1', label: 'Maximum new doors' },
     minimum: { kind: 'number', default: 0, min: 0, label: 'Minimum m² per exhibition' },
   },
   run(ctx) {
