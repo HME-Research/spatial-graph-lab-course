@@ -89,7 +89,7 @@ const chain = circulation.run(base);
 check(chain.value === 4 && chain.text.includes('Tour Steps: 8. Gallery Revisits: 3.'), 'chain revisits');
 check(chain.highlightEdges.length === 4 && chain.nodeValues[1] === undefined, 'route highlights');
 check([2,3,4,5].map(id => chain.nodeValues[id]).join() === '2,2,2,1', 'visit colours');
-check(one.summary.includes('Before: 4 repeated traversals') && one.summary.includes('After: 0 repeated traversals'), 'shared objective');
+check(one.summary.includes('Before: 4 repeated traversals') && one.summary.includes('After: 0 repeated traversals'), 'chain scores agree');
 check(!/sequence|m²|wall/i.test(chain.text) && !/Gallery .*all rooms/.test(two.summary) &&
   !adaptability.run(base).text.includes('Net walls'), 'display scope');
 
@@ -113,7 +113,7 @@ trade.design.nodes[3].function = 'landing';
 trade.design.nodes[4].function = 'corridor';
 trade.design.edges.push({id:5,source:5,target:1,custom:{}});
 const direct = circulation.run(trade);
-check(direct.value === 2 && direct.text.includes('Tour Steps: 4. Gallery Revisits: 1.') && direct.highlightEdges.length === 2, 'steps first');
+check(direct.value === 0 && direct.text.includes('Tour Steps: 5. Gallery Revisits: 0.') && direct.highlightEdges.length === 5, 'repeats first');
 trade.design.edges.push({id:6,source:3,target:1,custom:{}});
 const shorter = circulation.run({...trade, inputs:[2]});
 check(shorter.value === 0 && shorter.text.includes('Steps: 3.') && shorter.highlightEdges.length === 0, 'no repeats to highlight');
@@ -140,7 +140,7 @@ check(JSON.stringify({...complete, highlightEdges:mixed.highlightEdges}) === JSO
   'only the edge highlights change between modes');
 check(mixed.value === 1 && mixed.highlightEdges.join() === '1' && mixed.text.includes('1–2: 2 visits.'), 'only repeated edge highlighted');
 approach.design.edges.reverse();
-check(circulation.run(approach).text === mixed.text, 'stable tour across input order');
+check(circulation.run(approach).text === mixed.text, 'stable network across input order');
 check(run(approach,'Minimum Intervention','1').operations.length === 0, 'one door cannot improve both');
 check(run(approach,'Minimum Intervention','2').operations.length === 2, 'joint gain with zero revisits');
 

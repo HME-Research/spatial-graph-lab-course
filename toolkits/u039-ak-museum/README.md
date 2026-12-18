@@ -15,15 +15,34 @@ Select a room under **Analyse → Node**. Breadth-first search counts one step f
 
 ## 02-A Circulation
 
-Choose **Analyse → Queries → 02-A Circulation**. Enter **1** for **Complete Tour** (default) to highlight every connection used, or **2** for **Repeated Connections** to highlight only connections used at least twice. Both modes show the same route, results and gallery colours.
+The architectural objective is to minimise retracing while visiting every gallery and returning to the entrance. A longer loop can therefore beat a shorter out-and-back walk. Every resolved, walkable connection costs one step in either direction, including connections through common spaces. A routed connection counts once per crossing regardless of its physical length.
 
-The shortest complete tour starts at the entrance, visits every gallery and returns to the entrance. Equal lengths favour fewer gallery revisits, then discovery order using ascending edge IDs.
+Choose **Analyse → Queries → 02-A Circulation**. **1 Complete Circulation Network** (default) highlights all selected connections. **2 Repeated Connections** highlights only the doubled connections. Colours show total visits to each gallery. Both modes report the same scores. The panel lists repeated room pairs with their traversal counts, switching to shorter edge IDs when necessary. The app limits text to 300 characters.
 
-- **Repeated Connections** is the main result. Subtract the number of distinct connections used from Tour Steps. Each use after the first counts, including reverse travel. A connection used three times contributes two repeats.
-- **Tour Steps** counts every movement along a walkable resolved connection, including corridors, staircases and other common spaces.
-- **Gallery Revisits** counts gallery arrivals after the first on this same route. Walking out and back to a single gallery through a corridor gives four steps, two repeats and zero gallery revisits.
+### Calculation steps
 
-The repeat count describes the selected shortest tour. Another tour may have fewer repeats. The panel lists repeated connections by endpoint room IDs and total traversals. For example, **8–9: 2 visits** means two crossings in either direction combined, contributing one repeat. Gallery colours show total visits. Long text may be shortened by the display limit.
+1. Check for one entrance, at least one gallery and at most 20 rooms. Sort physical connections by numeric ID. Exclude unresolved links and those explicitly marked non-walkable.
+2. Check reachability from the entrance using BFS. Stop if any gallery is unreachable. Ignore rooms outside the entrance component. Call its room and connection counts V and E.
+3. Build a tree by adding edges in ID order. Each edge whose endpoints are already joined in the tree forms an independent cycle with the unique tree path. There are C = E − V + 1 such cycles.
+4. Include or exclude each cycle, giving 2^C patterns including the empty pattern. Combine included cycles by XOR. An edge appearing an odd number of times is used once. Even occurrences cancel.
+5. Include the entrance, all galleries and every room on a single-use edge. Enumerate every subset of the remaining common spaces, including none.
+6. Count the connected components K, counting each isolated selected room separately. Adding one optional room to the fixed set adds one component.
+7. If K = 1, evaluate the single-use network directly. Otherwise enumerate combinations of exactly K − 1 unused physical connections between selected rooms. Count each chosen connection twice. Skip sets that cannot beat the incumbent on repeats or, for equal repeats, steps. Keep equal scores eligible for the gallery-revisit comparison.
+8. Check that all required rooms are present, every selected room is reachable from the entrance and each selected room has a positive even traversal degree. Degree counts a doubled connection twice at each endpoint.
+9. Compare valid networks in strict order. First minimise **Repeated Connections** (number of doubled edges), then **Tour Steps** (single edges + 2 × doubled edges), then **Gallery Revisits** (sum of gallery visits minus one per gallery). Gallery visits equal traversal degree divided by two. Common-space visits carry no gallery penalty.
+10. Keep the first exact tie. The search includes each cycle before excluding it, considers optional subsets in increasing numeric mask order over sorted room IDs, and chooses doubled edges in ascending ID order. Retain the winning edge counts and gallery visit counts.
+
+### Why the calculation works
+
+Every closed walk has even traversal degree at every used room. Conversely, a connected network of positive even degrees admits a closed walk using every selected traversal. The entrance can be its start and finish. No sequential walking route is reconstructed or displayed.
+
+An optimal network needs at most two traversals per physical edge. Removing two copies from any edge used three or more times keeps it connected and preserves parity while reducing repeats. Single-use edges must therefore form an even-degree subgraph, represented by a cycle combination. Each doubled connection preserves parity and joins at most two components. Joining K components needs at least K − 1 connections. Any surplus doubled connection can be removed if the components remain connected, improving the primary objective.
+
+### Limits and comparison with transformations
+
+The search allows 1,000,000 work units. Each cycle pattern, optional subset and recursive doubled-edge selection call costs one unit. If the patterns alone exceed this budget, the search stops immediately. A limit reached later also returns **Search incomplete**, without publishing a provisional score or highlights. The number of cycle combinations, optional subsets and possible doubled-edge sets can grow exponentially even within 20 rooms.
+
+**03-A and 03-B still measure repeats on their selected shortest tours.** Their previews can differ from 02-A for the same design. For a consistent before/after comparison, run 02-A independently in both scenarios. The existing transformation and report calculations are unchanged.
 
 ## 02-B Exhibition Adaptability
 
@@ -104,13 +123,15 @@ Each new door occupies 1.00 × 2.20 m of wall. **Existing exhibition wall lost**
 
 ## Limits and verification
 
-The combined tools require exactly one entrance, at least one gallery and at most 20 rooms. Optimisation needs a feasible baseline tour. Unreachable galleries prevent a complete tour. Tour searches allow 200,000 movements each. Each exhibition count allows 300,000 group trials and caches group validity. Ordered viewing requires at most 20,000 retained patterns per count.
+The combined tools require exactly one entrance, at least one gallery and at most 20 rooms. Optimisation needs a feasible baseline tour. Unreachable galleries prevent a complete tour. The older tour searches in the transformations allow 200,000 movements each. Each exhibition count allows 300,000 group trials and caches group validity. Ordered viewing requires at most 20,000 retained patterns per count.
 
 Optimisation checks at most 2,000 door sets with shared budgets of 2,000,000 tour moves and 1,800,000 group trials. It avoids sequence counting during optimisation. If a budget runs out, reduce the door limit or narrow the eligible rooms. Incomplete results do not establish an optimum.
 
 Run the checks from the repository root.
 
 ```powershell
+# Verify 02-A against exhaustive edge multiplicities and time synthetic layouts.
+node toolkits/u039-ak-museum/tests/network.mjs
 node toolkits/u039-ak-museum/tests/change.mjs
 node toolkits/u039-ak-museum/tests/exhibitions.mjs
 node toolkits/u039-ak-museum/tests/circulation.mjs
