@@ -39,7 +39,9 @@ export function optimise(ctx: SpatialAlgorithmContext, stats = searchStats()) {
   if (!enabled('walkable')) return result('New edges default to non-walkable. Check project attributes.');
 
   // Each priority evaluates only its own research objective.
-  const permanent = circulation ? [] : permanentIds(ctx);
+  const classification = circulation ? [] : permanentIds(ctx);
+  if (typeof classification === 'string') return result(classification);
+  const permanent = classification;
   const budget = { trials: 1800000, work: 2000000 };
   function score(model: Museum): Score | undefined {
     if (!area) {

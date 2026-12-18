@@ -85,6 +85,25 @@ for (const service of [boh,toilet]) {
   check(count().value===1 && view().value===1,'unresolved Open ignored');
 }
 
+// N/A belongs to non-gallery rooms. The project-wide enum can still be selected on a gallery.
+for (const fn of functions) {
+  const status = fn.custom.exhibitionStatus;
+  check(status.values.join() === 'Temporary,Permanent,N/A' &&
+    status.default === (fn.id==='gallery'?'Temporary':'N/A'),fn.id+' exhibition status');
+}
+const classified=layout();
+const results=()=>[adaptability.run(classified),viewer.run({...classified,inputs:[2,1,0]}),
+  run(classified,'Adaptability'),run(classified,'Circulation'),circulation.run(classified)];
+const legacy=JSON.stringify(results());
+classified.design.nodes[0].custom.exhibitionStatus='N/A';
+classified.design.nodes[1].custom.exhibitionStatus='Temporary';
+check(JSON.stringify(results())===legacy,'explicit Temporary and non-gallery N/A preserve results');
+classified.design.nodes[1].custom.exhibitionStatus='N/A';
+const [analysis,view,proposal,statusDoor,network]=results();
+check([analysis.text,view.text,proposal.summary].every(t=>t.includes('Gallery 2') && t.includes('Temporary or Permanent'))
+  && !proposal.operations.length && analysis.value===undefined && view.value===undefined,'reject unclassified gallery');
+check(JSON.stringify([statusDoor,network])===JSON.stringify(JSON.parse(legacy).slice(3)),'circulation independent of status');
+
 // Compare all priorities on the same unchanged graph.
 const base = layout();
 const original = JSON.stringify(base.design);

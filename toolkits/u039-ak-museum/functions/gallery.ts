@@ -6,5 +6,8 @@ export default defineFunction({
   label: 'Gallery',
   colour: '#83AE98',
   facade: { windowFraction: 0 },
-  custom: { sharedCirculation: { kind: 'boolean', default: false } },
+  custom: {
+    sharedCirculation: { kind: 'boolean', default: false },
+    exhibitionStatus: { kind: 'enum', values: ['Temporary', 'Permanent', 'N/A'], default: 'Temporary' },
+  },
 });

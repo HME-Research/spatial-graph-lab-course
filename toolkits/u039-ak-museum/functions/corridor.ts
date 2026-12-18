@@ -6,5 +6,8 @@ export default defineFunction({
   label: 'Corridor',
   colour: '#C9C2AE',
   facade: { windowFraction: 0 },
-  custom: { sharedCirculation: { kind: 'boolean', default: true } },
+  custom: {
+    sharedCirculation: { kind: 'boolean', default: true },
+    exhibitionStatus: { kind: 'enum', values: ['Temporary', 'Permanent', 'N/A'], default: 'N/A' },
+  },
 });

@@ -93,10 +93,18 @@ export function partitions(m: Museum, record?: (split: Partition) => void) {
 }
 
 
-// Ignore status on shared rooms. Missing gallery values are Temporary.
+// The project-wide dropdown also shows N/A on galleries. Validate before scoring.
 export function permanentIds(ctx: DesignAnalysisContext | SpatialAlgorithmContext) {
-  return ctx.design.nodes.filter(n => n.function === 'gallery' &&
-    ('nodeCustom' in ctx ? ctx.nodeCustom(n.id) : n.custom).exhibitionStatus === 'Permanent').map(n => n.id);
+  const ids: number[] = [];
+  for (const room of ctx.design.nodes) {
+    if (room.function !== 'gallery') continue;
+    const fields = 'nodeCustom' in ctx ? ctx.nodeCustom(room.id) : room.custom;
+    // Older designs without a stored value inherit Temporary.
+    const status = fields.exhibitionStatus === undefined ? 'Temporary' : fields.exhibitionStatus;
+    if (status === 'Permanent') ids.push(room.id);
+    else if (status !== 'Temporary') return `Gallery ${room.id}: choose Temporary or Permanent for Exhibition Status.`;
+  }
+  return ids;
 }
 
 export type Pattern = { permanent?: boolean, groups: number[][], cuts: number[], sizes: number[], balance: number };

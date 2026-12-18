@@ -16,7 +16,9 @@ export default defineDesignAnalysis({
     if (area.missing) return card('Gallery area missing. Cannot check minimum.');
 
     // Count each unlabelled partition once, including the two-exhibition case.
-    const data = multi(m, undefined, false, [2,3,4], area.accepts, permanentIds(ctx));
+    const permanent = permanentIds(ctx);
+    if (typeof permanent === 'string') return card(permanent);
+    const data = multi(m, undefined, false, [2,3,4], area.accepts, permanent);
     const counts = data.rows.map(r => r.k + ' (' + data.offset + 'P+' + (r.k-data.offset) + 'T): ' + (r.count ?? 'incomplete')).join(' · ');
     const key = 'P permanent, T temporary. ';
     if (data.total === null) return card(key + counts + '. Search incomplete. Total and maximum unknown. ' + area.text);

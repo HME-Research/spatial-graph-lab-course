@@ -21,7 +21,7 @@ How can minimal changes to spatial connectivity improve circulation and exhibiti
 | BOH (Back of House) | boh | #A78FAE | False |
 | Toilet | toilet | #CB9580 | False |
 
-The two node attributes are **Exhibition Status** (Temporary by default) and **Shared Circulation** (general default false, Function defaults above). The only custom edge attribute is **Walkable** (true by default). An individual setting overrides its Function default. The Entrance is always the start. All galleries are required destinations, even if their shared flag changes. A gallery can never provide shared through-access to another exhibition.
+The two node attributes are **Exhibition Status** (Temporary for galleries, N/A for other Functions) and **Shared Circulation** (general default false, Function defaults above). The only custom edge attribute is **Walkable** (true by default). An individual setting overrides its Function default. The Entrance is always the start. All galleries are required destinations, even if their shared flag changes. A gallery can never provide shared through-access to another exhibition.
 
 Public circulation excludes BOH and Toilet by default. Enable Shared Circulation to include a particular room. Disable it on a staff-only corridor. Spatial Depth and total modelled floor area still include all rooms.
 
@@ -74,7 +74,10 @@ Choose **Analyse → Queries** and enter the minimum area of each exhibition. Ze
 
 ### Exhibition Status
 
-Choose **Temporary** (default) or **Permanent**. The field is project-wide and only galleries participate. Missing values count as Temporary. If an older project's field definition is absent, use **Attributes → Add toolkit attributes** to enable the two queries. Keep the same status and area settings for comparisons.
+Choose **Temporary** (Gallery default) or **Permanent** for each Gallery. Other Functions default to **N/A** (Not Applicable) and their status is ignored. The dropdown is project-wide. If a Gallery has an explicit N/A, 02-B, Partition Viewer and 03-A Adaptability request a correction before scoring. Older galleries without an assignment inherit Temporary.
+
+For an existing two-choice field, edit **Attributes → Nodes → Exhibition Status**, append **N/A** to the choices and save. Then use **Add toolkit attributes** to merge missing Function defaults. Adding attributes alone does not extend an existing choice list. Keep existing assignments and avoid Reset. Explicit room values and existing project overrides take precedence over new defaults.
+ If an older project's field definition is absent, use **Attributes → Add toolkit attributes** to enable the two queries. Keep the same status and area settings for comparisons.
 
 ### Stage 1 — Generate, validate and retain exhibition groups
 

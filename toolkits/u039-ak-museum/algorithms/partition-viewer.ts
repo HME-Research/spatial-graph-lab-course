@@ -24,7 +24,9 @@ export default defineDesignAnalysis({
     }
     const area = space(ctx, ctx.inputs[2]);
     if (area.missing) return card('Gallery area missing. Cannot check minimum.');
-    const data = multi(m, undefined, false, [k], area.accepts, permanentIds(ctx));
+    const permanent = permanentIds(ctx);
+    if (typeof permanent === 'string') return card(permanent);
+    const data = multi(m, undefined, false, [k], area.accepts, permanent);
     if (data.invalid) return card('Invalid permanent exhibition: ' + data.invalid + '. No valid patterns.');
     const row = data.rows[0]!;
     if (!row.complete) return card('Search limit reached. Pattern list incomplete.');
