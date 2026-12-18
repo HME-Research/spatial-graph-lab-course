@@ -138,8 +138,11 @@ fixed.customFields.edges.push({key:'walkable',default:false});
 check(!run(fixed,'Circulation').operations.length, 'project defaults');
 const dense = layout(19);
 for (let i=3;i<=20;i++) dense.design.edges.push({id:20+i,source:1,target:i,custom:{}});
-const limited = run(dense,'Adaptability');
-check(!limited.operations.length && limited.summary.includes('incomplete'), 'search limit');
+// All 18 cut positions are available. Choose one, two or three of them.
+check(adaptability.run(dense).value===18+153+816,'19-gallery chain completes');
+const manyDoors = layout(19);
+const limited = run(manyDoors,'Adaptability');
+check(!limited.operations.length && limited.summary.includes('incomplete after 2 of 18'),'shared budget protects incomplete proposals');
 
 // A dense graph exceeds the edge-aware state limit.
 for(let a=2;a<=20;a++) for(let b=a+2;b<=20;b++)

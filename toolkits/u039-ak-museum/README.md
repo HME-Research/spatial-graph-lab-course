@@ -76,12 +76,29 @@ Choose **Analyse → Queries** and enter the minimum area of each exhibition. Ze
 
 Choose **Temporary** (default) or **Permanent**. The field is project-wide and only galleries participate. Missing values count as Temporary. If an older project's field definition is absent, use **Attributes → Add toolkit attributes** to enable the two queries. Keep the same status and area settings for comparisons.
 
-1. Build the same filtered public graph as 02-A. Starting at the Entrance, traverse shared rooms and stop at every gallery reached. Record these independent entries, gallery-only components and walkable Open links between galleries.
-2. Combine all Permanent galleries into one fixed group and check it once. Reject a walkable Open gallery boundary, insufficient actual area, missing independent access or disconnected interior, in that order. Report the first failure and zero configurations.
-3. For each total of 2, 3 and 4 exhibitions, subtract one when the permanent group exists. The theoretical count is the Stirling number S(temporary galleries, temporary groups). Skip impossible counts, including unreachable galleries, too few independent entries or too many gallery components.
-4. Anchor each temporary group on its smallest unused ID. Try subsets from its gallery component, leaving enough rooms for every remaining group. The last group receives all remaining galleries.
-5. Check each group against the same four conditions. Internal BFS may use only its own galleries. One independent entry suffices. Cache group results and abandon invalid branches immediately.
-6. Count each full assignment once. The panel gives permanent (P) and temporary (T) counts at each total. At the largest feasible total, show a pattern minimising the sum of squared gallery counts, then closures, then ordered group IDs. The graph distinguishes Permanent and each Temporary group and highlights doors to close.
+### Stage 1 — Generate, validate and retain exhibition groups
+
+1. Build the same filtered public graph as 02-A. Read the actual gallery areas and the minimum area. For a positive minimum, stop if any gallery area is missing.
+2. Starting at the Entrance, traverse shared rooms and stop at every Gallery reached. Record these independent entries, gallery-only components and resolved walkable Open links between galleries.
+3. Set aside all Permanent galleries as one fixed exhibition. Check it once, in the existing order of Open boundary, minimum area, independent entrance access and internal connectivity. If it fails, report the first reason and zero valid configurations.
+4. Generate each non-empty subset of Temporary galleries once. With T Temporary galleries there are 2^T − 1 candidate groups. A single gallery is a possible group.
+5. Starting inside the group, follow gallery links only within the group. Reject it if any member cannot be reached.
+6. Reject the group if it has no independently accessible gallery.
+7. Reject the group if a resolved walkable Open link joins a member to any gallery outside it.
+8. Reject the group if its summed actual area is below the minimum. Zero disables this restriction.
+9. Save each passing group under its lowest gallery ID and in a lookup for exact membership. Finish the entire list before combining any groups. A partial list cannot establish a result.
+
+### Stage 2 — Combine valid groups into complete exhibition configurations
+
+1. For each total of 2, 3 and 4 exhibitions, subtract one if the permanent exhibition exists. The viewer uses just the selected total. Calculate the theoretical partition count S(T, required temporary groups).
+2. Skip impossible totals with no theoretical partition, too many gallery components, too few independent entries or unreachable galleries.
+3. Start with the permanent group if present. All temporary galleries are initially unassigned.
+4. If just one group remains, look up the exact set of remaining galleries in the Stage 1 list. Record the configuration only if this set is present.
+5. Otherwise take the lowest unassigned gallery ID. Try the saved groups starting with this ID. Skip groups containing already assigned galleries or leaving too few galleries for the remaining groups.
+6. Assign a fitting group, remove its galleries from the unassigned set and repeat from step 4. Undo that choice before trying the next group. This fixed order counts each partition once, regardless of group labels.
+7. Count every complete configuration. The panel gives permanent (P) and temporary (T) counts at each total. At the largest feasible total, show a pattern minimising the sum of squared gallery counts, then closures, then ordered group IDs. The graph distinguishes Permanent and each Temporary group and highlights doors to close.
+
+The combination stage performs no connectivity, accessibility, Open boundary or area tests. All four depend solely on the group and the current design. The same list therefore works across exhibition counts. Each 03-A candidate has its own graph and its own list. The Adaptability priority counts the configurations without storing display patterns.
 
 **Hand check.** Give six consecutive galleries independent doors to a shared entrance. Use walkable Access links and set the minimum to zero. Splitting at one, two or three of five boundaries gives 5 + 10 + 10 = 25 valid configurations out of 186. Fixing the first two galleries leaves four temporary galleries and three boundaries. The result is 1 + 3 + 3 = 7 out of 14. A walkable Open link across the fixed boundary gives zero.
 
@@ -120,9 +137,9 @@ This assumes solid, usable wall on each gallery side before the opening. Existin
 
 ## Limits and verification
 
-Use one entrance, at least one gallery and at most 20 rooms. Circulation requires reachable galleries. Exhibition searches allow 300,000 group trials per count. An incomplete count leaves the total and maximum unknown. Ordered viewing requires at most 20,000 valid patterns per count.
+Use one entrance, at least one gallery and at most 20 rooms. Circulation requires reachable galleries. The exhibition engine allows 900,000 trials overall for a standalone query, including 300,000 combination trials per requested exhibition count. Each temporary subset tested in Stage 1 costs one overall trial. Each saved group considered or final group lookup in Stage 2 costs one overall trial and one trial for that count. Stage 1 can require up to 524,287 subset tests at 19 temporary galleries. An incomplete count leaves the total and maximum unknown. Ordered viewing requires at most 20,000 valid patterns per count.
 
-Each circulation search allows 1,000,000 attempted moves and up to 300,000 distinct room and used-connection states. A 03-A run shares 2,000,000 attempted moves or 1,800,000 exhibition group trials across the baseline and all candidates. If any required search is incomplete, no door is proposed. Many different connection sets can reach the same room. With V rooms and E edges, up to V × 2^E keys are possible even below the 20-room ceiling. A single-door run needs one baseline plus one evaluation per eligible wall.
+Each circulation search allows 1,000,000 attempted moves and up to 300,000 distinct room and used-connection states. A 03-A run shares 2,000,000 attempted moves or 1,800,000 exhibition trials across both stages across the baseline and all candidates. If any required search is incomplete, no door is proposed. Many different connection sets can reach the same room. With V rooms and E edges, up to V × 2^E keys are possible even below the 20-room ceiling. A single-door run needs one baseline plus one evaluation per eligible wall.
 
 For benchmarking, generated states include the initial state and attempted arrivals before pruning. Expanded states are current, non-goal states taken for expansion. Queue peaks include superseded entries awaiting removal. Node peak resident memory includes the entire test process. The retired cycle solver is a test reference only. Synthetic benchmarks do not measure saved designs.
 

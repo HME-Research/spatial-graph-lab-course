@@ -50,6 +50,50 @@ check(multi(m,{trials:0}).total,null);
 check(transitions(multi(m,{trials:0})).all,null);
 check(counts(multi(layout(1,[[0,1]]).m)),[0,0,0]);
 
+// All subsets of a complete gallery graph pass the first three checks.
+// Observe each area check exactly once across all three requested totals.
+const six = Array.from({length:6},(_,i)=>i+1);
+const complete = layout(6,six.flatMap(id=>Array.from({length:id},(_,j)=>[j,id]))).m;
+for (const fixed of [[],[2,5]]) {
+  const seen = [];
+  const data = multi(complete,undefined,false,[2,3,4],group=>{
+    seen.push(group.join(','));
+    return true;
+  },fixed);
+  check(counts(data),fixed.length ? [1,7,6] : [31,90,65]);
+  check(seen.length,fixed.length ? 16 : 63);
+  check(new Set(seen).size,seen.length);
+  if(fixed.length) check(seen[0],'2,5');
+}
+
+// Six consecutive galleries with separate entrances. Compare complete memberships
+// against an independent construction that simply cuts the five internal links.
+for(const permanent of [[],[1,2],[3,4]]) for(const minimum of [0,18,27]) for(const open of [0,2,4]) {
+  const line = layout(6,[...six.map(id=>[0,id]),...six.slice(1).map(id=>[id-1,id,id!==open])]).m;
+  const results = multi(line,undefined,false,[2,3,4],group=>9*group.length>=minimum,permanent);
+  for(const row of results.rows) {
+    const key = groups=>groups.map(g=>g.join(',')).sort().join('|');
+    const expected=[];
+    for(let cuts=0;cuts<32;cuts++){
+      const groups=[[1]];
+      for(let id=2;id<=6;id++){
+        if(cuts & (1<<(id-2))) groups.push([]);
+        groups.at(-1).push(id);
+      }
+      if(groups.length!==row.k || groups.some(g=>g.length*9<minimum)) continue;
+      if(open && groups.some(g=>g[0]===open)) continue;
+      if(permanent.length && !groups.some(g=>g.join()===permanent.join())) continue;
+      expected.push(key(groups));
+    }
+    check(row.patterns.map(p=>key(p.groups)).sort(),expected.sort());
+    check(row.count,expected.length);
+  }
+}
+
+// A partial group catalogue cannot be used. Exhaustion during combination also hides totals.
+check(multi(complete,{trials:62}).rows.map(r=>r.count),[null,null,null]);
+check(multi(complete,{trials:64}).total,null);
+
 // Compare the 3 by 3 example against a separate enumeration of all two-way splits.
 const grid = [[1,2],[2,3],[4,5],[5,6],[7,8],[8,9],[1,4],[4,7],[2,5],[5,8],[3,6],[6,9]];
 const a = layout(9,[...grid,[0,1],[0,2]]).m;

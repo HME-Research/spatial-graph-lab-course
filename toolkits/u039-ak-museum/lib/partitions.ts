@@ -158,17 +158,6 @@ export function multi(m: Museum, budget = { trials: 900000 }, countsOnly = false
     unseen &= ~component;
   }
 
-  // A shared-space entry followed by internal paths never crosses a closed edge.
-  const cache = new Map<number, boolean>();
-  function allowed(mask: number) {
-    if (!cache.has(mask)) {
-      const splitsFixed = fixed.some(e => (e.ends & mask) && (e.ends & ~mask));
-      const group = members(mask);
-      cache.set(mask, !splitsFixed && accepts(group) && validGroup(m, group, entries, full ^ mask));
-    }
-    return cache.get(mask)!;
-  }
-
   // Validate the fixed group once before searching any temporary partitions.
   const fixedGroup = ids.reduce((mask,id,i) => permanent.includes(id) ? mask | (1 << i) : mask, 0);
   const temporary = full ^ fixedGroup;
@@ -183,6 +172,42 @@ export function multi(m: Museum, budget = { trials: 900000 }, countsOnly = false
   }
   const invalid = permanentError();
 
+  // Stage 1. Each gallery has a set of walkable gallery neighbours.
+  const neighbours = ids.map(id => ids.reduce((mask,other,i) =>
+    m.graph.get(id)!.has(other) ? mask | (1 << i) : mask, 0));
+  const entryMask = ids.reduce((mask,id,i) => entries.has(id) ? mask | (1 << i) : mask, 0);
+
+  // Flood from one gallery, staying inside the proposed group.
+  function connected(group: number) {
+    let reached = 0, pending = group & -group;
+    while (pending) {
+      const bit = pending & -pending;
+      reached |= bit;
+      const index = 31 - Math.clz32(bit);
+      pending = (pending | neighbours[index]!) & group & ~reached;
+    }
+    return reached === group;
+  }
+
+  // Store valid groups by their lowest gallery ID. Keep a lookup for the final group.
+  const byFirst = ids.map(() => [] as number[]);
+  const valid = new Uint8Array(full + 1);
+  function validateGroups() {
+    if (invalid) return true;
+    // Subtract one and mask out permanent galleries to visit every non-empty subset once.
+    for (let group = temporary; group; group = (group - 1) & temporary) {
+      if (--budget.trials < 0) return false;
+      if (!connected(group) || !(group & entryMask)) continue;
+      if (fixed.some(e => (e.ends & group) && (e.ends & ~group))) continue;
+      if (!accepts(members(group))) continue;
+      valid[group] = 1;
+      byFirst[31 - Math.clz32(group & -group)]!.push(group);
+    }
+    return true;
+  }
+  const ready = validateGroups();
+
+  // Stage 2. Combine only groups retained in Stage 1.
   function enumerate(k: number) {
     const theoretical = stirling(members(temporary).length, k - offset);
     const patterns: Pattern[] = [];
@@ -211,28 +236,34 @@ export function multi(m: Museum, budget = { trials: 900000 }, countsOnly = false
       if (count <= 20000) patterns.push(pattern);
     }
 
-    // Anchor the next group on the smallest unused ID to remove label permutations.
+    // The last group must cover exactly the galleries still unassigned.
     function visit(left: number, needed: number): boolean {
-      const anchor = left & -left;
-      const component = components.find(c => c & anchor)!;
-      const options = (component & left) ^ anchor;
-      for (let rest = options; ; rest = (rest - 1) & options) {
+      if (needed === 1) {
         if (--remainingTrials < 0 || --budget.trials < 0) return false;
-        const group = needed === 1 ? left : rest | anchor;
-        const remaining = left ^ group;
-        if (enough(remaining, needed - 1) && allowed(group)) {
-          groups.push(group);
-          if (needed === 1) accept();
-          else if (!visit(remaining, needed - 1)) return false;
+        if (valid[left]) {
+          groups.push(left);
+          accept();
           groups.pop();
         }
-        if (!rest || needed === 1) break;
+        return true;
+      }
+
+      // Requiring the lowest remaining ID removes permutations of the same groups.
+      const first = 31 - Math.clz32(left & -left);
+      for (const group of byFirst[first]!) {
+        if (--remainingTrials < 0 || --budget.trials < 0) return false;
+        if ((group & left) !== group) continue;
+        const remaining = left ^ group;
+        if (!enough(remaining, needed - 1)) continue;
+        groups.push(group);
+        if (!visit(remaining, needed - 1)) return false;
+        groups.pop();
       }
       return true;
     }
 
     const impossible = invalid || !theoretical || components.length > k || entries.size < k || m.unreachable.length > 0;
-    if (!impossible && !visit(temporary, k - offset)) {
+    if (!ready || (!impossible && !visit(temporary, k - offset))) {
       return { k, theoretical, complete: false as const, count: null, patterns: [], truncated: true };
     }
     patterns.sort(comparePatterns);
