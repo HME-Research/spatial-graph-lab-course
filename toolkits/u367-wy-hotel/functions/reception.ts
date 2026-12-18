@@ -4,7 +4,7 @@ import { defineFunction } from '@student-api';
 export default defineFunction({
   id: 'reception',
   label: 'Entrance & reception',
-  colour: '#e0a43a',
+  colour: '#f4c20d',
   facade: { windowFraction: 0.6 },
   custom: {
     // Own defaults: noise medium, privacy public.

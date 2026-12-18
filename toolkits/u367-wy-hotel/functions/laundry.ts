@@ -4,7 +4,7 @@ import { defineFunction } from '@student-api';
 export default defineFunction({
   id: 'laundry',
   label: 'Laundry',
-  colour: '#8fb3a5',
+  colour: '#9ccc65',
   facade: { windowFraction: 0.2 },
   custom: {
     // Own defaults: noise medium, privacy semi-private.

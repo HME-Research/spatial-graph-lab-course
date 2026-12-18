@@ -4,7 +4,7 @@ import { defineFunction } from '@student-api';
 export default defineFunction({
   id: 'dorm',
   label: 'Dorm room',
-  colour: '#4f7cc0',
+  colour: '#1e88e5',
   facade: { windowFraction: 0.35 },
   custom: {
     // Own defaults: noise quiet, privacy private.

@@ -4,7 +4,7 @@ import { defineFunction } from '@student-api';
 export default defineFunction({
   id: 'stair',
   label: 'Stair',
-  colour: '#56606e',
+  colour: '#455a64',
   facade: { windowFraction: 0.2 },
   custom: {
     // Own defaults: noise medium, privacy semi-private.

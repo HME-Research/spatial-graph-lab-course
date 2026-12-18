@@ -4,7 +4,7 @@ import { defineFunction } from '@student-api';
 export default defineFunction({
   id: 'staff',
   label: 'Staff office',
-  colour: '#7d6b91',
+  colour: '#3949ab',
   facade: { windowFraction: 0.3 },
   custom: {
     // Own defaults: noise medium, privacy private.

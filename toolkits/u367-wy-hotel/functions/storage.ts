@@ -4,7 +4,7 @@ import { defineFunction } from '@student-api';
 export default defineFunction({
   id: 'storage',
   label: 'Storage',
-  colour: '#9a9a9a',
+  colour: '#8d6e63',
   facade: { windowFraction: 0 },
   custom: {
     // Own defaults: noise medium, privacy private.

@@ -4,7 +4,7 @@ import { defineFunction } from '@student-api';
 export default defineFunction({
   id: 'bathroom',
   label: 'Shared bathroom',
-  colour: '#5fb3b3',
+  colour: '#00acc1',
   facade: { windowFraction: 0.15 },
   custom: {
     // Own defaults: noise medium, privacy semi-private.

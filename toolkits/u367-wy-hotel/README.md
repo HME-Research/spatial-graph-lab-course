@@ -8,18 +8,18 @@
 
 | id | label | colour | noise | privacy |
 |---|---|---|---|---|
-| `reception` | Entrance & reception | #e0a43a | medium | public |
-| `lounge` | Lounge | #e8603c | loud | public |
-| `kitchen` | Shared kitchen | #d98c2b | loud | public |
-| `bar` | Bar & café | #c0392b | loud | public |
-| `laundry` | Laundry | #8fb3a5 | medium | semi-private |
-| `corridor` | Corridor | #c9c2b2 | medium | semi-private |
-| `stair` | Stair | #56606e | medium | semi-private |
-| `bathroom` | Shared bathroom | #5fb3b3 | medium | semi-private |
-| `staff` | Staff office | #7d6b91 | medium | private |
-| `storage` | Storage | #9a9a9a | medium | private |
-| `dorm` | Dorm room | #4f7cc0 | quiet | private |
-| `private-room` | Private room | #2f4f8f | quiet | private |
+| `reception` | Entrance & reception | #f4c20d | medium | public |
+| `lounge` | Lounge | #e53935 | loud | public |
+| `kitchen` | Shared kitchen | #fb8c00 | loud | public |
+| `bar` | Bar & café | #8e24aa | loud | public |
+| `laundry` | Laundry | #9ccc65 | medium | semi-private |
+| `corridor` | Corridor | #cfcfcf | medium | semi-private |
+| `stair` | Stair | #455a64 | medium | semi-private |
+| `bathroom` | Shared bathroom | #00acc1 | medium | semi-private |
+| `staff` | Staff office | #3949ab | medium | private |
+| `storage` | Storage | #8d6e63 | medium | private |
+| `dorm` | Dorm room | #1e88e5 | quiet | private |
+| `private-room` | Private room | #43a047 | quiet | private |
 
 ## Custom attributes (`toolkit.ts`, every room)
 

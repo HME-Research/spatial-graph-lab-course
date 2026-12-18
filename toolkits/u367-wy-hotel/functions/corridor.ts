@@ -4,7 +4,7 @@ import { defineFunction } from '@student-api';
 export default defineFunction({
   id: 'corridor',
   label: 'Corridor',
-  colour: '#c9c2b2',
+  colour: '#cfcfcf',
   facade: { windowFraction: 0.1 },
   custom: {
     // Own defaults: noise medium, privacy semi-private.

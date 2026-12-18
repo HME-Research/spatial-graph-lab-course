@@ -4,7 +4,7 @@ import { defineFunction } from '@student-api';
 export default defineFunction({
   id: 'kitchen',
   label: 'Shared kitchen',
-  colour: '#d98c2b',
+  colour: '#fb8c00',
   facade: { windowFraction: 0.5 },
   custom: {
     // Own defaults: noise loud, privacy public.
