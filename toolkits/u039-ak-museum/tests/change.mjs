@@ -7,8 +7,8 @@ import { partitions } from '../lib/partitions.ts';
 function layout(n, links, common = []) {
   const types = ['entrance', ...Array(n).fill('gallery'), ...common];
   const nodes = types.map((fn, id) => ({ id, function: fn }));
-  const edges = links.map(([source, target, walkable = true, sealable = true], id) =>
-    ({ id, source, target, custom: { walkable, sealable } }));
+  const edges = links.map(([source, target, walkable = true, access = true], id) =>
+    ({ id, source, target, relationship: access ? 'access' : 'open', custom: { walkable } }));
   return museum({ nodes, edges }, () => 'direct');
 }
 

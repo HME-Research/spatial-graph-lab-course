@@ -6,4 +6,5 @@ export default defineFunction({
   label: 'Gallery',
   colour: '#83AE98',
   facade: { windowFraction: 0 },
+  custom: { sharedCirculation: { kind: 'boolean', default: false } },
 });

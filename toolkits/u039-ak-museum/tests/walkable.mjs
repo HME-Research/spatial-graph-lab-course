@@ -3,7 +3,7 @@ import { circulation } from '../lib/circulation.ts';
 
 // The entrance overlooks Gallery 3 across an atrium. The longer path uses stairs.
 const nodes = ['entrance', 'landing', 'gallery', 'gallery'].map((fn, id) => ({
-  id, function: fn, custom: { visibleSpaces: id === 0 ? '3' : '' },
+  id, function: fn,
 }));
 const edges = [
   { id: 1, source: 0, target: 1 },

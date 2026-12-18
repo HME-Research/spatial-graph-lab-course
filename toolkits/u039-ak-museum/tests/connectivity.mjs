@@ -5,7 +5,7 @@ import { movement, routes, efficiency, study, proposal } from '../lib/movement.t
 // Supply small in-memory graphs with the app's contact and resolution answers.
 function chain(n, walls = []) {
   const nodes = Array.from({ length: n }, (_, i) => ({
-    id: i + 1, position: [i, 0, 0], size: [1, 1, 1], custom: { connectable: true },
+    id: i + 1, position: [i, 0, 0], size: [1, 1, 1], custom: { sharedCirculation: true },
   }));
   const edges = nodes.slice(1).map(({ id }) => ({
     id, source: id - 1, target: id, custom: { walkable: true }, status: 'direct',
@@ -56,10 +56,10 @@ const equal = chain(5, ['1-4', '2-5']);
 equal.design.nodes.reverse();
 check(study(equal).ties.length === 2 && study(equal).best.source === 1, 'numeric order');
 
-// Exclude floor openings, locked rooms and distant pairs.
+// Exclude floor openings, excluded rooms and distant pairs.
 const blocked = chain(5, ['1-4', '2-5']);
 blocked.design.nodes[3].position[2] = 1;
-blocked.design.nodes[4].custom.connectable = false;
+blocked.design.nodes[4].custom.sharedCirculation = false;
 check(!study(blocked).best, 'wall and permissions');
 check(!proposal(chain(0)).operations.length, 'empty');
 const isolated = chain(2, ['1-2']);

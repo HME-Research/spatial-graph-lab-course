@@ -1,5 +1,7 @@
 import type { SpatialAlgorithmContext } from '@student-api';
 
+import { publicRoom } from './graph';
+
 type Box = { x: number, y: number, right: number, top: number };
 export type Placement = Box & { neighbours: number[] };
 
@@ -27,7 +29,7 @@ export function placements(ctx: SpatialAlgorithmContext, statuses: Map<number, u
   const rooms = floors.map(n => ({
     id: n.id, x: n.position[0], y: n.position[1],
     right: n.position[0] + n.size[0], top: n.position[1] + n.size[1],
-    eligible: ctx.nodeCustom(n.id).connectable === true,
+    eligible: publicRoom(n, ctx.nodeCustom(n.id)),
   })).sort((a,b) => a.id - b.id);
 
   // A straight route can occupy level zero only if both rooms span it.

@@ -1,5 +1,12 @@
-type Room = { id: number, function: string };
-type Edge = { id: number, source: number, target: number, custom?: { walkable?: unknown, sealable?: unknown } };
+type Room = { id: number, function: string, custom?: Record<string, unknown> };
+
+// Use resolved project values first. Raw saved designs may lack the new field.
+export function publicRoom(room: Room, fields = room.custom) {
+  if (room.function === 'entrance' || room.function === 'gallery') return true;
+  if (fields?.sharedCirculation !== undefined) return fields.sharedCirculation === true;
+  return ['atrium', 'corridor', 'landing'].includes(room.function);
+}
+type Edge = { id: number, source: number, target: number, relationship?: string, custom?: { walkable?: unknown } };
 export type Graph = Map<number, Set<number>>;
 
 // Include isolated rooms and count each built connection once in both directions.
@@ -58,10 +65,12 @@ export function museum(design: { nodes: readonly Room[], edges: readonly Edge[] 
   if (!galleries.length) return 'Add a gallery first.';
   if (design.nodes.length > 20) return 'Search unavailable above 20 rooms.';
 
-  // Keep the original edge IDs for route highlights and sealability checks.
+  // Filter both endpoints before reachability. Depth and area still use the full design.
+  const nodes = design.nodes.filter(n => publicRoom(n));
+  const ids = new Set(nodes.map(n => n.id));
   const edges: Edge[] = [];
-  const ordered = [...design.edges].sort((a, b) => a.id - b.id);
-  const graph = physicalGraph({ nodes: design.nodes, edges: ordered }, status, edges);
+  const ordered = design.edges.filter(e => ids.has(e.source) && ids.has(e.target)).sort((a,b) => a.id - b.id);
+  const graph = physicalGraph({ nodes, edges: ordered }, status, edges);
   return snapshot(graph, galleries, entrance, edges);
 }
 

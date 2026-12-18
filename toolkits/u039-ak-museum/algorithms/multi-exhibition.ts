@@ -8,7 +8,7 @@ export default defineDesignAnalysis({
   id: 'multi-exhibition',
   label: '02-B Exhibition Adaptability',
   inputs: [minimumInput],
-  uses: { nodeFields: ['exhibitionStatus'], edgeFields: ['walkable', 'sealable'], functions: ['gallery', 'entrance'] },
+  uses: { nodeFields: ['exhibitionStatus', 'sharedCirculation'], edgeFields: ['walkable'], functions: ['gallery', 'entrance'] },
   run(ctx) {
     const m = museum(ctx.design, id => ctx.metrics.value('resolution-status', id));
     if (typeof m === 'string') return card(m);

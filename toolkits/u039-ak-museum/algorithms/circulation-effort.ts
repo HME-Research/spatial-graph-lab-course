@@ -10,7 +10,7 @@ export default defineDesignAnalysis({
   inputs: [
     { kind: 'number', label: '1 Full network / 2 Repeated connections', min: 1, max: 2, default: 1 },
   ],
-  uses: { edgeFields: ['walkable'], functions: ['gallery', 'entrance'] },
+  uses: { nodeFields: ['sharedCirculation'], edgeFields: ['walkable'], functions: ['gallery', 'entrance'] },
   run(ctx) {
     const mode = ctx.inputs[0] ?? 1;
     if (mode !== 1 && mode !== 2) return card('Choose 1 for Complete Circulation Network or 2 for Repeated Connections.');

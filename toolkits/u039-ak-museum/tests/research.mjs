@@ -1,3 +1,13 @@
+import depth from '../algorithms/spatial-depth.ts';
+import { candidates } from '../lib/movement.ts';
+import toolkit from '../toolkit.ts';
+import entrance from '../functions/entrance.ts';
+import gallery from '../functions/gallery.ts';
+import corridor from '../functions/corridor.ts';
+import atrium from '../functions/atrium.ts';
+import landing from '../functions/landing.ts';
+import boh from '../functions/boh.ts';
+import toilet from '../functions/toilet.ts';
 import optimise from '../algorithms/add-optimal.ts';
 import circulation from '../algorithms/circulation-effort.ts';
 import adaptability from '../algorithms/multi-exhibition.ts';
@@ -18,7 +28,7 @@ function layout(n = 4) {
   }));
   return {
     design:{nodes, edges}, inputs:[], customFields:{edges:[]},
-    nodeCustom:id => ({connectable:true, ...nodes[id-1].custom}),
+    nodeCustom:id => ({...nodes[id-1].custom}),
     edgeCustom:id => edges.find(e => e.id === id).custom,
     touches:(a,b) => a === 1 || b === a+1,
     canRelate:(a,b) => !edges.some(e => e.source === a && e.target === b),
@@ -27,6 +37,52 @@ function layout(n = 4) {
 }
 function run(ctx,priority,maximum = '2',minimum = 0) {
   return optimise.run({...ctx,params:{priority,maximum,minimum}});
+}
+
+// Check the actual definitions, including the retained staircase ID.
+const functions=[entrance,gallery,corridor,atrium,landing,boh,toilet];
+check(functions.map(f=>f.id).join()==='entrance,gallery,corridor,atrium,landing,boh,toilet','function IDs');
+check(functions.map(f=>Number(f.custom.sharedCirculation.default)).join()==='1,0,1,1,1,0,0','function defaults');
+check(Object.keys(toolkit.custom.nodes).sort().join()==='exhibitionStatus,sharedCirculation' &&
+  Object.keys(toolkit.custom.edges).join()==='walkable' && toolkit.custom.nodes.sharedCirculation.default===false &&
+  toolkit.custom.nodes.exhibitionStatus.default==='Temporary' && toolkit.custom.edges.walkable.default===true,'schema');
+
+// E–service–G–G with a second entrance door to the last gallery for the exhibition test.
+for (const service of [boh,toilet]) {
+  const ctx=layout(3);
+  const [e,s,g,h]=ctx.design.nodes;
+  e.custom.sharedCirculation=false;
+  s.function=service.id;
+  g.custom.sharedCirculation=true;
+  h.custom.sharedCirculation=false;
+  check(depth.run({...ctx,functions,inputs:[1]}).nodeValues[4]===3,'all rooms in depth');
+  check(circulation.run(ctx).text.includes('Unreachable galleries: 3, 4'),'filtered reachability');
+  const walls={...ctx,touches:()=>true};
+  check(candidates(walls).map(d=>d.source+'-'+d.target).join()==='1-3,1-4','service excluded');
+  s.custom.sharedCirculation=true;
+  check(candidates(walls).length===3 && circulation.run(ctx).value===3,'override and required galleries');
+  ctx.design.edges.push({id:4,source:1,target:4,relationship:'access',custom:{}});
+  const view=()=>viewer.run({...ctx,inputs:[2,1,9]});
+  const count=()=>adaptability.run({...ctx,inputs:[9]});
+  check(count().value===1 && view().value===1 && circulation.run(ctx).value===0,'shared independent access');
+  s.custom.sharedCirculation=false;
+  check(count().value===0 && !view().value && circulation.run(ctx).value===2,'gallery cannot serve as shared path');
+  check(count().text.includes('Gallery 18 / all rooms 54'),'service area retained');
+  const plan=run(ctx,'Adaptability','1',9);
+  check(plan.operations[0]?.target===3 && plan.operations[0].relationship==='access','repair independent access');
+  s.function='corridor';
+  check(count().value===0,'private corridor override');
+  delete s.custom.sharedCirculation;
+  check(count().value===1,'public corridor default');
+  const link=ctx.design.edges[2];
+  link.relationship='open';
+  check(count().value===0 && !view().value,'walkable Open prevents splitting');
+  link.custom.walkable=false;
+  check(count().value===1 && view().value===1,'visual Open ignored');
+  link.custom.walkable=true;
+  const metrics=ctx.metrics;
+  ctx.metrics={value:(key,id)=>key==='resolution-status' && id===3?'unresolved':metrics.value(key,id)};
+  check(count().value===1 && view().value===1,'unresolved Open ignored');
 }
 
 // Compare all priorities on the same unchanged graph.
@@ -69,11 +125,8 @@ check(adaptability.run(loop).text.includes('N/A'), 'missing measurement');
 check(!run(loop,'Adaptability','2',1).operations.length, 'cannot enforce missing measurement');
 
 // Check defaults, permissions, project overrides and incomplete searches.
-const locked = layout();
-locked.design.nodes[0].custom.connectable = false;
-check(!run(locked,'Circulation').operations.length, 'connectable');
 const fixed = layout();
-fixed.design.edges.slice(1).forEach(e => e.custom.sealable = false);
+fixed.design.edges.slice(1).forEach(e => e.relationship = 'open');
 check(!run(fixed,'Adaptability').operations.length, 'fixed edges');
 fixed.customFields.edges.push({key:'walkable',default:false});
 check(!run(fixed,'Circulation').operations.length, 'project defaults');
@@ -193,9 +246,9 @@ function invalid(reason,minimum=0) {
   check(a.value===0 && a.text.includes(reason) && viewer.run({...six,inputs:[2,1,minimum]}).text.includes(reason),reason);
 }
 invalid('below minimum',19);
-six.design.edges[2].custom.sealable=false;
-invalid('non-sealable');
-six.design.edges[2].custom.sealable=true;
+six.design.edges[2].relationship='open';
+invalid('walkable Open');
+six.design.edges[2].relationship='access';
 mark(six,2,4);
 invalid('disconnected');
 mark(six,3,4);

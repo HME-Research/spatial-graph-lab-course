@@ -15,8 +15,8 @@ function bridge() {
   }));
   const edges = [1,2].map(id => ({id, source:1, target:id+1, relationship:'access', custom:{}}));
   return {
-    design: {nodes, edges}, customFields: {nodes:[{key:'connectable',default:true}],edges:[]},
-    nodeCustom: id => ({connectable:true,...nodes.find(n => n.id === id).custom}),
+    design: {nodes, edges}, customFields: {nodes:[],edges:[]},
+    nodeCustom: id => ({...nodes.find(n => n.id === id).custom}),
     edgeCustom: id => edges.find(e => e.id === id).custom,
     metrics: {value(key,id) {
       if (key === 'resolution-status') return edges.find(e => e.id === id).status ?? 'direct';
@@ -87,14 +87,7 @@ check(!placements(reserved,new Map([[1,'direct'],[2,'direct'],[3,'routed']]),1,1
   .some(p => p.x === 1 && p.y === 1), 'corridor gap excluded');
 reserved.design.edges[2].status = 'unknown';
 check(run(reserved).summary.includes('Search incomplete'), 'unknown clearance');
-const locked = bridge();
-locked.design.nodes[1].custom.connectable = false;
-check(run(locked,{priority:'Circulation'}).operations.every(op => op.source !== 2), 'connectable');
-locked.customFields.nodes[0].default = false;
-check(!run(locked).operations.length, 'new room permissions');
 const fixed = bridge();
-fixed.customFields.edges.push({key:'sealable',default:false});
-check(run(fixed).operations.length === 2, 'cannot split fixed doors');
 fixed.customFields.edges.push({key:'walkable',default:false});
 check(!run(fixed,{priority:'Circulation'}).operations.length, 'blocked new doors');
 

@@ -63,18 +63,14 @@ export function extend(ctx: SpatialAlgorithmContext) {
   const cells = nodes.reduce((sum,n) => sum + n.size[0]*n.size[1]*n.size[2], 0);
   if (cells + width * depth > 20000) return result('Extension exceeds the building cell limit.');
 
-  // Keep every existing walkability, sealability and resolution decision.
+  // Keep every existing walkability, relationship and resolution decision.
   const edges = ctx.design.edges.map(e => ({ ...e, custom: ctx.edgeCustom(e.id) }));
   const statuses = new Map(edges.map(e => [e.id, ctx.metrics.value('resolution-status', e.id)]));
   const base = museum({ nodes, edges }, id => statuses.get(id));
   if (typeof base === 'string') return result(base);
   if (base.unreachable.length) return result('No complete baseline tour. Connect unreachable galleries first.');
-  const connectable = ctx.customFields.nodes.find(f => f.key === 'connectable');
-  if (!connectable) return result('Add toolkit attributes to this project to enable Connectable.');
-  if (connectable.default === false) return result('New rooms default to non-connectable. Check project attributes.');
   const enabled = (key: string) => ctx.customFields.edges.find(f => f.key === key)?.default !== false;
   if (!enabled('walkable')) return result('New doors default to non-walkable. Check project attributes.');
-  const sealable = enabled('sealable');
   const area = space(ctx, minimum);
   const { gallery, total } = area;
   if (gallery === undefined || !total) return result('Existing built floor areas unavailable.');
@@ -111,7 +107,7 @@ export function extend(ctx: SpatialAlgorithmContext) {
       else {
         if (cache.size >= 2000) return incomplete();
         const links = doors.map((source,i) => ({ id: lastEdge+i+1, source, target: newId,
-          custom: { walkable: true, sealable } }));
+          relationship: 'access', custom: { walkable: true } }));
         const model = museum({ nodes: extended, edges: [...edges,...links] },
           id => id > lastEdge ? 'direct' : statuses.get(id));
         if (typeof model === 'string') return result('Search incomplete. ' + model);

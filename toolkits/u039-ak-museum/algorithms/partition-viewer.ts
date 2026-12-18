@@ -13,7 +13,7 @@ export default defineDesignAnalysis({
     { kind: 'number', label: 'Pattern number', min: 1, default: 1 },
     minimumInput,
   ],
-  uses: { nodeFields: ['exhibitionStatus'], edgeFields: ['walkable', 'sealable'], functions: ['gallery', 'entrance'] },
+  uses: { nodeFields: ['exhibitionStatus', 'sharedCirculation'], edgeFields: ['walkable'], functions: ['gallery', 'entrance'] },
   run(ctx) {
     // Evaluate only resolved walkable edges on a separate graph.
     const m = museum(ctx.design, id => ctx.metrics.value('resolution-status', id));

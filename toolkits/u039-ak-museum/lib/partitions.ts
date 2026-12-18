@@ -49,7 +49,7 @@ export function partitions(m: Museum, record?: (split: Partition) => void) {
   let cheapest: Partition | undefined;
   // Precompute the two gallery bits for each physical edge.
   const galleryEdges = m.edges.filter(e => ids.includes(e.source) && ids.includes(e.target))
-    .map(e => ({ id: e.id, sealable: e.custom?.sealable !== false,
+    .map(e => ({ id: e.id, open: e.relationship === 'open',
       endpoints: (1 << ids.indexOf(e.source)) | (1 << ids.indexOf(e.target)) }));
   for (let i = 1; i <= ids.length / 2; i++) sizes[i + '+' + (ids.length - i)] = 0;
 
@@ -67,7 +67,7 @@ export function partitions(m: Museum, record?: (split: Partition) => void) {
     let possible = true;
     for (const edge of galleryEdges) {
       if (!(edge.endpoints & maskA) || !(edge.endpoints & maskB)) continue;
-      if (!edge.sealable) {
+      if (edge.open) {
         possible = false;
         break;
       }
@@ -133,7 +133,7 @@ export function multi(m: Museum, budget = { trials: 900000 }, countsOnly = false
   const entries = entryGalleries(m);
   const full = (1 << ids.length) - 1;
   const links = m.edges.filter(e => ids.includes(e.source) && ids.includes(e.target))
-    .map(e => ({ id: e.id, fixed: e.custom?.sealable === false,
+    .map(e => ({ id: e.id, fixed: e.relationship === 'open',
       ends: (1 << ids.indexOf(e.source)) | (1 << ids.indexOf(e.target)) }));
   const fixed = links.filter(e => e.fixed);
   // Count set bits without allocating a list for every rejected branch.
@@ -175,7 +175,7 @@ export function multi(m: Museum, budget = { trials: 900000 }, countsOnly = false
   const offset = fixedGroup ? 1 : 0;
   function permanentError() {
     if (!fixedGroup) return;
-    if (fixed.some(e => (e.ends & fixedGroup) && (e.ends & temporary))) return 'non-sealable boundary';
+    if (fixed.some(e => (e.ends & fixedGroup) && (e.ends & temporary))) return 'walkable Open boundary';
     const group = members(fixedGroup);
     if (!accepts(group)) return 'below minimum area';
     if (!group.some(id => entries.has(id))) return 'no independent entrance access';

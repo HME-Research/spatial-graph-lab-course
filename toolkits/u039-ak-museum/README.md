@@ -5,13 +5,39 @@ How can minimal changes to spatial connectivity improve circulation and exhibiti
 ## Compare layouts
 
 1. Run `npm run dev` and open http://localhost:5173/?toolkit=u039-ak-museum. Open your saved project. For an older project, use **Attributes → Add toolkit attributes** to add missing fields without resetting existing values.
-2. Keep Walkable on for passages and stairs. Turn it off for geometry-only openings. Turn Sealable off where a passage cannot be temporarily closed. Turn Connectable off on either room to exclude a proposed door. These three fields default to true. The original Staircase ID is `landing`. The visibility field remains available but does not influence walking.
+2. Keep Walkable enabled for passages and stairs. Disable it for visual links such as atrium voids. Set Exhibition Status on galleries and check Shared Circulation for individual rooms.
 3. Record circulation and adaptability before applying changes. Preview the transformation in a duplicate scenario, inspect the walls in plan, apply and repeat both analyses. Compare the same minimum area across scenarios, the viewer and the transformation. Each input defaults independently to 0 m².
 4. Report added doors alongside any reduction in repeated traversals or increase in exhibition options. The graph models spatial access. It cannot predict visitor behaviour.
 
+## Functions and project attributes
+
+| Function | ID | Colour | Shared Circulation |
+|---|---|---|---|
+| Entrance | entrance | #B4B4B4 | True |
+| Gallery | gallery | #83AE98 | False |
+| Corridor | corridor | #C9C2AE | True |
+| Atrium | atrium | #D9BC80 | True |
+| Staircase | landing | #8FAEC5 | True |
+| BOH (Back of House) | boh | #A78FAE | False |
+| Toilet | toilet | #CB9580 | False |
+
+The two node attributes are **Exhibition Status** (Temporary by default) and **Shared Circulation** (general default false, Function defaults above). The only custom edge attribute is **Walkable** (true by default). An individual setting overrides its Function default. The Entrance is always the start. All galleries are required destinations, even if their shared flag changes. A gallery can never provide shared through-access to another exhibition.
+
+Public circulation excludes BOH and Toilet by default. Enable Shared Circulation to include a particular room. Disable it on a staff-only corridor. Spatial Depth and total modelled floor area still include all rooms.
+
+### Migrating saved projects
+
+1. Export a backup of the existing project. Open it with this toolkit and choose **Attributes → Add toolkit attributes**. This merges missing fields and Function defaults while preserving existing values. Avoid Reset. Queries needing missing fields can be disabled until the merge.
+2. Verify individual overrides and Permanent assignments. Review built-in Access/Open relationships and Walkable in each scenario. Earlier custom permissions no longer affect the analyses. Re-run the baseline before comparing proposals.
+3. The additive merge leaves old definitions in place. If desired, remove Connectable and Visible Spaces in Attributes → Nodes and Sealable in Attributes → Edges separately. Review the deletion impact first. Stored values can remain outside the project schema.
+
+### Operational separation
+
+Resolved walkable Access relationships are assumed to permit temporary closure. A resolved walkable Open link between two galleries requires them to belong to the same exhibition. Non-walkable Open relationships can cross boundaries, including visual links through atrium voids. Unresolved and non-walkable links of either type are ignored. This measures circulation and operational separation. It makes no guarantee of visual or acoustic isolation. The relationship assumption also applies to routed and vertical links without verifying physical closure hardware.
+
 ## 01 Spatial Depth
 
-Select a room under **Analyse → Node**. Breadth-first search counts one step for each resolved direct or routed, walkable Access or Open edge in either direction. The start is depth zero. Unreachable rooms have no depth.
+Select a room under **Analyse → Node**. Use all rooms, including BOH and Toilet, regardless of Shared Circulation. Breadth-first search counts one step for each resolved direct or routed, walkable Access or Open edge in either direction. The start is depth zero. Unreachable rooms have no depth.
 
 ## 02-A Circulation
 
@@ -21,11 +47,11 @@ Choose **Analyse → Queries → 02-A Circulation**. **1 Complete Circulation Ne
 
 ### Calculation steps
 
-1. Check for one entrance, at least one gallery and at most 20 rooms. Sort physical connections by numeric ID. Exclude unresolved links and those explicitly marked non-walkable.
+1. Check for one entrance, at least one gallery and at most 20 rooms. Retain the Entrance, every Gallery and other rooms with Shared Circulation enabled. Remove links incident to excluded rooms. Sort physical connections by numeric ID. Exclude unresolved links and those explicitly marked non-walkable.
 2. Check reachability from the entrance using BFS. Stop if any gallery is unreachable. Ignore rooms outside the entrance component. Call its room and connection counts V and E.
 3. Build a tree by adding edges in ID order. Each edge whose endpoints are already joined in the tree forms an independent cycle with the unique tree path. There are C = E − V + 1 such cycles.
 4. Include or exclude each cycle, giving 2^C patterns including the empty pattern. Combine included cycles by XOR. An edge appearing an odd number of times is used once. Even occurrences cancel.
-5. Include the entrance, all galleries and every room on a single-use edge. Enumerate every subset of the remaining common spaces, including none.
+5. Include the entrance, all galleries and every room on a single-use edge. Enumerate every subset of the remaining shared rooms, including none.
 6. Count the connected components K, counting each isolated selected room separately. Adding one optional room to the fixed set adds one component.
 7. If K = 1, evaluate the single-use network directly. Otherwise enumerate combinations of exactly K − 1 unused physical connections between selected rooms. Count each chosen connection twice. Skip sets requiring more repeats than the best network so far. At equal repeats even longer networks can save gallery revisits.
 8. Check that all required rooms are present, every selected room is reachable from the entrance and each selected room has a positive even traversal degree. Degree counts a doubled connection twice at each endpoint.
@@ -52,14 +78,14 @@ Choose **Analyse → Queries** and enter the minimum area of each exhibition. Ze
 
 Choose **Temporary** (default) or **Permanent**. The field is project-wide and only galleries participate. Missing values count as Temporary. If an older project's field definition is absent, use **Attributes → Add toolkit attributes** to enable the two queries. Keep the same status and area settings for comparisons.
 
-1. Build the resolved walkable graph. Record gallery-only components, non-sealable links and galleries reachable from the Entrance through shared rooms alone.
-2. Combine all Permanent galleries into one fixed group and check it once. Reject a non-sealable gallery boundary, insufficient actual area, missing independent access or disconnected interior, in that order. Report the first failure and zero configurations.
+1. Build the same filtered public graph as 02-A. Starting at the Entrance, traverse shared rooms and stop at every gallery reached. Record these independent entries, gallery-only components and walkable Open links between galleries.
+2. Combine all Permanent galleries into one fixed group and check it once. Reject a walkable Open gallery boundary, insufficient actual area, missing independent access or disconnected interior, in that order. Report the first failure and zero configurations.
 3. For each total of 2, 3 and 4 exhibitions, subtract one when the permanent group exists. The theoretical count is the Stirling number S(temporary galleries, temporary groups). Skip impossible counts, including unreachable galleries, too few independent entries or too many gallery components.
 4. Anchor each temporary group on its smallest unused ID. Try subsets from its gallery component, leaving enough rooms for every remaining group. The last group receives all remaining galleries.
 5. Check each group against the same four conditions. Internal BFS may use only its own galleries. One independent entry suffices. Cache group results and abandon invalid branches immediately.
 6. Count each full assignment once. The panel gives permanent (P) and temporary (T) counts at each total. At the largest feasible total, show a pattern minimising the sum of squared gallery counts, then closures, then ordered group IDs. The graph distinguishes Permanent and each Temporary group and highlights doors to close.
 
-**Hand check.** Give six consecutive galleries independent doors to a shared entrance. Make all links sealable and set the minimum to zero. Splitting at one, two or three of five boundaries gives 5 + 10 + 10 = 25 valid configurations out of 186. Fixing the first two galleries leaves four temporary galleries and three boundaries. The result is 1 + 3 + 3 = 7 out of 14. A non-sealable link across the fixed boundary gives zero.
+**Hand check.** Give six consecutive galleries independent doors to a shared entrance. Use walkable Access links and set the minimum to zero. Splitting at one, two or three of five boundaries gives 5 + 10 + 10 = 25 valid configurations out of 186. Fixing the first two galleries leaves four temporary galleries and three boundaries. The result is 1 + 3 + 3 = 7 out of 14. A walkable Open link across the fixed boundary gives zero.
 
 ## Partition Viewer
 
@@ -67,7 +93,7 @@ Under **Analyse → Queries**, select 2, 3 or 4 exhibitions, a pattern number st
 
 ## 03-A Connection Optimisation
 
-Under **Transform**, choose a priority and a maximum of one, two or three new doors. The default is Circulation with one door. Candidates are unlinked Connectable rooms sharing a wall on overlapping storeys. Stacked-only contact, duplicate relationships and connections rejected by the app are excluded. The search simulates each distinct set of doors using the project's Walkable and Sealable defaults. Applying the preview creates Access edges together.
+Under **Transform**, choose a priority and a maximum of one, two or three new doors. The default is Circulation with one door. Both endpoints must be the Entrance, a Gallery or a Shared Circulation room. They must share a wall on overlapping storeys. Structural feasibility, load-bearing walls and detailed construction constraints are outside this study. Stacked-only contact, duplicate relationships and connections rejected by the app are excluded. Each hypothetical and applied door is a direct horizontal Access relationship. The preview is withheld if the project defaults new edges to non-walkable. Apply creates all proposed doors together.
 
 | Priority | Improvement required | Tie-breaks in order |
 |---|---|---|
@@ -118,7 +144,7 @@ npm run typecheck
 
 ## Generate JSON, an interactive gallery and PowerPoint SVG sheets
 
-The separate legacy report utility assumes all exhibitions are Temporary and uses the original zero-area threshold and toolkit defaults. Use the app for final research results. Use **Project → Export project**. In PowerShell at the repository root, change the file path, scenario number and unresolved edge list. The utility reads the export and prints output. Store the generated reports outside the repository. Use fresh filenames to keep previous exports.
+Strategic Extension remains archived outside the active algorithms. Its earlier tour scoring is outside this methodology. The separate legacy report utility assumes all exhibitions are Temporary and uses the original zero-area threshold and toolkit defaults. Use the app for final research results. Use **Project → Export project**. In PowerShell at the repository root, change the file path, scenario number and unresolved edge list. The utility reads the export and prints output. Store the generated reports outside the repository. Use fresh filenames to keep previous exports.
 
 ```powershell
 $project = 'C:\path\museum.project.json'

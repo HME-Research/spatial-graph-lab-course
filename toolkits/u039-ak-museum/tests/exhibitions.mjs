@@ -18,8 +18,8 @@ function check(actual, expected) {
 function layout(n, links) {
   const functions = ['entrance', ...Array(n).fill('gallery'), 'atrium'];
   const nodes = functions.map((fn,id) => ({ id, function: fn, size:[1,1,1], position:[id%3,Math.floor(id/3),0] }));
-  const edges = links.map(([source,target,sealable=true,walkable=true],i) =>
-    ({ id:i+1, source, target, custom:{ walkable, sealable } }));
+  const edges = links.map(([source,target,access=true,walkable=true],i) =>
+    ({ id:i+1, source, target, relationship:access?'access':'open', custom:{ walkable } }));
   const design = {nodes,edges};
   return { design, m:museum(design, () => 'direct') };
 }
@@ -158,7 +158,7 @@ function reference(model,k) {
     }
     for(const edge of model.edges) {
       const x=ids.indexOf(edge.source), y=ids.indexOf(edge.target);
-      if(x>=0 && y>=0 && labels[x]!==labels[y] && edge.custom.sealable===false) return;
+      if(x>=0 && y>=0 && labels[x]!==labels[y] && edge.relationship==='open') return;
     }
     const shared=[...model.graph.keys()].filter(id=>!ids.includes(id));
     for(let i=0;i<k;i++) {

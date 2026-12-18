@@ -32,7 +32,7 @@ export function optimise(ctx: SpatialAlgorithmContext) {
   if (![1,2,3].includes(maximum)) return result('Choose one, two or three doors.');
 
   // Resolve existing edges once. Proposed access edges inherit the project defaults.
-  const nodes = ctx.design.nodes;
+  const nodes = ctx.design.nodes.map(n => ({ ...n, custom: ctx.nodeCustom(n.id) }));
   const edges = ctx.design.edges.map(e => ({ ...e, custom: ctx.edgeCustom(e.id) }));
   const statuses = new Map(edges.map(e => [e.id, ctx.metrics.value('resolution-status', e.id)]));
   const base = museum({nodes, edges}, id => statuses.get(id));
@@ -40,7 +40,6 @@ export function optimise(ctx: SpatialAlgorithmContext) {
   if (circulation && base.unreachable.length) return result('No baseline tour. Connect unreachable galleries first.');
   const enabled = (key: string) => ctx.customFields.edges.find(f => f.key === key)?.default !== false;
   if (!enabled('walkable')) return result('New edges default to non-walkable. Check project attributes.');
-  const sealable = enabled('sealable');
 
   // Each priority evaluates only its own research objective.
   const options = candidates(ctx);
@@ -64,7 +63,7 @@ export function optimise(ctx: SpatialAlgorithmContext) {
   const before = score(base, []);
   if (!before) return result('Baseline search incomplete. No optimum established.');
   const start = 'Before: ' + before.text + '. ';
-  if (!options.length) return result(start + 'No eligible shared walls. Check Connectable.');
+  if (!options.length) return result(start + 'No eligible shared walls. Check shared circulation and adjacency.');
   let best: Score | undefined;
   let tested = 0;
 
@@ -72,7 +71,7 @@ export function optimise(ctx: SpatialAlgorithmContext) {
   const lastId = edges.reduce((max, e) => Math.max(max, e.id), 0);
   function evaluate(doors: Doors) {
     if (tested >= 2000) return false;
-    const extra = doors.map((d,i) => ({ ...d, id: lastId + i + 1, custom: {walkable: true, sealable} }));
+    const extra = doors.map((d,i) => ({ ...d, id: lastId + i + 1, relationship: 'access', custom: {walkable: true} }));
     const model = museum({nodes, edges: [...edges, ...extra]}, id => id > lastId ? 'direct' : statuses.get(id));
     if (typeof model === 'string') return false;
     const trial = score(model, doors);

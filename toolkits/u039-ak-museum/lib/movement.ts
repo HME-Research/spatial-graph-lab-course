@@ -1,5 +1,5 @@
 import type { DesignAnalysisContext, SpatialAlgorithmContext } from '@student-api';
-import { bfs, physicalGraph, type Graph } from './graph';
+import { publicRoom, bfs, physicalGraph, type Graph } from './graph';
 
 type Context = DesignAnalysisContext | SpatialAlgorithmContext;
 
@@ -46,7 +46,7 @@ export function efficiency(table: Routes, door?: Door) {
 export function candidates(ctx: Context) {
   const rooms = ctx.design.nodes.filter(room => {
     const fields = 'nodeCustom' in ctx ? ctx.nodeCustom(room.id) : room.custom;
-    return fields.connectable === true;
+    return publicRoom(room, fields);
   });
   const taken = new Set(ctx.design.edges.map(({ source, target }) =>
     Math.min(source, target) + '-' + Math.max(source, target)));
@@ -88,7 +88,7 @@ export const fmt = (n: number) => String(Number(n.toPrecision(5)));
 
 export function proposal(ctx: SpatialAlgorithmContext) {
   const { before, best } = study(ctx);
-  if (!best) return { summary: 'No unlinked, connectable rooms share a wall.', operations: [] };
+  if (!best) return { summary: 'No unlinked public rooms share a wall.', operations: [] };
   if (!before.pairs || best.gain <= 0) {
     return { summary: before.pairs ? 'No valid door reduces mean distance.' :
       'No reachable pair for a baseline mean.', operations: [] };
