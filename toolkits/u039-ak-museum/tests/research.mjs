@@ -265,6 +265,11 @@ function mark(ctx,...ids) {
 const six = layout(6);
 for (let target=3;target<=7;target++) six.design.edges.push({id:10+target,source:1,target,custom:{}});
 check(adaptability.run(six).value===25,'legacy 5 + 10 + 10');
+const temporaryView=viewer.run({...six,inputs:[4,1,0]});
+for(const result of [temporaryView,adaptability.run(six)]) {
+  check([...new Set(Object.values(result.nodeValues))].sort().join()==='TA,TB,TC,TD','short temporary labels');
+}
+check(temporaryView.text.includes('Temporary D:'),'full temporary summary');
 mark(six,1);
 check(adaptability.run(six).value===25,'ignore status outside galleries');
 mark(six,2,3);
@@ -273,8 +278,8 @@ check(fixedGroup.value===7 && fixedGroup.text.includes('4 (1P+3T): 3'),'fixed 1 
 for (const [k,count] of [[2,1],[3,3],[4,3]]) {
   for(let index=1;index<=count;index++) {
     const v=viewer.run({...six,inputs:[k,index,0]});
-    check(v.text.includes('Pattern '+index+'/'+count) && v.nodeValues[2]==='Permanent' &&
-      v.nodeValues[3]==='Permanent' && [4,5,6,7].every(i=>v.nodeValues[i].startsWith('Temporary')),'fixed viewer');
+    check(v.text.includes('Pattern '+index+'/'+count) && v.text.includes('Permanent:') && v.text.includes('Temporary A:') && v.nodeValues[2]==='P' &&
+      v.nodeValues[3]==='P' && [4,5,6,7].every(i=>/^T[ABC]$/.test(v.nodeValues[i])),'fixed viewer');
     if(k===4 && index===1) check(JSON.stringify(v.nodeValues)===JSON.stringify(fixedGroup.nodeValues),'same example');
   }
 }
