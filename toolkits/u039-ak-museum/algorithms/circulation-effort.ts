@@ -30,6 +30,6 @@ export default defineDesignAnalysis({
       'Search complete.',
     ].join('\u2028');
     const highlights = mode === 2 ? repeated.map(edge => edge.id) : [...chosen.counts.keys()];
-    return { ...card(text, undefined, undefined, highlights), nodeValues: chosen.visits };
+    return { ...card(text, chosen.repeats, undefined, highlights), nodeValues: chosen.visits };
   },
 });

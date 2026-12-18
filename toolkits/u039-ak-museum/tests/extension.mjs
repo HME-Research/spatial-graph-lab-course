@@ -59,10 +59,10 @@ for (const plan of [flexible,loop]) {
   }
   const c = circulation.run({...applied,inputs:[1]});
   const a = adaptability.run({...applied,inputs:[0]});
-  check(c.value === undefined && c.text === 'Minimum Repeated Connections: 0\u2028Gallery Revisits: 0\u2028Tour Steps: 4\u2028Search complete.', 'applied tour');
+  check(c.value === 0 && c.text === 'Minimum Repeated Connections: 0\u2028Gallery Revisits: 0\u2028Tour Steps: 4\u2028Search complete.', 'applied tour');
   check(plan.summary.includes('Repeated Connections: 2 → 0. Tour Steps: 4 → 4. Gallery Revisits: 0 → 0.'), 'predicted tour');
   check(plan.summary.includes('Total configurations: 1 → ' + a.value + '.'), 'configuration count');
-  check(a.text.includes('Gallery 27 / all rooms 54 m² (50.0%)'), 'applied areas');
+  check(a.text.includes('Gallery Floor Area: 27 m²\u2028Total Modelled Floor Area: 54 m²\u2028Gallery Floor Area Ratio: 50.0%'), 'applied areas');
   check(a.value === (plan === flexible ? 3 : 2), 'independent total');
 }
 

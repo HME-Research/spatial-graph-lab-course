@@ -71,7 +71,7 @@ for (const service of [boh,toilet]) {
   check(count().value===1 && view().value===1 && circulation.run(ctx).text.startsWith('Minimum Repeated Connections: 0'),'shared independent access');
   s.custom.sharedCirculation=false;
   check(count().value===0 && !view().value && circulation.run(ctx).text.startsWith('Minimum Repeated Connections: 2'),'gallery cannot serve as shared path');
-  check(count().text.includes('Gallery 18 / all rooms 54'),'service area retained');
+  check(count().text.includes('Gallery Floor Area: 18 m²\u2028Total Modelled Floor Area: 54 m²'),'service area retained');
   const plan=run(ctx,'Adaptability',9);
   check(plan.operations[0]?.target===3 && plan.operations[0].relationship==='access','repair independent access');
   s.function='corridor';
@@ -111,13 +111,19 @@ check(JSON.stringify([statusDoor,network])===JSON.stringify(JSON.parse(legacy).s
 // Compare all priorities on the same unchanged graph.
 const base = layout();
 const original = JSON.stringify(base.design);
+const branches=layout();
+branches.design.edges.splice(1,3,{id:2,source:1,target:3,custom:{}});
+const depths=depth.run({...branches,functions,inputs:[1]});
+check(depths.value===1 && depths.text==='Maximum Depth: 1 step\u2028Unreachable Rooms: 2\u2028Deepest Rooms: Gallery 2, Gallery 3','depth headline and ties');
+check(depth.run({...branches,functions,inputs:[4]}).value===0,'zero depth headline');
+check(depth.run({...branches,functions,inputs:[]}).text==='Select a starting space.','missing start');
 const one = run(base,'Circulation');
 const two = run(base,'Adaptability');
 check(!('maximum' in optimise.parameters),'no maximum input');
 check(one.operations.length === 1 && one.operations[0].target === 5, 'shortest intervention for circulation');
 check(two.operations.length === 1 && two.operations[0].target===5, 'one best door');
 check(JSON.stringify(base.design) === original, 'no mutation');
-check(adaptability.run(base).text.includes('Gallery 36 / all rooms 72 m² (50.0%)'), 'built area ratio');
+check(adaptability.run(base).text.includes('Gallery Floor Area: 36 m²\u2028Total Modelled Floor Area: 72 m²\u2028Gallery Floor Area Ratio: 50.0%'), 'built area ratio');
 
 // Apply each returned edge to a fresh in-memory graph and recount.
 function apply(plan) {
@@ -132,7 +138,7 @@ function apply(plan) {
 const loop = apply(one);
 check(circulation.run(loop).text === summary(0,0,5), 'revisit-free');
 check(!run(loop,'Circulation').operations.length, 'already zero');
-check(adaptability.run(loop).text.includes('feasible: 2'), 'two exhibitions');
+check(adaptability.run(loop).text.includes('Maximum Feasible Exhibitions (2–4): 2'), 'two exhibitions');
 const next = run(loop,'Adaptability');
 check(next.summary.includes('max exhibitions 3'), 'two to three');
 check(adaptability.run(apply(two)).value===3,'one-door recount');
@@ -161,6 +167,8 @@ fixed.customFields.edges.push({key:'walkable',default:false});
 check(!run(fixed,'Circulation').operations.length, 'project defaults');
 const dense = layout(19);
 for (let i=3;i<=20;i++) dense.design.edges.push({id:20+i,source:1,target:i,custom:{}});
+const longTie=depth.run({...dense,functions,inputs:[1]});
+check(longTie.text.includes('Gallery') && longTie.text.endsWith('20') && longTie.text.length<=300,'deepest gallery labels');
 // All 18 cut positions are available. Choose one, two or three of them.
 check(adaptability.run(dense).value===18+153+816,'19-gallery chain completes');
 const manyDoors = layout(19);
@@ -221,7 +229,7 @@ spur.design.nodes[1].function = 'corridor';
 spur.design.nodes[2].function = 'landing';
 const out = circulation.run(spur);
 check(out.text === summary(3,0,6), 'common spaces');
-check(out.value === undefined && out.highlightEdges.length === 3, 'text-only summary retains network');
+check(out.value === 3 && out.highlightEdges.length === 3, 'numeric headline retains network');
 const door = run(spur,'Circulation');
 check(door.operations[0]?.target === 4 && door.summary.includes('After: 0 repeated traversals'), 'zero revisits can improve');
 
@@ -278,7 +286,7 @@ mark(six,1);
 check(adaptability.run(six).value===25,'ignore status outside galleries');
 mark(six,2,3);
 const fixedGroup = adaptability.run(six);
-check(fixedGroup.value===7 && fixedGroup.text.includes('4 (1P+3T): 3'),'fixed 1 + 3 + 3');
+check(fixedGroup.value===7 && fixedGroup.text.includes('4 Exhibitions (1P+3T): 3'),'fixed 1 + 3 + 3');
 for (const [k,count] of [[2,1],[3,3],[4,3]]) {
   for(let index=1;index<=count;index++) {
     const v=viewer.run({...six,inputs:[k,index,0]});
