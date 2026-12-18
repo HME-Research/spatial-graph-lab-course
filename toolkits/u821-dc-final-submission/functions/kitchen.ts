@@ -9,7 +9,5 @@ export default defineFunction({
   custom: {
     zone: { kind: 'enum', values: ['public', 'private', 'service', 'circulation'], default: 'service' },
     privacy: { kind: 'enum', values: ['shared', 'household', 'restricted'], default: 'restricted' },
-    ventilation: { kind: 'enum', values: ['natural', 'mechanical', 'both'] },
-    serviceAccess: { kind: 'boolean' },
   },
 });

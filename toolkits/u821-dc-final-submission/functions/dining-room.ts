@@ -9,6 +9,5 @@ export default defineFunction({
   custom: {
     zone: { kind: 'enum', values: ['public', 'private', 'service', 'circulation'], default: 'public' },
     privacy: { kind: 'enum', values: ['shared', 'household', 'restricted'], default: 'shared' },
-    seatingCapacity: { kind: 'number', min: 0 },
   },
 });
