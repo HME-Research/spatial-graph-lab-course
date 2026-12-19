@@ -18,6 +18,14 @@ Vertical: Stair.
 | Access need (`accessNeed`) | rooms | yes / no | Must a wheelchair user be able to reach this room? Each Function gives a default. |
 | Step-free (`stepFree`) | relationships | yes / no | Can you pass between the two rooms without a step, threshold or stair? |
 
+## Algorithms
+
+| Algorithm | Where in the app | What it does |
+|---|---|---|
+| BFS: steps from a room | Analyse › Node | Select a start room: every room is coloured by its steps from it (unreachable rooms: no value); the text names the deepest room(s) and counts unreachable rooms. |
+| Step-free reach | Analyse › Network | From the Entrance, follows only step-free relationships: rooms with an access need are marked reachable or blocked; blocked rooms are highlighted and listed. |
+| Ramp the steps | Transform | Sets Step-free = yes on each same-floor step between a room reachable step-free and one that is not; skips steps that are not barriers; reports stairs. |
+
 ## Designs
 
 - `u065-si-design-a` — two-bed ground-floor flat, 8 rooms, one floor.
