@@ -1,0 +1,577 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "name": "B Scattered Gardens",
+    "description": "The research concept, architectural design direction and spatial design were developed by Renfu Zhu. AI tools assisted with digital modelling, computational analysis, architectural drawings and presentation materials. Six 36 m\u00b2 dwellings, 72 m\u00b2 of shared gardens. Assumed routes and furnishing allowances for testing."
+  },
+  "nextNodeId": 20,
+  "nextEdgeId": 19,
+  "nodes": [
+    {
+      "id": 1,
+      "function": "home",
+      "position": [
+        0,
+        2,
+        0
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "function": "home",
+      "position": [
+        3,
+        0,
+        0
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "function": "home",
+      "position": [
+        6,
+        2,
+        0
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "function": "home",
+      "position": [
+        0,
+        1,
+        1
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "function": "home",
+      "position": [
+        3,
+        0,
+        1
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "function": "home",
+      "position": [
+        6,
+        1,
+        1
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "function": "landing",
+      "position": [
+        2,
+        1,
+        0
+      ],
+      "size": [
+        1,
+        4,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 8,
+      "function": "landing",
+      "position": [
+        3,
+        2,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 9,
+      "function": "landing",
+      "position": [
+        5,
+        1,
+        0
+      ],
+      "size": [
+        1,
+        4,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 10,
+      "function": "landing",
+      "position": [
+        2,
+        1,
+        1
+      ],
+      "size": [
+        1,
+        3,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 11,
+      "function": "landing",
+      "position": [
+        3,
+        2,
+        1
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 12,
+      "function": "landing",
+      "position": [
+        5,
+        1,
+        1
+      ],
+      "size": [
+        1,
+        3,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 13,
+      "function": "garden",
+      "position": [
+        0,
+        4,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "usable": 10,
+        "capacity": 13
+      }
+    },
+    {
+      "id": 14,
+      "function": "garden",
+      "position": [
+        6,
+        4,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "usable": 10,
+        "capacity": 13
+      }
+    },
+    {
+      "id": 15,
+      "function": "garden",
+      "position": [
+        3,
+        3,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {
+        "usable": 4,
+        "capacity": 6
+      }
+    },
+    {
+      "id": 16,
+      "function": "garden",
+      "position": [
+        0,
+        3,
+        1
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "usable": 12,
+        "capacity": 14
+      }
+    },
+    {
+      "id": 17,
+      "function": "garden",
+      "position": [
+        6,
+        3,
+        1
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {
+        "usable": 4,
+        "capacity": 7
+      }
+    },
+    {
+      "id": 18,
+      "function": "landing",
+      "position": [
+        0,
+        1,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 19,
+      "function": "landing",
+      "position": [
+        6,
+        1,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {}
+    }
+  ],
+  "edges": [
+    {
+      "id": 1,
+      "source": 1,
+      "target": 7,
+      "relationship": "access",
+      "custom": {
+        "metres": 3,
+        "stairs": false
+      }
+    },
+    {
+      "id": 2,
+      "source": 2,
+      "target": 8,
+      "relationship": "access",
+      "custom": {
+        "metres": 1.5,
+        "stairs": false
+      }
+    },
+    {
+      "id": 3,
+      "source": 3,
+      "target": 9,
+      "relationship": "access",
+      "custom": {
+        "metres": 3,
+        "stairs": false
+      }
+    },
+    {
+      "id": 4,
+      "source": 7,
+      "target": 8,
+      "relationship": "access",
+      "custom": {
+        "metres": 6,
+        "stairs": false
+      }
+    },
+    {
+      "id": 5,
+      "source": 8,
+      "target": 9,
+      "relationship": "access",
+      "custom": {
+        "metres": 6,
+        "stairs": false
+      }
+    },
+    {
+      "id": 6,
+      "source": 4,
+      "target": 10,
+      "relationship": "access",
+      "custom": {
+        "metres": 3,
+        "stairs": false
+      }
+    },
+    {
+      "id": 7,
+      "source": 5,
+      "target": 11,
+      "relationship": "access",
+      "custom": {
+        "metres": 1.5,
+        "stairs": false
+      }
+    },
+    {
+      "id": 8,
+      "source": 6,
+      "target": 12,
+      "relationship": "access",
+      "custom": {
+        "metres": 3,
+        "stairs": false
+      }
+    },
+    {
+      "id": 9,
+      "source": 10,
+      "target": 11,
+      "relationship": "access",
+      "custom": {
+        "metres": 6,
+        "stairs": false
+      }
+    },
+    {
+      "id": 10,
+      "source": 11,
+      "target": 12,
+      "relationship": "access",
+      "custom": {
+        "metres": 6,
+        "stairs": false
+      }
+    },
+    {
+      "id": 11,
+      "source": 7,
+      "target": 10,
+      "relationship": "access",
+      "custom": {
+        "metres": 6,
+        "stairs": true
+      }
+    },
+    {
+      "id": 12,
+      "source": 7,
+      "target": 13,
+      "relationship": "access",
+      "custom": {
+        "metres": 7.5,
+        "stairs": false
+      }
+    },
+    {
+      "id": 13,
+      "source": 9,
+      "target": 14,
+      "relationship": "access",
+      "custom": {
+        "metres": 7.5,
+        "stairs": false
+      }
+    },
+    {
+      "id": 14,
+      "source": 8,
+      "target": 15,
+      "relationship": "access",
+      "custom": {
+        "metres": 3,
+        "stairs": false
+      }
+    },
+    {
+      "id": 15,
+      "source": 10,
+      "target": 16,
+      "relationship": "access",
+      "custom": {
+        "metres": 6,
+        "stairs": false
+      }
+    },
+    {
+      "id": 16,
+      "source": 12,
+      "target": 17,
+      "relationship": "access",
+      "custom": {
+        "metres": 4.5,
+        "stairs": false
+      }
+    },
+    {
+      "id": 17,
+      "source": 7,
+      "target": 18,
+      "relationship": "access",
+      "custom": {
+        "metres": 7.5,
+        "stairs": false
+      }
+    },
+    {
+      "id": 18,
+      "source": 9,
+      "target": 19,
+      "relationship": "access",
+      "custom": {
+        "metres": 7.5,
+        "stairs": false
+      }
+    }
+  ],
+  "diagram": {
+    "positions": {
+      "1": [
+        120.0,
+        435.0
+      ],
+      "2": [
+        480.0,
+        145.0
+      ],
+      "3": [
+        840.0,
+        435.0
+      ],
+      "4": [
+        1320.0,
+        290.0
+      ],
+      "5": [
+        1680.0,
+        145.0
+      ],
+      "6": [
+        2040.0,
+        290.0
+      ],
+      "7": [
+        300.0,
+        435.0
+      ],
+      "8": [
+        480.0,
+        362.5
+      ],
+      "9": [
+        660.0,
+        435.0
+      ],
+      "10": [
+        1500.0,
+        362.5
+      ],
+      "11": [
+        1680.0,
+        362.5
+      ],
+      "12": [
+        1860.0,
+        362.5
+      ],
+      "13": [
+        120.0,
+        652.5
+      ],
+      "14": [
+        840.0,
+        652.5
+      ],
+      "15": [
+        420.0,
+        507.5
+      ],
+      "16": [
+        1320.0,
+        507.5
+      ],
+      "17": [
+        1980.0,
+        507.5
+      ],
+      "18": [
+        120.0,
+        217.5
+      ],
+      "19": [
+        840.0,
+        217.5
+      ]
+    }
+  },
+  "settings": {
+    "styleBy": "function",
+    "styles": {}
+  }
+}

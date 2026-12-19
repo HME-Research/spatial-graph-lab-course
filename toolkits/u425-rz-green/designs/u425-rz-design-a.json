@@ -1,0 +1,307 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "name": "A Courtyard House",
+    "description": "The research concept, architectural design direction and spatial design were developed by Renfu Zhu. AI tools assisted with digital modelling, computational analysis, architectural drawings and presentation materials. Six 36 m\u00b2 dwellings, 72 m\u00b2 of shared gardens. Assumed routes and furnishing allowances for testing."
+  },
+  "nextNodeId": 11,
+  "nextEdgeId": 10,
+  "nodes": [
+    {
+      "id": 1,
+      "function": "home",
+      "position": [
+        0,
+        2,
+        0
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "function": "home",
+      "position": [
+        2,
+        0,
+        0
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "function": "home",
+      "position": [
+        5,
+        2,
+        0
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "function": "home",
+      "position": [
+        0,
+        2,
+        1
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "function": "home",
+      "position": [
+        2,
+        0,
+        1
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "function": "home",
+      "position": [
+        5,
+        2,
+        1
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "function": "landing",
+      "position": [
+        2,
+        2,
+        0
+      ],
+      "size": [
+        3,
+        1,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 8,
+      "function": "landing",
+      "position": [
+        2,
+        2,
+        1
+      ],
+      "size": [
+        3,
+        1,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 9,
+      "function": "garden",
+      "position": [
+        2,
+        3,
+        0
+      ],
+      "size": [
+        3,
+        2,
+        1
+      ],
+      "custom": {
+        "usable": 32,
+        "capacity": 39
+      }
+    },
+    {
+      "id": 10,
+      "function": "garden",
+      "position": [
+        2,
+        3,
+        1
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "usable": 8,
+        "capacity": 14
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": 1,
+      "source": 1,
+      "target": 7,
+      "relationship": "access",
+      "custom": {
+        "metres": 4.5,
+        "stairs": false
+      }
+    },
+    {
+      "id": 2,
+      "source": 2,
+      "target": 7,
+      "relationship": "access",
+      "custom": {
+        "metres": 3,
+        "stairs": false
+      }
+    },
+    {
+      "id": 3,
+      "source": 3,
+      "target": 7,
+      "relationship": "access",
+      "custom": {
+        "metres": 4.5,
+        "stairs": false
+      }
+    },
+    {
+      "id": 4,
+      "source": 4,
+      "target": 8,
+      "relationship": "access",
+      "custom": {
+        "metres": 4.5,
+        "stairs": false
+      }
+    },
+    {
+      "id": 5,
+      "source": 5,
+      "target": 8,
+      "relationship": "access",
+      "custom": {
+        "metres": 3,
+        "stairs": false
+      }
+    },
+    {
+      "id": 6,
+      "source": 6,
+      "target": 8,
+      "relationship": "access",
+      "custom": {
+        "metres": 4.5,
+        "stairs": false
+      }
+    },
+    {
+      "id": 7,
+      "source": 7,
+      "target": 8,
+      "relationship": "access",
+      "custom": {
+        "metres": 6,
+        "stairs": true
+      }
+    },
+    {
+      "id": 8,
+      "source": 7,
+      "target": 9,
+      "relationship": "access",
+      "custom": {
+        "metres": 4.5,
+        "stairs": false
+      }
+    },
+    {
+      "id": 9,
+      "source": 8,
+      "target": 10,
+      "relationship": "access",
+      "custom": {
+        "metres": 4.5,
+        "stairs": false
+      }
+    }
+  ],
+  "diagram": {
+    "positions": {
+      "1": [
+        120.0,
+        435.0
+      ],
+      "2": [
+        360.0,
+        145.0
+      ],
+      "3": [
+        720.0,
+        435.0
+      ],
+      "4": [
+        1320.0,
+        435.0
+      ],
+      "5": [
+        1560.0,
+        145.0
+      ],
+      "6": [
+        1920.0,
+        435.0
+      ],
+      "7": [
+        420.0,
+        362.5
+      ],
+      "8": [
+        1620.0,
+        362.5
+      ],
+      "9": [
+        420.0,
+        580.0
+      ],
+      "10": [
+        1560.0,
+        507.5
+      ]
+    }
+  },
+  "settings": {
+    "styleBy": "function",
+    "styles": {}
+  }
+}

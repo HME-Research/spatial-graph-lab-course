@@ -1,0 +1,1 @@
+A Courtyard House and B Scattered Gardens. Both have six 36 m² homes and 72 m² shared outdoor space, including 40 m² assumed furnished. Gardens are gross footprints. Stair connections are graph edges.
