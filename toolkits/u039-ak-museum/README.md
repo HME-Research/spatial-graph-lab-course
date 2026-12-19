@@ -11,7 +11,7 @@ The study tests whether one door can reduce repeated movement for visitors or gi
 ## Run the study
 
 1. From the repository root, run `npm run dev` and open [the museum toolkit](http://localhost:5173/?toolkit=u039-ak-museum).
-2. Use **Open toolkit design…** when the [design files](designs/README.md) are available. For separate project exports, use **Open project** instead.
+2. Use **Open toolkit design…** to select either of the two [included designs](designs/README.md). For separate project exports, use **Open project** instead.
 3. Keep an original scenario and run the sequence below on a duplicate. In **Transform**, select **03 Connection Optimisation**, choose the priority, preview the proposed door and apply it before the next step. Rerun the analyses after each change.
 4. Use **0 m²** for each minimum area input unless a test specifies 60 m². The analysis, viewer and transformation have separate inputs.
 
@@ -33,9 +33,9 @@ The study tests whether one door can reduce repeated movement for visitors or gi
 
 ## Analyses and transformation
 
-- **Analyse → Node → 01 Spatial Depth**. Select Entrance 1. BFS counts steps to all rooms, including BOH and Toilet, and identifies the deepest and unreachable rooms.
+- **Analyse → Node → 01 Spatial Depth**. Select any room as the BFS starting point. To reproduce the report, select Entrance 1. BFS counts steps to all reachable rooms, including BOH and Toilet, and identifies the deepest and unreachable rooms.
 - **Analyse → Queries → 02-A Circulation**. Visit all galleries and return to the entrance. Minimise **repeated traversals / gallery revisits / tour steps**, in that order. Reusing a connection in either direction counts as a repeat. Mode 1 highlights all used links, mode 2 only repeats. Gallery colours show visit counts.
-- **Analyse → Queries → 02-B Exhibition Adaptability**. Each group needs internal gallery connectivity, at least one independent entrance route via shared spaces, no walkable Open boundary to another gallery and sufficient area. After validation, combine groups to assign every temporary gallery exactly once. Group order does not matter. The headline sums the three counts. The graph shows one example at the highest feasible count.
+- **Analyse → Queries → 02-B Exhibition Adaptability**. The analysis evaluates configurations for 2, 3 and 4 simultaneous exhibitions. Each group needs internal gallery connectivity, at least one independent entrance route via shared spaces, no walkable Open boundary to another gallery and sufficient area. After validation, combine groups to assign every temporary gallery exactly once. Group order does not matter. The headline sums the three counts. The graph shows one example at the highest feasible count.
 - **Analyse → Queries → Partition Viewer**. Select the exhibition count, pattern number (from 1) and minimum area. P and TA–TD identify groups. Highlights show doors to close.
 - **Transform → 03 Connection Optimisation**. Both rooms must be the Entrance, galleries or shared rooms. They must share a wall, permit a direct horizontal Access door and have no existing relationship. Circulation uses the 02-A priorities. Adaptability maximises feasible exhibition count, then total configurations. Equal scores favour the lowest room ID pair. Only a strict improvement produces a proposal.
 
@@ -76,7 +76,7 @@ Search limits can prevent completion. Incomplete results cannot establish an opt
 
 ## Verification
 
-Run from the repository root. Until the designs are added, toolkit validation checks definitions without running the report examples.
+Run from the repository root. Run the checks below, then open both designs to reproduce the report examples.
 
 ```sh
 npm run check:toolkit -- -t u039-ak-museum
