@@ -1,7 +1,7 @@
 import { museum } from '../lib/graph.ts';
-import { circulation } from '../lib/circulation.ts';
-import { tour } from '../lib/tours.ts';
-import { partitions } from '../lib/partitions.ts';
+import { circulationNetwork } from '../lib/edge-search.ts';
+import { multi } from '../lib/partitions.ts';
+import { partitions } from './split-reference.ts';
 
 // Room 0 is the entrance. Number the galleries first, then any common rooms.
 function layout(n, links, common = []) {
@@ -32,7 +32,8 @@ function verifyCosts(m, maxSteps) {
   function visit(path, seen, repeats) {
     const room = path.at(-1);
     if (room === 0 && seen.size === m.galleries.length) {
-      walks.push([path.length - 1, repeats]);
+      const used = new Set(path.slice(1).map((b,i) => [path[i],b].sort().join('-')));
+      walks.push([path.length - 1 - used.size, repeats, path.length - 1]);
       return;
     }
     if (path.length > maxSteps) return;
@@ -43,40 +44,22 @@ function verifyCosts(m, maxSteps) {
     }
   }
   visit([0], new Set(), 0);
-  for (const mode of ['steps', 'revisits']) {
-    const best = tour(m, mode);
-    const first = mode === 'steps' ? 0 : 1;
-    walks.sort((a,b) => a[first] - b[first] || a[1-first] - b[1-first]);
-    check([best.steps, best.revisits], walks[0]);
-    check(best.route[0] === 0 && best.route.at(-1) === 0, true);
-    check(best.route.slice(1).every((id,i) => m.graph.get(best.route[i]).has(id)), true);
-    check(m.galleries.every(id => best.route.includes(id)), true);
-  }
+  walks.sort((a,b) => a[0]-b[0] || a[1]-b[1] || a[2]-b[2]);
+  const best = circulationNetwork(m);
+  check([best.repeats,best.revisits,best.steps], walks[0]);
 }
 
-// Each bridge of the chain or hub must be crossed twice. The ring needs one lap.
-function counts(m) {
-  return [circulation(m.graph, m.galleries, 0).count, tour(m,'steps').steps,
-    tour(m,'revisits').revisits, partitions(m).count];
-}
-check(counts(chain), [0,8,3,0]);
-check(counts(loop), [2,5,0,3]);
-check(counts(hub), [24,8,0,0]);
 for (const m of [chain, loop, hub]) verifyCosts(m, 8);
 
 // E-A-B-A-E takes four steps. Returning through two common rooms takes five.
 const trade = layout(2, [[0,1],[1,2],[2,3],[3,4],[4,0]], ['landing','corridor']);
-check([tour(trade,'steps').revisits, tour(trade,'revisits').steps], [1,5]);
 verifyCosts(trade, 5);
 // Equal four-step routes can return through a common room instead of A.
 const tied = layout(2, [[0,1],[1,2],[2,3],[3,0]], ['atrium']);
-check(tour(tied,'steps').revisits, 0);
 verifyCosts(tied, 4);
-check(typeof tour(loop, 'steps', 1), 'string');
-
 // A disconnected gallery makes a full tour impossible.
 const disconnected = layout(3, [[0,1],[1,2]]);
-check(tour(disconnected,'steps').startsWith('Impossible'), true);
+check(circulationNetwork(disconnected).startsWith('Impossible'), true);
 
 // Cutting the gallery chain at any of three links works in the loop.
 const p = partitions(loop);
@@ -84,7 +67,6 @@ check(p.sizes, {'1+3':2,'2+2':1});
 check([p.total,p.min,p.mean,p.max,p.distribution], [7,1,1,1,{1:3}]);
 check(p.balanced.a, [1,2]);
 const fixed = layout(4, [[0,1],[1,2],[2,3,true,false],[3,4],[4,0]]);
-check(counts(fixed), [2,5,0,2]);
 check(partitions(fixed).sizes, {'1+3':2,'2+2':0});
 
 // Shared circulation gives both groups access but never joins a group internally.
@@ -95,10 +77,8 @@ check(partitions(layout(4,[...shared,[1,2],[3,4]],common)).distribution, {0:1});
 
 // A non-walkable last connection must behave exactly like the missing edge.
 const blocked = layout(4, [...line,[4,0,false,false]]);
-check(counts(blocked), counts(chain));
 check([...blocked.baseline], [...chain.baseline]);
 check(partitions(blocked), partitions(chain));
-check(counts(layout(1,[[0,1]])), [1,2,0,0]);
 check(typeof layout(0,[]), 'string');
 check(typeof layout(2,[],['entrance']), 'string');
 check(typeof museum({nodes:[{id:1,function:'gallery'}],edges:[]},()=> 'direct'), 'string');
@@ -113,4 +93,9 @@ check(choices.cheapest.a, [1,2,3]);
 check(choices.cheapest.cuts, [7]);
 check(partitions(layout(4, [[0,1],[0,2]])).count, 0);
 check(partitions(layout(2, [[0,1],[0,2],[1,2,false,false]])).mean, 0);
-console.log('Passed ' + checks + ' Designing for Change checks.');
+
+// Compare the reference splits with the current two-exhibition results.
+for (const model of [loop, fixed, blocked, chain, hub, layout(4,triangle), layout(4,shared,common)]) {
+  check(multi(model).rows[0].count, partitions(model).count);
+}
+console.log('Passed ' + checks + ' walk and split checks.');

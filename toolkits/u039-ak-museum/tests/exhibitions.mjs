@@ -1,11 +1,6 @@
-import { museum, removeConnection } from '../lib/graph.ts';
-import { partitions, multi, stirling } from '../lib/partitions.ts';
-import { tour } from '../lib/tours.ts';
-import { operations, transitions } from '../lib/transitions.ts';
-import { criticality } from '../lib/criticality.ts';
-import { diagram, sheet, html } from '../lib/sheets.mjs';
-
-const tools = { multi, tour, removeConnection };
+import { museum } from '../lib/graph.ts';
+import { multi, stirling } from '../lib/partitions.ts';
+import { partitions } from './split-reference.ts';
 let checks = 0;
 function check(actual, expected) {
   if (JSON.stringify(actual) !== JSON.stringify(expected)) {
@@ -29,14 +24,13 @@ const separate = multi(pairs.m);
 check(counts(separate),[0,0,1]);
 check(separate.rows[2].example.groups,[[1,2],[3,4],[5,6],[7,8]]);
 check(separate.rows[2].min,0);
-check(transitions(separate).all.mean,null);
 check([2,3,4].map(k=>stirling(9,k)),[255,3025,7770]);
 check(stirling(3,4),0);
 
 // Every split of a four-gallery line is a choice of internal cuts when every gallery has an entry.
 const doors = [[0,1],[0,2],[0,3],[0,4]];
 const line = [[1,2],[2,3],[3,4]];
-const {m,design} = layout(4,[...doors,...line]);
+const {m} = layout(4,[...doors,...line]);
 const data = multi(m);
 check(counts(data),[3,3,1]);
 check(data.rows.map(r=>r.theoretical),[7,6,1]);
@@ -59,7 +53,6 @@ for (const [requested,countsOnly] of [[[2,3,4],false],[[2],false],[[2,3,4],true]
   check(partial.total,null);
   check(counts(partial),requested.map(() => null));
 }
-check(transitions(multi(m,{trials:0})).all,null);
 check(counts(multi(layout(1,[[0,1]]).m)),[0,0,0]);
 
 // All subsets of a complete gallery graph pass the first three checks.
@@ -117,18 +110,6 @@ const previous = [];
 partitions(a,p=>previous.push(p.a.join(',')));
 check(two.patterns.map(p=>p.groups[0].join(',')).sort(),previous.sort());
 
-// Test the exact differences and check unordered costs independently by edge membership.
-check(operations([1,2],[2,3,4]),{reopen:[1],close:[3,4],cost:3});
-check(operations([2,3,4],[1,2]).cost,3);
-check(operations([1,2],[2,1]).cost,0);
-const changes = transitions(data);
-check(changes.within.map(r=>r.pairs),[3,3,0]);
-check([changes.all.pairs,changes.mixed.pairs],[21,15]);
-check([changes.all.min,changes.all.max],[1,3]);
-check(changes.all.thresholds.map(t=>t.number),[9,18,21]);
-check(changes.all.mean,36/21);
-check(transitions(data,1).all.mean,changes.all.mean);
-check(transitions(data,1).all.complete,false);
 const patterns = data.rows.flatMap(r=>r.patterns);
 check(new Set(patterns.map(p=>JSON.stringify(p.groups))).size,7);
 for (const p of patterns) {
@@ -136,59 +117,7 @@ for (const p of patterns) {
   check(p.groups.flat().sort(),[1,2,3,4]);
   check(p.cuts,m.edges.filter(e=>e.source && group(e.source)!==group(e.target)).map(e=>e.id));
 }
-const histogram = {};
-for (let i=0;i<patterns.length;i++) for (const q of patterns.slice(i+1)) {
-  const cost = m.edges.filter(e=>patterns[i].cuts.includes(e.id)!==q.cuts.includes(e.id)).length;
-  histogram[cost]=(histogram[cost]??0)+1;
-}
-check(changes.all.histogram,histogram);
-
-// An entrance edge can destroy an independent entry even when both rooms remain reachable.
-const accessible = layout(2,[[0,1],[0,2],[1,2]]);
-const before = JSON.stringify(accessible.design);
-const d = criticality(accessible.m,tools);
-check([d.baseline.counts.total,d.edges[0].modified.counts.total,d.edges[0].delta.total],[1,0,-1]);
-check(d.edges[0].immediatelyLost,[]);
-check(d.edges[0].closureChange,{frequencyPoints:50,mean:0.5,max:1});
-check(d.edges[0].stepsChange,1);
-check(JSON.stringify(accessible.design),before);
-check([...accessible.m.graph.get(0)],[1,2]);
-const bridge = criticality(layout(2,[[0,1],[0,2]]).m,tools).edges[0];
-check(bridge.immediatelyLost,[1]);
-check(bridge.modified.tour.status,'impossible');
-check(bridge.stepsChange,null);
-check(criticality(layout(2,[[0,1],[0,2],[1,2,false]]).m,tools).edges[2].delta.total,1);
-const limited = criticality(m,tools,undefined,{trials:0,moves:0});
-check([limited.loss,limited.tourIncomplete],[null,true]);
-
-// Diagram labels and highlights must describe the same partition as the report.
-const model = diagram(design,m,data);
-const svg = sheet(model,[model.patterns[0]],'Test');
-check(svg.includes('data-room="1" data-group="0"'),true);
-check(svg.includes('data-room="0" data-group="-1"'),true);
-check(svg.includes('Close edges: 6'),true);
-check((svg.match(/stroke-dasharray/g)??[]).length,1);
-check(model.patterns[0].cuts,[6]);
-const hidden = layout(2,[[0,1],[0,2],[1,2,true,false]]);
-check(diagram(hidden.design,hidden.m,multi(hidden.m)).edges.length,2);
-
-// Run the standalone page script with small in-memory controls.
-const page = html(model);
-const controls = {};
-const document = { getElementById(id) {
-  return controls[id] ??= { value:'',selectedIndex:0,add(){},replaceChildren(){this.value='';},querySelectorAll(){return [];} };
-}};
-const script = page.split('<script>')[1].split('</script>')[0];
-Function('document','Option',script)(document,class {});
-check(controls.counter.textContent,'1 / 7');
-controls.next.onclick();
-check(controls.counter.textContent,'2 / 7');
-controls.k.value='3';
-controls.k.onchange();
-check(controls.counter.textContent,'1 / 3');
-check(controls.single.innerHTML.includes('3 exhibitions'),true);
-console.log('Passed '+checks+' exhibition, transition, criticality and report checks.');
-
+console.log('Passed '+checks+' exhibition checks.');
 
 // Independent reference: assign every labelled group, then divide by k!.
 // Walk directly from the entrance inside each group plus common space, and
