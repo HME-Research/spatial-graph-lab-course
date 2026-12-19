@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "name": "B / Two wings",
+    "description": "Two halls flank the shared bathroom. The east wing has three bedrooms and a private en suite."
+  },
+  "nextNodeId": 12,
+  "nextEdgeId": 13,
+  "nodes": [
+    {
+      "id": 1,
+      "function": "entrance",
+      "position": [2,1,0],
+      "size": [1,1,1],
+      "custom": {
+        "roomName": "Porch",
+        "sharedBath": false
+      }
+    },
+    {
+      "id": 2,
+      "function": "living-room",
+      "position": [0,0,0],
+      "size": [2,2,1],
+      "custom": {
+        "roomName": "Lounge",
+        "sharedBath": false
+      }
+    },
+    {
+      "id": 3,
+      "function": "kitchen",
+      "position": [0,2,0],
+      "size": [1,1,1],
+      "custom": {
+        "roomName": "Kitchen",
+        "sharedBath": false
+      }
+    },
+    {
+      "id": 4,
+      "function": "circulation",
+      "position": [1,2,0],
+      "size": [2,1,1],
+      "custom": {
+        "roomName": "West hall",
+        "sharedBath": false
+      }
+    },
+    {
+      "id": 5,
+      "function": "circulation",
+      "position": [3,2,0],
+      "size": [2,1,1],
+      "custom": {
+        "roomName": "East hall",
+        "sharedBath": false
+      }
+    },
+    {
+      "id": 6,
+      "function": "bedroom",
+      "position": [0,3,0],
+      "size": [2,1,1],
+      "custom": {
+        "roomName": "West",
+        "sharedBath": false
+      }
+    },
+    {
+      "id": 7,
+      "function": "bedroom",
+      "position": [4,3,0],
+      "size": [2,1,1],
+      "custom": {
+        "roomName": "East",
+        "sharedBath": false
+      }
+    },
+    {
+      "id": 8,
+      "function": "bedroom",
+      "position": [4,0,0],
+      "size": [1,2,1],
+      "custom": {
+        "roomName": "Guest",
+        "sharedBath": false
+      }
+    },
+    {
+      "id": 9,
+      "function": "bathroom",
+      "position": [2,3,0],
+      "size": [2,1,1],
+      "custom": {
+        "roomName": "Family bath",
+        "sharedBath": true
+      }
+    },
+    {
+      "id": 10,
+      "function": "bathroom",
+      "position": [5,2,0],
+      "size": [1,1,1],
+      "custom": {
+        "roomName": "En suite",
+        "sharedBath": false
+      }
+    },
+    {
+      "id": 11,
+      "function": "bedroom",
+      "position": [3,0,0],
+      "size": [1,2,1],
+      "custom": {
+        "roomName": "Twin",
+        "sharedBath": false
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": 1,
+      "source": 1,
+      "target": 2,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "source": 1,
+      "target": 4,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "source": 2,
+      "target": 3,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "source": 2,
+      "target": 4,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "source": 3,
+      "target": 4,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "source": 4,
+      "target": 5,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "source": 4,
+      "target": 6,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 8,
+      "source": 6,
+      "target": 9,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 9,
+      "source": 5,
+      "target": 7,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 10,
+      "source": 5,
+      "target": 8,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 11,
+      "source": 5,
+      "target": 11,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 12,
+      "source": 7,
+      "target": 10,
+      "relationship": "access",
+      "custom": {}
+    }
+  ],
+  "diagram": {
+    "positions": {
+      "1": [190,340],
+      "2": [40,340],
+      "3": [40,200],
+      "4": [190,200],
+      "5": [490,200],
+      "6": [190,50],
+      "7": [490,50],
+      "8": [640,340],
+      "9": [340,50],
+      "10": [640,50],
+      "11": [340,340]
+    }
+  },
+  "settings": {
+    "styleBy": "function",
+    "styles": {}
+  }
+}
