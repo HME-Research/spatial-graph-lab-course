@@ -1,5 +1,7 @@
 # Exploring and Optimising Museum Circulation and Exhibition Adaptability
 
+**Final Submission: Spatial Graph Toolkit, Term 1 (2026/27)**
+
 **Toolkit** `u039-ak-museum` · **GitHub** [@akikashiwagi](https://github.com/akikashiwagi) · **Branch** `toolkit/u039-ak`
 
 ## Research question
