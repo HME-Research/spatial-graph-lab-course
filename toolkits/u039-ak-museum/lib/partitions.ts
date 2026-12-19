@@ -213,11 +213,31 @@ export function multi(m: Museum, budget = { trials: 900000 }, countsOnly = false
     }
     return true;
   }
-  const ready = validateGroups();
+  const theoreticalCount = (k: number) => stirling(members(temporary).length, k - offset);
+  function incomplete(k: number, theoretical = theoreticalCount(k)) {
+    return { k, theoretical, complete: false as const, count: null, patterns: [], truncated: true };
+  }
+
+  // A partial list cannot prove that no group exists.
+  if (!validateGroups()) {
+    const rows: ReturnType<typeof enumerate>[] = requested.map(k => incomplete(k));
+    return { rows, total: null, invalid, offset };
+  }
+
+  // Even with one permanent exhibition, every tested count needs a temporary group.
+  if (!byFirst.some(groups => groups.length)) {
+    const rows: ReturnType<typeof enumerate>[] = requested.map(k => {
+      const theoretical = theoreticalCount(k);
+      return { k, theoretical, complete: true, count: 0, patterns: [], truncated: false,
+        example: undefined, sizes: {}, distribution: {}, frequencies: {},
+        ratio: theoretical ? 0 : null, min: null, max: null, mean: null };
+    });
+    return { rows, total: 0, invalid, offset };
+  }
 
   // Stage 2. Combine only groups retained in Stage 1.
   function enumerate(k: number) {
-    const theoretical = stirling(members(temporary).length, k - offset);
+    const theoretical = theoreticalCount(k);
     const patterns: Pattern[] = [];
     const frequencies: Record<number, number> = {};
     const sizes: Record<string, number> = {};
@@ -270,10 +290,8 @@ export function multi(m: Museum, budget = { trials: 900000 }, countsOnly = false
       return true;
     }
 
-    const impossible = invalid || !theoretical || components.length > k || entries.size < k || m.unreachable.length > 0;
-    if (!ready || (!impossible && !visit(temporary, k - offset))) {
-      return { k, theoretical, complete: false as const, count: null, patterns: [], truncated: true };
-    }
+    const impossible = !theoretical || components.length > k || entries.size < k || m.unreachable.length > 0;
+    if (!impossible && !visit(temporary, k - offset)) return incomplete(k, theoretical);
     patterns.sort(comparePatterns);
     const costs = Object.keys(distribution).map(Number);
     return { k, theoretical, complete: true as const, count, patterns,

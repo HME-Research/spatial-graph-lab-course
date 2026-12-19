@@ -90,6 +90,10 @@ For an existing two-choice field, edit **Attributes → Nodes → Exhibition Sta
 7. Reject the group if a resolved walkable Open link joins a member to any gallery outside it.
 8. Reject the group if its summed actual area is below the minimum. Zero disables this restriction.
 9. Save each passing group under its lowest gallery ID and in a lookup for exact membership. Finish the entire list before combining any groups. A partial list cannot establish a result.
+10. If validation reaches the search limit before finishing, stop and report an incomplete search. The counts remain unknown.
+11. Are there any valid temporary exhibition groups? If none remain, return zero for every requested count and skip Stage 2. Even with one permanent exhibition, reaching two exhibitions requires a temporary group. Otherwise proceed to Stage 2.
+
+Exhibition Adaptability, Partition Viewer and Connection Optimisation (Adaptability priority) share these checks.
 
 ### Stage 2 — Combine valid groups into complete exhibition configurations
 

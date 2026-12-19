@@ -47,6 +47,18 @@ check(counts(multi(layout(4,[...doors,[1,2],[2,3,false,false],[3,4]]).m)),[1,2,1
 check(counts(multi(layout(4,[[0,1],...line]).m)),[0,0,0]);
 check(counts(multi(layout(4,doors).m)),[0,0,1]);
 check(multi(m,{trials:0}).total,null);
+
+// Only the permanent group passes. Seven subsets exhaust the budget exactly.
+for (const [requested,countsOnly] of [[[2,3,4],false],[[2],false],[[2,3,4],true]]) {
+  const budget = { trials: 7 };
+  const evaluate = b => multi(m,b,countsOnly,requested,g => g.length === 1 && g[0] === 1,[1]);
+  const empty = evaluate(budget);
+  check([empty.invalid,empty.total,budget.trials],[undefined,0,0]);
+  check(counts(empty),requested.map(() => 0));
+  const partial = evaluate({trials:6});
+  check(partial.total,null);
+  check(counts(partial),requested.map(() => null));
+}
 check(transitions(multi(m,{trials:0})).all,null);
 check(counts(multi(layout(1,[[0,1]]).m)),[0,0,0]);
 
