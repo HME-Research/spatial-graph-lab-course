@@ -14,7 +14,7 @@ The study tests whether one door can reduce repeated movement for visitors or gi
 
 1. From the repository root, run `npm run dev` and open [the museum toolkit](http://localhost:5173/?toolkit=u039-ak-museum).
 2. Use **Open toolkit design…** to select either of the two [included designs](designs/README.md). For separate project exports, use **Open project** instead.
-3. Keep an original scenario and run the sequence below on a duplicate. In **Transform**, select **03 Connection Optimisation**, choose the priority, preview the proposed door and apply it before the next step. Rerun the analyses after each change.
+3. Keep an original scenario and run the sequence below on a duplicate. In **Transform**, select **03 Connection Optimisation**, choose the priority, click **Run**, review the proposed connection and click **Apply** before the next step. Rerun the analyses after each change.
 4. Use **0 m²** for each minimum area input unless a test specifies 60 m². The analysis, viewer and transformation have separate inputs.
 
 ## Rooms and attributes
@@ -58,7 +58,7 @@ One storey, 10 rooms, 10 connections and 8 temporary galleries. From Entrance 1,
 
 ### Design B — Atrium Galleries (report pp. 5–6, 8, 10, 13, 17–18)
 
-Two storeys, 18 rooms, 25 connections and 8 galleries around an atrium. Room 6 is a Corridor. Galleries 3 and 4 are Permanent. Edges 42–44 are non-walkable. From Entrance 1, maximum depth is 5 at Galleries 7, 14, 17 and 18. There are no unreachable rooms.
+Two storeys, 18 rooms, 25 connections and 8 galleries around an atrium. Galleries 3 and 4 are Permanent. Edges 42–44 are non-walkable. From Entrance 1, maximum depth is 5 at Galleries 7, 14, 17 and 18. There are no unreachable rooms.
 
 | Step | Door added | Circulation | Exhibitions | Total |
 |---|---|---|---|---:|
