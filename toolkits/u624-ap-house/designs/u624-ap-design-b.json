@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "name": "Design B \u2013 two-storey house",
+    "description": "A two-floor family house of 14 rooms. Ground: entrance, hall, living room, kitchen, patio, WC, study, utility and a stair. Upper: landing, two bedrooms, bathroom and a roof terrace. The utility room has no connection, to test unreachable rooms."
+  },
+  "nextNodeId": 15,
+  "nextEdgeId": 13,
+  "nodes": [
+    {
+      "id": 1,
+      "function": "entrance",
+      "position": [2, 0, 0],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "function": "circulation",
+      "position": [2, 1, 0],
+      "size": [1, 2, 1],
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "function": "living-room",
+      "position": [0, 0, 0],
+      "size": [2, 2, 1],
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "function": "kitchen",
+      "position": [0, 2, 0],
+      "size": [2, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "function": "bathroom",
+      "position": [3, 1, 0],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "function": "study",
+      "position": [3, 2, 0],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "function": "stair",
+      "position": [2, 3, 0],
+      "size": [1, 1, 2],
+      "custom": {}
+    },
+    {
+      "id": 8,
+      "function": "patio",
+      "position": [-1, 0, 0],
+      "size": [1, 2, 1],
+      "custom": {}
+    },
+    {
+      "id": 9,
+      "function": "circulation",
+      "position": [2, 1, 1],
+      "size": [1, 2, 1],
+      "custom": {}
+    },
+    {
+      "id": 10,
+      "function": "bedroom",
+      "position": [0, 1, 1],
+      "size": [2, 2, 1],
+      "custom": {}
+    },
+    {
+      "id": 11,
+      "function": "bathroom",
+      "position": [3, 1, 1],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 12,
+      "function": "bedroom",
+      "position": [3, 2, 1],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 13,
+      "function": "patio",
+      "position": [0, 0, 1],
+      "size": [2, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 14,
+      "function": "utility",
+      "position": [4, 1, 0],
+      "size": [1, 1, 1],
+      "custom": {}
+    }
+  ],
+  "edges": [
+    {
+      "id": 1,
+      "source": 1,
+      "target": 2,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "source": 2,
+      "target": 3,
+      "relationship": "open",
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "source": 3,
+      "target": 4,
+      "relationship": "open",
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "source": 3,
+      "target": 8,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "source": 2,
+      "target": 5,
+      "relationship": "access",
+      "custom": {
+        "acoustic_door": true
+      }
+    },
+    {
+      "id": 6,
+      "source": 2,
+      "target": 6,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "source": 2,
+      "target": 7,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 8,
+      "source": 7,
+      "target": 9,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 9,
+      "source": 9,
+      "target": 10,
+      "relationship": "access",
+      "custom": {
+        "acoustic_door": true
+      }
+    },
+    {
+      "id": 10,
+      "source": 9,
+      "target": 11,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 11,
+      "source": 9,
+      "target": 12,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 12,
+      "source": 10,
+      "target": 13,
+      "relationship": "access",
+      "custom": {}
+    }
+  ],
+  "diagram": {
+    "positions": {
+      "1": [0, 0],
+      "2": [120, 0],
+      "3": [120, 120],
+      "4": [120, 240],
+      "8": [0, 120],
+      "5": [240, -60],
+      "6": [240, 60],
+      "14": [360, -60],
+      "7": [240, -180],
+      "9": [360, -180],
+      "10": [480, -60],
+      "11": [480, -180],
+      "12": [480, -300],
+      "13": [600, -60]
+    }
+  },
+  "settings": {
+    "styleBy": "function",
+    "styles": {}
+  }
+}

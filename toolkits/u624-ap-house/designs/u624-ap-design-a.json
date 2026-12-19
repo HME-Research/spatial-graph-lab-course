@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "name": "Design A \u2013 single-storey house",
+    "description": "A small one-floor house of 8 rooms: entrance and hall, open living room and kitchen, patio, and a private wing with bedroom, bathroom and study. Small enough to check every result by hand."
+  },
+  "nextNodeId": 9,
+  "nextEdgeId": 9,
+  "nodes": [
+    {
+      "id": 1,
+      "function": "entrance",
+      "position": [0, 0, 0],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "function": "circulation",
+      "position": [0, 1, 0],
+      "size": [3, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "function": "living-room",
+      "position": [1, 0, 0],
+      "size": [2, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "function": "kitchen",
+      "position": [3, 0, 0],
+      "size": [1, 2, 1],
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "function": "bedroom",
+      "position": [0, 2, 0],
+      "size": [2, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "function": "bathroom",
+      "position": [2, 2, 0],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "function": "study",
+      "position": [3, 2, 0],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 8,
+      "function": "patio",
+      "position": [4, 0, 0],
+      "size": [1, 2, 1],
+      "custom": {}
+    }
+  ],
+  "edges": [
+    {
+      "id": 1,
+      "source": 1,
+      "target": 2,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "source": 2,
+      "target": 3,
+      "relationship": "open",
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "source": 3,
+      "target": 4,
+      "relationship": "open",
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "source": 4,
+      "target": 8,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "source": 2,
+      "target": 5,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "source": 2,
+      "target": 6,
+      "relationship": "access",
+      "custom": {
+        "acoustic_door": true
+      }
+    },
+    {
+      "id": 7,
+      "source": 5,
+      "target": 6,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 8,
+      "source": 4,
+      "target": 7,
+      "relationship": "access",
+      "custom": {}
+    }
+  ],
+  "diagram": {
+    "positions": {
+      "1": [0, 0],
+      "2": [120, 0],
+      "3": [240, 0],
+      "4": [360, 0],
+      "8": [480, 0],
+      "5": [120, -120],
+      "6": [240, -120],
+      "7": [360, -120]
+    }
+  },
+  "settings": {
+    "styleBy": "function",
+    "styles": {}
+  }
+}
