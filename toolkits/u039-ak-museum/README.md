@@ -70,7 +70,7 @@ For Entrance 1 and Galleries 2 and 3 in a line, 1–2–3–2–1 gives two repe
 
 ## 02-B Exhibition Adaptability
 
-Choose **Analyse → Queries** and enter the minimum area of each exhibition. Zero disables the area filter. For two, three and four exhibitions, the analysis counts distinct ways to assign every gallery once. Swapping group labels gives the same pattern. The total sums all three counts. The maximum is the largest feasible count tested, or none if no pattern works.
+Choose **Analyse → Queries** and enter the minimum area of each exhibition. Zero disables the area filter. For two, three and four exhibitions, the analysis counts distinct ways to assign every gallery once. Swapping group labels gives the same pattern. The headline shows the sum of all three counts. The graph shows one configuration for the highest feasible count. The maximum is the largest feasible count tested, or none if no pattern works.
 
 ### Exhibition Status
 
@@ -122,13 +122,13 @@ The search scores the baseline, identifies eligible walls, then tests each locat
 
 ## Measuring exhibition space
 
-The app supplies `actual-area` in m² for each room after applied boundary shifts. Only Exhibition Adaptability displays the following measurements.
+The app supplies `actual-area` in m² for each room after applied boundary shifts. 02-B calculates the following measurements internally and omits them from its results.
 
 - **Gallery** sums gallery room plans. Each exhibition sums its own assigned galleries.
 - **All rooms** sums every modelled room plan once, including rooms on different levels. A tall room contributes once. Generated connectors and unmodelled space are outside this sum. The API does not supply verified gross building floor area.
-- **Gallery share** is 100 × gallery area / all-room area. Missing measurements show N/A. A positive minimum requires reliable areas for every gallery.
+- **Gallery share** is 100 × gallery area / all-room area. Missing measurements remain unavailable. A positive minimum requires reliable areas for every gallery.
 
-The viewer and Adaptability priority apply the minimum-area filter. Recheck areas in Exhibition Adaptability after applying changes. The optimiser does not trade wall area against connectivity.
+The viewer and Adaptability priority apply the minimum-area filter. Use the same minimum when comparing configurations after applying changes. The optimiser does not trade wall area against connectivity.
 
 ### Exhibition Wall Area Lost (m²)
 

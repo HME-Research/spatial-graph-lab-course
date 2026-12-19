@@ -1,3 +1,4 @@
+import { space } from '../lib/space.ts';
 import extension from '../lib/strategic-extension.ts';
 import circulation from '../algorithms/circulation-effort.ts';
 import adaptability from '../algorithms/multi-exhibition.ts';
@@ -62,7 +63,8 @@ for (const plan of [flexible,loop]) {
   check(c.value === 0 && c.text === 'Minimum Repeated Connections: 0\u2028Gallery Revisits: 0\u2028Tour Steps: 4\u2028Search complete.', 'applied tour');
   check(plan.summary.includes('Repeated Connections: 2 → 0. Tour Steps: 4 → 4. Gallery Revisits: 0 → 0.'), 'predicted tour');
   check(plan.summary.includes('Total configurations: 1 → ' + a.value + '.'), 'configuration count');
-  check(a.text.includes('Gallery Floor Area: 27 m²\u2028Total Modelled Floor Area: 54 m²\u2028Gallery Floor Area Ratio: 50.0%'), 'applied areas');
+  const areas = space(applied);
+  check(areas.gallery === 27 && areas.total === 54 && areas.ratio === '50.0%', 'applied areas');
   check(a.value === (plan === flexible ? 3 : 2), 'independent total');
 }
 

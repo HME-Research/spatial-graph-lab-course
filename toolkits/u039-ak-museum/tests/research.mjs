@@ -1,3 +1,4 @@
+import { space } from '../lib/space.ts';
 import depth from '../algorithms/spatial-depth.ts';
 import { candidates } from '../lib/movement.ts';
 import toolkit from '../toolkit.ts';
@@ -71,7 +72,7 @@ for (const service of [boh,toilet]) {
   check(count().value===1 && view().value===1 && circulation.run(ctx).text.startsWith('Minimum Repeated Connections: 0'),'shared independent access');
   s.custom.sharedCirculation=false;
   check(count().value===0 && !view().value && circulation.run(ctx).text.startsWith('Minimum Repeated Connections: 2'),'gallery cannot serve as shared path');
-  check(count().text.includes('Gallery Floor Area: 18 m²\u2028Total Modelled Floor Area: 54 m²'),'service area retained');
+  check(space(ctx).gallery === 18 && space(ctx).total === 54,'service area retained');
   const plan=run(ctx,'Adaptability',9);
   check(plan.operations[0]?.target===3 && plan.operations[0].relationship==='access','repair independent access');
   s.function='corridor';
@@ -123,7 +124,9 @@ check(!('maximum' in optimise.parameters),'no maximum input');
 check(one.operations.length === 1 && one.operations[0].target === 5, 'shortest intervention for circulation');
 check(two.operations.length === 1 && two.operations[0].target===5, 'one best door');
 check(JSON.stringify(base.design) === original, 'no mutation');
-check(adaptability.run(base).text.includes('Gallery Floor Area: 36 m²\u2028Total Modelled Floor Area: 72 m²\u2028Gallery Floor Area Ratio: 50.0%'), 'built area ratio');
+const areas = space(base);
+check(areas.gallery === 36 && areas.total === 72 && areas.ratio === '50.0%', 'built area ratio');
+check(!/floor area|all rooms/i.test(adaptability.run(base).text), 'hide floor area metrics');
 
 // Apply each returned edge to a fresh in-memory graph and recount.
 function apply(plan) {
@@ -156,7 +159,8 @@ const pattern = viewer.run({...loop,inputs:[2,1,18]});
 check(pattern.text.includes('Pattern 1/1') && !pattern.text.includes('m²'), 'filtered viewer');
 check(!run(loop,'Adaptability',18).operations.length, 'no extra valid splits');
 loop.metrics.value = key => key === 'actual-area' ? null : 'direct';
-check(adaptability.run(loop).text.includes('N/A'), 'missing measurement');
+check(space(loop).ratio === 'N/A' && !adaptability.run(loop).text.includes('N/A'), 'missing measurement');
+check(adaptability.run({...loop,inputs:[1]}).text.includes('Gallery area missing'), 'warn when minimum requires area');
 check(!run(loop,'Adaptability',1).operations.length, 'cannot enforce missing measurement');
 
 // Check defaults, permissions, project overrides and incomplete searches.

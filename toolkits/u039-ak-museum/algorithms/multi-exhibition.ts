@@ -21,14 +21,11 @@ export default defineDesignAnalysis({
     const data = multi(m, undefined, false, [2,3,4], area.accepts, permanent);
     const counts = data.rows.map(r => r.k + ' (' + data.offset + 'P+' + (r.k-data.offset) + 'T): ' + (r.count ?? 'incomplete')).join(' · ');
     const key = 'P permanent, T temporary. ';
-    if (data.total === null) return card(key + counts + '. Search incomplete. Total and maximum unknown. ' + area.text);
+    if (data.total === null) return card(key + counts + '. Search incomplete. Total and maximum unknown.');
     const pattern = data.rows.map(r => r.complete ? r.example : undefined).reverse().find(Boolean);
     const lines = [
       ...data.rows.map(r => `${r.k} Exhibitions (${data.offset}P+${r.k - data.offset}T): ${r.count}`),
       'Maximum Feasible Exhibitions (2–4): ' + (pattern?.groups.length ?? 'none'),
-      'Gallery Floor Area: ' + (area.gallery === undefined ? 'N/A' : area.gallery + ' m²'),
-      'Total Modelled Floor Area: ' + (area.total === undefined ? 'N/A' : area.total + ' m²'),
-      'Gallery Floor Area Ratio: ' + area.ratio,
       key.trim(),
     ];
     if (data.invalid) lines.unshift('Invalid permanent exhibition: ' + data.invalid + '.');
