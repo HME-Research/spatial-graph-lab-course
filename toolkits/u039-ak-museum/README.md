@@ -66,7 +66,7 @@ Every move adds nonnegative costs and one step. Extending a route cannot improve
 
 For Entrance 1 and Galleries 2 and 3 in a line, 1–2–3–2–1 gives two repeats, one gallery revisit and four steps. With an eligible door 1–3 the triangle gives zero repeats, zero revisits and three steps.
 
-03-A Circulation uses this same network search. For a hand check, draw triangles 1–2–3–1 and 2–4–5–2 with Entrance 1 and Galleries 2–5. Both loops together give zero repeats, one gallery revisit and six steps. A bypass 3–6–7–4 through two shared rooms permits 1–2–5–4–7–6–3–1. Zero repeats and zero revisits win despite seven steps.
+03 Circulation uses this same network search. For a hand check, draw triangles 1–2–3–1 and 2–4–5–2 with Entrance 1 and Galleries 2–5. Both loops together give zero repeats, one gallery revisit and six steps. A bypass 3–6–7–4 through two shared rooms permits 1–2–5–4–7–6–3–1. Zero repeats and zero revisits win despite seven steps.
 
 ## 02-B Exhibition Adaptability
 
@@ -74,7 +74,7 @@ Choose **Analyse → Queries** and enter the minimum area of each exhibition. Ze
 
 ### Exhibition Status
 
-Choose **Temporary** (Gallery default) or **Permanent** for each Gallery. Other Functions default to **N/A** (Not Applicable) and their status is ignored. The dropdown is project-wide. If a Gallery has an explicit N/A, 02-B, Partition Viewer and 03-A Adaptability request a correction before scoring. Older galleries without an assignment inherit Temporary.
+Choose **Temporary** (Gallery default) or **Permanent** for each Gallery. Other Functions default to **N/A** (Not Applicable) and their status is ignored. The dropdown is project-wide. If a Gallery has an explicit N/A, 02-B, Partition Viewer and 03 Adaptability request a correction before scoring. Older galleries without an assignment inherit Temporary.
 
 For an existing two-choice field, edit **Attributes → Nodes → Exhibition Status**, append **N/A** to the choices and save. Then use **Add toolkit attributes** to merge missing Function defaults. Adding attributes alone does not extend an existing choice list. Keep existing assignments and avoid Reset. Explicit room values and existing project overrides take precedence over new defaults.
  If an older project's field definition is absent, use **Attributes → Add toolkit attributes** to enable the two queries. Keep the same status and area settings for comparisons.
@@ -101,7 +101,7 @@ For an existing two-choice field, edit **Attributes → Nodes → Exhibition Sta
 6. Assign a fitting group, remove its galleries from the unassigned set and repeat from step 4. Undo that choice before trying the next group. This fixed order counts each partition once, regardless of group labels.
 7. Count every complete configuration. The panel gives permanent (P) and temporary (T) counts at each total. At the largest feasible total, show a pattern minimising the sum of squared gallery counts, then closures, then ordered group IDs. The graph distinguishes Permanent and each Temporary group and highlights doors to close.
 
-The combination stage performs no connectivity, accessibility, Open boundary or area tests. All four depend solely on the group and the current design. The same list therefore works across exhibition counts. Each 03-A candidate has its own graph and its own list. The Adaptability priority counts the configurations without storing display patterns.
+The combination stage performs no connectivity, accessibility, Open boundary or area tests. All four depend solely on the group and the current design. The same list therefore works across exhibition counts. Each 03 candidate has its own graph and its own list. The Adaptability priority counts the configurations without storing display patterns.
 
 **Hand check.** Give six consecutive galleries independent doors to a shared entrance. Use walkable Access links and set the minimum to zero. Splitting at one, two or three of five boundaries gives 5 + 10 + 10 = 25 valid configurations out of 186. Fixing the first two galleries leaves four temporary galleries and three boundaries. The result is 1 + 3 + 3 = 7 out of 14. A walkable Open link across the fixed boundary gives zero.
 
@@ -109,7 +109,7 @@ The combination stage performs no connectivity, accessibility, Open boundary or 
 
 Under **Analyse → Queries**, select 2, 3 or 4 exhibitions, a pattern number starting at 1 and the same minimum area. The panel lists each group's room IDs and the links to close. Colours identify exhibitions and highlights show closures. Numbering restarts for each count and can change with the threshold. Long text may be shortened to fit the 300-character display.
 
-## 03-A Connection Optimisation
+## 03 Connection Optimisation
 
 Under **Transform**, choose Circulation (default) or Adaptability. Each run proposes at most one new door. Both endpoints must be the Entrance, a Gallery or a Shared Circulation room. They must share a wall on overlapping storeys. Structural feasibility, load-bearing walls and detailed construction constraints are outside this study. Stacked-only contact, duplicate relationships and connections rejected by the app are excluded. Each hypothetical and applied door is a direct horizontal Access relationship. The preview is withheld if the project defaults new edges to non-walkable. Review the proposed pair in Preview and choose Apply or Discard. You may run the transformation again manually after applying. Repeated single-door decisions do not guarantee the globally best multi-door combination.
 
@@ -132,7 +132,7 @@ The viewer and Adaptability priority apply the minimum-area filter. Recheck area
 
 ### Exhibition Wall Area Lost (m²)
 
-After 03-A Connection Optimisation selects a proposal, the preview identifies the door by room IDs and estimates the loss of gallery-facing display surface. The estimate has no effect on door selection or tie-breaking.
+After 03 Connection Optimisation selects a proposal, the preview identifies the door by room IDs and estimates the loss of gallery-facing display surface. The estimate has no effect on door selection or tie-breaking.
 
 Each standard interior doorway measures 1.00 m × 2.20 m. Count 2.20 m² for each endpoint whose Function is Gallery. Two galleries lose 4.40 m² between them, a gallery and a common space lose 2.20 m², and two common spaces lose 0.00 m².
 
@@ -142,7 +142,7 @@ This assumes solid, usable wall on each gallery side before the opening. Existin
 
 Use one entrance, at least one gallery and at most 20 rooms. Circulation requires reachable galleries. The exhibition engine allows 900,000 trials overall for a standalone query, including 300,000 combination trials per requested exhibition count. Each temporary subset tested in Stage 1 costs one overall trial. Each saved group considered or final group lookup in Stage 2 costs one overall trial and one trial for that count. Stage 1 can require up to 524,287 subset tests at 19 temporary galleries. An incomplete count leaves the total and maximum unknown. Ordered viewing requires at most 20,000 valid patterns per count.
 
-Each circulation search allows 4,000,000 attempted moves and 1,800,000 stored arrivals, including the start and superseded entries. Each 03-A circulation trial gets these same allowances. Numeric storage can be reused between trials. 02-A has a 10-second deadline per run. In 03-A Circulation, the baseline and all eligible walls share one 20-second deadline, checked at the start of each search and every 2,048 queue removals. The warning identifies the elapsed-time, attempted-movement or stored-state limit. In 03-A it also identifies the baseline or the door under evaluation. The time limit is soft. The app can pause during computation and garbage collection. On slower devices the same graph can reach the time limit sooner.
+Each circulation search allows 4,000,000 attempted moves and 1,800,000 stored arrivals, including the start and superseded entries. Each 03 circulation trial gets these same allowances. Numeric storage can be reused between trials. 02-A has a 10-second deadline per run. In 03 Circulation, the baseline and all eligible walls share one 20-second deadline, checked at the start of each search and every 2,048 queue removals. The warning identifies the elapsed-time, attempted-movement or stored-state limit. In 03 it also identifies the baseline or the door under evaluation. The time limit is soft. The app can pause during computation and garbage collection. On slower devices the same graph can reach the time limit sooner.
 
 A single-door run needs one baseline plus one evaluation per eligible wall. If any required search is incomplete, no door is proposed. The Adaptability budget remains 1,800,000 exhibition trials across the baseline and candidates. Many different connection sets can reach the same room. With V rooms and E edges, up to V × 2^E keys are possible even within the 20-room limit. The number of floors alone does not predict search size.
 

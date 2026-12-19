@@ -3,7 +3,7 @@ import { optimise } from '../lib/optimise';
 
 export default defineSpatialAlgorithm({
   id: 'add-optimal',
-  label: '03-A Connection Optimisation',
+  label: '03 Connection Optimisation',
   parameters: {
     priority: { kind: 'enum', values: ['Circulation', 'Adaptability'],
       default: 'Circulation', label: 'Priority' },
