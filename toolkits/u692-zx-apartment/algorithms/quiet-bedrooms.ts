@@ -15,10 +15,15 @@ import { edgeBetween, innerRoomCauses, isNoisy, roomName, sameStorey } from '../
  *    a shared wall, or because that room is directly above or below it.
  * 2. Inner room: it has no door or opening to an Entrance or Circulation room, but is joined to
  *    a Living room, Kitchen or Garage, so you reach it by walking through that room.
- * Bedrooms with a problem are highlighted; the text names the room that causes it.
+ * Bedrooms with a problem are highlighted; the text names the room that causes it, in a short
+ * form per Bedroom ("B2: noise (Living room 1 wall); inner via Kitchen 3."). The app accepts at
+ * most 300 characters of text, so if that is too long it gives only the problem Bedrooms' ids.
  *
  * `uses` lists the Function ids it names; it reads no custom fields.
  */
+/** The longest text the app accepts. */
+const MAX_TEXT = 300;
+
 export default defineDesignAnalysis({
   id: 'quiet-bedrooms',
   label: 'Quiet bedrooms',
@@ -44,34 +49,51 @@ export default defineDesignAnalysis({
         const edge = edgeBetween(edges, room.id, other.id);
         if (edge) {
           // A relationship: Access is a door, Open an opening.
-          noise.push(`${roomName(other)} (${edge.relationship === 'access' ? 'door' : 'opening'})`);
+          noise.push(`${roomName(other)} ${edge.relationship === 'access' ? 'door' : 'opening'}`);
         } else if (ctx.touches(room.id, other.id)) {
           // Touching without a relationship: a shared wall, or a floor if on another storey.
-          const how = sameStorey(room, other) ? 'shared wall' : other.position[2] > room.position[2] ? 'room above' : 'room below';
-          noise.push(`${roomName(other)} (${how})`);
+          const how = sameStorey(room, other) ? 'wall' : other.position[2] > room.position[2] ? 'above' : 'below';
+          noise.push(`${roomName(other)} ${how}`);
         }
       }
-      if (noise.length > 0) problems.push(`noise from ${noise.join(', ')}`);
+      if (noise.length > 0) problems.push(`noise (${noise.join(', ')})`);
 
       // 2. Inner room: reached only through a Living room, Kitchen or Garage.
       const causes = innerRoomCauses(nodes, edges, room);
-      if (causes.length > 0) problems.push(`inner room, reached through ${causes.map(roomName).join(' or ')}`);
+      if (causes.length > 0) problems.push(`inner via ${causes.map(roomName).join(' or ')}`);
 
-      // Remember the Bedroom and its problems.
+      // Remember the Bedroom and its problems, in the short form "B2: noise (…); inner via …".
       if (problems.length > 0) {
         problemBedrooms.push(room.id);
-        lines.push(`Bedroom ${room.id}: ${problems.join('; ')}.`);
+        lines.push(`B${room.id}: ${problems.join('; ')}.`);
       }
     }
 
-    // One summary sentence, then one sentence per Bedroom with a problem.
+    // One summary sentence, then one short sentence per Bedroom with a problem.
     const summary = problemBedrooms.length === 0
       ? `All ${bedrooms.length} Bedroom(s) are quiet and private.`
       : `${problemBedrooms.length} of ${bedrooms.length} Bedroom(s) have a problem.`;
+    let text = [summary, ...lines].join(' ');
+
+    // Too long for the app (at most 300 characters): only the summary and the Bedrooms' ids.
+    if (text.length > MAX_TEXT) {
+      text = `${summary} Bedrooms: ${problemBedrooms.join(', ')}.`;
+    }
+    // Still too long (very many Bedrooms): as many ids as fit, then how many more.
+    if (text.length > MAX_TEXT) {
+      const shown: number[] = [];
+      for (const id of problemBedrooms) {
+        const next = `${summary} Bedrooms: ${[...shown, id].join(', ')} and ${problemBedrooms.length - shown.length - 1} more.`;
+        if (next.length > MAX_TEXT) break;
+        shown.push(id);
+      }
+      text = `${summary} Bedrooms: ${shown.join(', ')} and ${problemBedrooms.length - shown.length} more.`;
+    }
+
     return {
       kind: 'analysis',
       value: problemBedrooms.length,
-      text: [summary, ...lines].join(' '),
+      text,
       highlightNodes: problemBedrooms,
     };
   },
