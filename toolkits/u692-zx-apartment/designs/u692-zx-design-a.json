@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "name": "Design A: one-storey family flat",
+    "description": "8 rooms on one level around an entrance hall: living room with open kitchen and balcony, three bedrooms and a bathroom."
+  },
+  "nextNodeId": 9,
+  "nextEdgeId": 8,
+  "nodes": [
+    {
+      "id": 1,
+      "function": "entrance",
+      "position": [
+        1,
+        1,
+        0
+      ],
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "custom": {
+        "hasStorage": true
+      }
+    },
+    {
+      "id": 2,
+      "function": "living-room",
+      "position": [
+        2,
+        0,
+        0
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {
+        "seats": 4
+      }
+    },
+    {
+      "id": 3,
+      "function": "kitchen",
+      "position": [
+        4,
+        1,
+        0
+      ],
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "custom": {
+        "hasWindow": true
+      }
+    },
+    {
+      "id": 4,
+      "function": "bathroom",
+      "position": [
+        0,
+        1,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {
+        "hasBathtub": true
+      }
+    },
+    {
+      "id": 5,
+      "function": "bedroom",
+      "position": [
+        0,
+        2,
+        0
+      ],
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "custom": {
+        "beds": 2
+      }
+    },
+    {
+      "id": 6,
+      "function": "bedroom",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "beds": 1
+      }
+    },
+    {
+      "id": 7,
+      "function": "balcony",
+      "position": [
+        2,
+        -1,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "facesSouth": true
+      }
+    },
+    {
+      "id": 8,
+      "function": "bedroom",
+      "position": [
+        2,
+        2,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "beds": 1
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": 1,
+      "source": 1,
+      "target": 2,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "source": 1,
+      "target": 4,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "source": 1,
+      "target": 5,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "source": 1,
+      "target": 8,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "source": 2,
+      "target": 3,
+      "relationship": "open",
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "source": 2,
+      "target": 6,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "source": 2,
+      "target": 7,
+      "relationship": "access",
+      "custom": {}
+    }
+  ],
+  "diagram": {
+    "positions": {
+      "1": [
+        0,
+        0
+      ],
+      "2": [
+        200,
+        0
+      ],
+      "3": [
+        380,
+        -80
+      ],
+      "4": [
+        -180,
+        0
+      ],
+      "5": [
+        -120,
+        -150
+      ],
+      "6": [
+        100,
+        170
+      ],
+      "7": [
+        330,
+        120
+      ],
+      "8": [
+        100,
+        -170
+      ]
+    }
+  },
+  "settings": {
+    "styleBy": "function",
+    "styles": {
+      "function": {
+        "groups": [
+          {
+            "value": "circulation",
+            "look": {
+              "windowFraction": 1,
+              "walls": "open",
+              "roof": "pergola"
+            }
+          },
+          {
+            "value": "living-room",
+            "look": {
+              "windowFraction": 0.5
+            }
+          },
+          {
+            "value": "bathroom",
+            "look": {
+              "windowFraction": 0.1
+            }
+          },
+          {
+            "value": "bedroom",
+            "look": {
+              "windowFraction": 0.4
+            }
+          },
+          {
+            "value": "garage",
+            "look": {
+              "windowFraction": 0
+            }
+          }
+        ]
+      }
+    },
+    "corridors": {
+      "roof": "flat"
+    }
+  }
+}

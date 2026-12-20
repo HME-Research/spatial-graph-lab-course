@@ -43,7 +43,17 @@ The rules for a noisy room, a way in (Entrance or Circulation) and an inner room
 
 ## Designs (`designs/`)
 
-None yet: I draw my designs in the app and add them here later (see `designs/README.md`).
+I draw my designs in the app and add them here (see `designs/README.md`).
+
+- **Design A: one-storey family flat** (`u692-zx-design-a.json`): 8 rooms on one level around an Entrance, joined by 7 relationships.
+  - Entrance 1 leads to Living room 2, Bathroom 4, and Bedrooms 5 and 8.
+  - Living room 2 opens to Kitchen 3 and leads to Bedroom 6 and Balcony 7.
+  - It uses 6 of the 8 Functions (no Circulation, no Garage).
+- **Design B: two-storey family apartment** (`u692-zx-design-b.json`): 17 rooms on two levels, joined by 18 relationships. It uses all 8 Functions.
+  - *Ground floor:* Entrance 7, Garage 10, Circulation 3 and 17, Living room 1, Kitchen 4, Bedrooms 2, 6 and 9, Bathrooms 5 and 8. Bedroom 2 opens off Living room 1.
+  - *Upper floor:* Living room 11, Circulation 15, Bedrooms 13 and 14, Bathroom 12, Balcony 16.
+
+Open either one with **Open toolkit design…** › *Toolkit: u692-zx-apartment*. `npm run check:toolkit` checks both designs, but runs the algorithms only on the first one (Design A), because `toolkit.ts` sets no `defaultDesign`.
 
 ## How to try it
 

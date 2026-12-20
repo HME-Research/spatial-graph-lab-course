@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "metadata": {
     "name": "Design B: two-storey family apartment",
-    "description": "17 rooms on two levels: entrance, garage and corridors on the ground floor, a family living room and bedrooms upstairs."
+    "description": "17 rooms on two levels: entrance, garage and corridors on the ground floor, a family living room and bedrooms upstairs. Bedroom 2 opens off living room 1."
   },
   "nextNodeId": 18,
   "nextEdgeId": 27,
@@ -386,7 +386,7 @@
     {
       "id": 20,
       "source": 2,
-      "target": 3,
+      "target": 1,
       "relationship": "access",
       "custom": {}
     },
