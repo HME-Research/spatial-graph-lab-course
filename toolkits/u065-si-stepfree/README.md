@@ -1,6 +1,6 @@
 # u065-si-stepfree — Step-free mixed-use toolkit
 
-**Building type:** mixed-use buildings with homes and small offices (a ground-floor flat; an office with a flat above).
+**Building type:** mixed-use buildings with homes and workplaces (a ground-floor flat; a courtyard office building).
 
 **Design question:** can everyone, including wheelchair users, reach the rooms they need, and where does the building stop them?
 
@@ -8,6 +8,7 @@
 
 Residential: Entrance, Hall / Landing, Living, Kitchen, Bedroom, Bathroom, Study, Storage, Terrace.
 Office: Reception, Open Office, Meeting Room, Accessible WC, Plant Room.
+Shared and other uses: Courtyard (open air), Café, Library, Studio, Seminar Room.
 Vertical: Stair.
 
 ## Custom attributes
@@ -29,7 +30,8 @@ Vertical: Stair.
 ## Designs
 
 - `u065-si-design-a` — two-bed ground-floor flat, 8 rooms, one floor.
+- `u065-si-design-b` — two-storey office around an open courtyard, 18 rooms on a 5 x 5 grid; corridors wrap the courtyard so every room opens off a corridor; one stair; a plant room reached only by a roof hatch.
 
 ## Try it
 
-`npm run dev`, open `http://localhost:5173/?toolkit=u065-si-stepfree`, then **Open toolkit design…** and choose Design A.
+`npm run dev`, open `http://localhost:5173/?toolkit=u065-si-stepfree`, then **Open toolkit design…** and choose Design A or Design B.

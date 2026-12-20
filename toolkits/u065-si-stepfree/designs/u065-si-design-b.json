@@ -1,0 +1,573 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "name": "Design B - Courtyard office",
+    "description": "A two-storey office building around an open courtyard, 18 rooms on a 5 x 5 grid. Corridors wrap three sides of the courtyard on the ground floor and two sides upstairs, so every room opens off a corridor. Steps: into the raised meeting room, down into the courtyard from the west corridor (its north door is level) and the stair between floors. The plant room is reached only by a roof hatch."
+  },
+  "nextNodeId": 19,
+  "nextEdgeId": 19,
+  "nodes": [
+    {
+      "id": 1,
+      "function": "entrance",
+      "position": [
+        2,
+        0,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Entrance"
+      }
+    },
+    {
+      "id": 2,
+      "function": "reception",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Reception"
+      }
+    },
+    {
+      "id": 3,
+      "function": "cafe",
+      "position": [
+        3,
+        0,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Café"
+      }
+    },
+    {
+      "id": 4,
+      "function": "hall",
+      "position": [
+        1,
+        1,
+        0
+      ],
+      "size": [
+        3,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "South Corridor"
+      }
+    },
+    {
+      "id": 5,
+      "function": "open-office",
+      "position": [
+        0,
+        1,
+        0
+      ],
+      "size": [
+        1,
+        3,
+        1
+      ],
+      "custom": {
+        "roomName": "Open Office"
+      }
+    },
+    {
+      "id": 6,
+      "function": "hall",
+      "position": [
+        1,
+        2,
+        0
+      ],
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "West Corridor"
+      }
+    },
+    {
+      "id": 7,
+      "function": "courtyard",
+      "position": [
+        2,
+        2,
+        0
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Courtyard"
+      }
+    },
+    {
+      "id": 8,
+      "function": "meeting-room",
+      "position": [
+        4,
+        1,
+        0
+      ],
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Meeting Room"
+      }
+    },
+    {
+      "id": 9,
+      "function": "accessible-wc",
+      "position": [
+        4,
+        3,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Accessible WC"
+      }
+    },
+    {
+      "id": 10,
+      "function": "stair",
+      "position": [
+        0,
+        4,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Stair (G)"
+      }
+    },
+    {
+      "id": 11,
+      "function": "hall",
+      "position": [
+        1,
+        4,
+        0
+      ],
+      "size": [
+        4,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "North Corridor"
+      }
+    },
+    {
+      "id": 12,
+      "function": "stair",
+      "position": [
+        0,
+        4,
+        1
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Stair (1)"
+      }
+    },
+    {
+      "id": 13,
+      "function": "hall",
+      "position": [
+        1,
+        4,
+        1
+      ],
+      "size": [
+        4,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "North Corridor (1)"
+      }
+    },
+    {
+      "id": 14,
+      "function": "hall",
+      "position": [
+        1,
+        1,
+        1
+      ],
+      "size": [
+        1,
+        3,
+        1
+      ],
+      "custom": {
+        "roomName": "West Corridor (1)"
+      }
+    },
+    {
+      "id": 15,
+      "function": "studio",
+      "position": [
+        0,
+        0,
+        1
+      ],
+      "size": [
+        1,
+        4,
+        1
+      ],
+      "custom": {
+        "roomName": "Studio"
+      }
+    },
+    {
+      "id": 16,
+      "function": "library",
+      "position": [
+        2,
+        0,
+        1
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Library"
+      }
+    },
+    {
+      "id": 17,
+      "function": "seminar-room",
+      "position": [
+        4,
+        0,
+        1
+      ],
+      "size": [
+        1,
+        4,
+        1
+      ],
+      "custom": {
+        "roomName": "Seminar Room"
+      }
+    },
+    {
+      "id": 18,
+      "function": "plant-room",
+      "position": [
+        1,
+        0,
+        1
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Plant Room"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": 1,
+      "source": 1,
+      "target": 4,
+      "relationship": "access",
+      "custom": {
+        "stepFree": true
+      }
+    },
+    {
+      "id": 2,
+      "source": 2,
+      "target": 4,
+      "relationship": "access",
+      "custom": {
+        "stepFree": true
+      }
+    },
+    {
+      "id": 3,
+      "source": 3,
+      "target": 4,
+      "relationship": "access",
+      "custom": {
+        "stepFree": true
+      }
+    },
+    {
+      "id": 4,
+      "source": 5,
+      "target": 4,
+      "relationship": "access",
+      "custom": {
+        "stepFree": true
+      }
+    },
+    {
+      "id": 5,
+      "source": 5,
+      "target": 6,
+      "relationship": "access",
+      "custom": {
+        "stepFree": true
+      }
+    },
+    {
+      "id": 6,
+      "source": 4,
+      "target": 8,
+      "relationship": "access",
+      "custom": {
+        "stepFree": false
+      }
+    },
+    {
+      "id": 7,
+      "source": 4,
+      "target": 6,
+      "relationship": "open",
+      "custom": {
+        "stepFree": true
+      }
+    },
+    {
+      "id": 8,
+      "source": 6,
+      "target": 11,
+      "relationship": "open",
+      "custom": {
+        "stepFree": true
+      }
+    },
+    {
+      "id": 9,
+      "source": 6,
+      "target": 7,
+      "relationship": "access",
+      "custom": {
+        "stepFree": false
+      }
+    },
+    {
+      "id": 10,
+      "source": 11,
+      "target": 7,
+      "relationship": "access",
+      "custom": {
+        "stepFree": true
+      }
+    },
+    {
+      "id": 11,
+      "source": 11,
+      "target": 9,
+      "relationship": "access",
+      "custom": {
+        "stepFree": true
+      }
+    },
+    {
+      "id": 12,
+      "source": 11,
+      "target": 10,
+      "relationship": "access",
+      "custom": {
+        "stepFree": true
+      }
+    },
+    {
+      "id": 13,
+      "source": 10,
+      "target": 12,
+      "relationship": "access",
+      "custom": {
+        "stepFree": false
+      }
+    },
+    {
+      "id": 14,
+      "source": 12,
+      "target": 13,
+      "relationship": "access",
+      "custom": {
+        "stepFree": true
+      }
+    },
+    {
+      "id": 15,
+      "source": 13,
+      "target": 14,
+      "relationship": "open",
+      "custom": {
+        "stepFree": true
+      }
+    },
+    {
+      "id": 16,
+      "source": 14,
+      "target": 15,
+      "relationship": "access",
+      "custom": {
+        "stepFree": true
+      }
+    },
+    {
+      "id": 17,
+      "source": 14,
+      "target": 16,
+      "relationship": "access",
+      "custom": {
+        "stepFree": true
+      }
+    },
+    {
+      "id": 18,
+      "source": 13,
+      "target": 17,
+      "relationship": "access",
+      "custom": {
+        "stepFree": true
+      }
+    }
+  ],
+  "diagram": {
+    "positions": {
+      "1": [
+        220,
+        1100
+      ],
+      "2": [
+        55,
+        1100
+      ],
+      "3": [
+        385,
+        1100
+      ],
+      "4": [
+        220,
+        990
+      ],
+      "5": [
+        0,
+        880
+      ],
+      "6": [
+        110,
+        825
+      ],
+      "7": [
+        275,
+        825
+      ],
+      "8": [
+        440,
+        935
+      ],
+      "9": [
+        440,
+        770
+      ],
+      "10": [
+        0,
+        660
+      ],
+      "11": [
+        275,
+        660
+      ],
+      "12": [
+        0,
+        10
+      ],
+      "13": [
+        275,
+        10
+      ],
+      "14": [
+        110,
+        230
+      ],
+      "15": [
+        0,
+        285
+      ],
+      "16": [
+        275,
+        395
+      ],
+      "17": [
+        440,
+        285
+      ],
+      "18": [
+        110,
+        450
+      ]
+    }
+  },
+  "settings": {
+    "styleBy": "function",
+    "styles": {
+      "function": {
+        "groups": [
+          {
+            "value": "courtyard",
+            "look": {
+              "walls": "open",
+              "roof": "none"
+            }
+          }
+        ]
+      }
+    }
+  }
+}
