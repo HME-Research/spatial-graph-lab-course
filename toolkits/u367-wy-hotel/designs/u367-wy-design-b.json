@@ -1,11 +1,11 @@
 {
   "schemaVersion": 2,
   "metadata": {
-    "name": "Design B: two-level hostel (16 rooms)",
-    "description": "A larger backpacker hostel on two levels: reception, lounge, kitchen, bar, laundry, staff office and storage downstairs; a stair to a corridor with two dorms, two private rooms and two bathrooms upstairs. The storage room is deliberately left unconnected."
+    "name": "Design B: two-level hostel (17 rooms)",
+    "description": "A larger self-service hostel on two levels: porch, reception, lounge with open kitchen and bar, laundry and storage downstairs, and one stair reached from both reception and lounge; upstairs a corridor to two dorms (two bunk beds each), one shared bathroom and two private rooms with their own en-suite bathrooms. The storage room is deliberately left unconnected."
   },
-  "nextNodeId": 17,
-  "nextEdgeId": 15,
+  "nextNodeId": 18,
+  "nextEdgeId": 17,
   "nodes": [
     {
       "id": 1,
@@ -32,7 +32,7 @@
       "id": 4,
       "function": "bar",
       "position": [1, 2, 0],
-      "size": [2, 1, 1],
+      "size": [3, 1, 1],
       "custom": {}
     },
     {
@@ -51,71 +51,78 @@
     },
     {
       "id": 7,
-      "function": "staff",
-      "position": [3, 2, 0],
-      "size": [1, 1, 1],
+      "function": "storage",
+      "position": [4, 0, 0],
+      "size": [1, 2, 1],
       "custom": {}
     },
     {
       "id": 8,
-      "function": "storage",
-      "position": [4, 0, 0],
-      "size": [1, 1, 1],
-      "custom": {}
-    },
-    {
-      "id": 9,
       "function": "stair",
       "position": [0, 1, 1],
       "size": [1, 1, 1],
       "custom": {}
     },
     {
-      "id": 10,
+      "id": 9,
       "function": "corridor",
       "position": [1, 1, 1],
       "size": [3, 1, 1],
       "custom": {}
     },
     {
-      "id": 11,
+      "id": 10,
       "function": "dorm",
       "position": [0, 2, 1],
       "size": [2, 1, 1],
       "custom": {}
     },
     {
-      "id": 12,
+      "id": 11,
       "function": "dorm",
       "position": [2, 2, 1],
       "size": [2, 1, 1],
       "custom": {}
     },
     {
-      "id": 13,
+      "id": 12,
       "function": "private-room",
       "position": [1, 0, 1],
       "size": [1, 1, 1],
       "custom": {}
     },
     {
-      "id": 14,
+      "id": 13,
       "function": "private-room",
+      "position": [3, 0, 1],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 14,
+      "function": "bathroom",
       "position": [2, 0, 1],
       "size": [1, 1, 1],
       "custom": {}
     },
     {
       "id": 15,
-      "function": "bathroom",
-      "position": [3, 0, 1],
+      "function": "ensuite",
+      "position": [0, 0, 1],
       "size": [1, 1, 1],
       "custom": {}
     },
     {
       "id": 16,
-      "function": "bathroom",
-      "position": [0, 0, 1],
+      "function": "ensuite",
+      "position": [4, 0, 1],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 17,
+      "function": "porch",
+      "position": [0, -1, 0],
       "size": [1, 1, 1],
       "custom": {}
     }
@@ -123,99 +130,113 @@
   "edges": [
     {
       "id": 1,
-      "source": 1,
-      "target": 2,
+      "source": 17,
+      "target": 1,
       "relationship": "access",
       "custom": {}
     },
     {
       "id": 2,
       "source": 1,
-      "target": 5,
+      "target": 2,
       "relationship": "access",
       "custom": {}
     },
     {
       "id": 3,
+      "source": 1,
+      "target": 5,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "source": 2,
+      "target": 5,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 5,
       "source": 2,
       "target": 3,
       "relationship": "open",
       "custom": {}
     },
     {
-      "id": 4,
+      "id": 6,
       "source": 2,
       "target": 4,
       "relationship": "open",
       "custom": {}
     },
     {
-      "id": 5,
-      "source": 3,
-      "target": 7,
-      "relationship": "access",
-      "custom": {}
-    },
-    {
-      "id": 6,
+      "id": 7,
       "source": 5,
       "target": 6,
       "relationship": "access",
       "custom": {}
     },
     {
-      "id": 7,
+      "id": 8,
       "source": 5,
+      "target": 8,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 9,
+      "source": 8,
       "target": 9,
       "relationship": "access",
       "custom": {}
     },
     {
-      "id": 8,
+      "id": 10,
       "source": 9,
       "target": 10,
       "relationship": "access",
       "custom": {}
     },
     {
-      "id": 9,
+      "id": 11,
       "source": 9,
-      "target": 16,
-      "relationship": "access",
-      "custom": {}
-    },
-    {
-      "id": 10,
-      "source": 10,
       "target": 11,
       "relationship": "access",
       "custom": {}
     },
     {
-      "id": 11,
-      "source": 10,
+      "id": 12,
+      "source": 9,
       "target": 12,
       "relationship": "access",
       "custom": {}
     },
     {
-      "id": 12,
-      "source": 10,
+      "id": 13,
+      "source": 9,
       "target": 13,
       "relationship": "access",
       "custom": {}
     },
     {
-      "id": 13,
-      "source": 10,
+      "id": 14,
+      "source": 9,
       "target": 14,
       "relationship": "access",
       "custom": {}
     },
     {
-      "id": 14,
-      "source": 10,
+      "id": 15,
+      "source": 12,
       "target": 15,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 16,
+      "source": 13,
+      "target": 16,
       "relationship": "access",
       "custom": {}
     }
@@ -228,20 +249,33 @@
       "4": [350, 820],
       "5": [100, 820],
       "6": [-100, 820],
-      "7": [600, 820],
-      "8": [850, 1000],
-      "9": [100, 620],
-      "10": [350, 450],
-      "11": [100, 250],
-      "12": [275, 250],
-      "13": [450, 250],
-      "14": [625, 250],
-      "15": [650, 450],
-      "16": [-100, 620]
+      "7": [850, 1000],
+      "8": [100, 620],
+      "9": [350, 450],
+      "10": [100, 250],
+      "11": [275, 250],
+      "12": [450, 250],
+      "13": [625, 250],
+      "14": [650, 450],
+      "15": [450, 80],
+      "16": [625, 80],
+      "17": [100, 1180]
     }
   },
   "settings": {
     "styleBy": "function",
-    "styles": {}
+    "styles": {
+      "function": {
+        "groups": [
+          {
+            "value": "porch",
+            "look": {
+              "walls": "open",
+              "roof": "pergola"
+            }
+          }
+        ]
+      }
+    }
   }
 }

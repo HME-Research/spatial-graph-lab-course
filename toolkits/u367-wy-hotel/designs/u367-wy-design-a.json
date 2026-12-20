@@ -1,11 +1,11 @@
 {
   "schemaVersion": 2,
   "metadata": {
-    "name": "Design A: one-level hostel (8 rooms)",
-    "description": "A small one-level backpacker hostel: entrance, lounge and shared kitchen at the front, one corridor to a shared bathroom, two dorms and a private room. Social and sleeping rooms share one floor."
+    "name": "Design A: one-level hostel (10 rooms)",
+    "description": "A small one-level, self-service backpacker hostel: a porch and reception on the street, a lounge with an open shared kitchen and a guest bathroom, and a corridor to a shared bathroom, one dorm (two bunk beds) and two private rooms (two single beds each)."
   },
-  "nextNodeId": 9,
-  "nextEdgeId": 8,
+  "nextNodeId": 11,
+  "nextEdgeId": 10,
   "nodes": [
     {
       "id": 1,
@@ -51,9 +51,9 @@
     },
     {
       "id": 7,
-      "function": "dorm",
+      "function": "private-room",
       "position": [1, 2, 0],
-      "size": [1, 2, 1],
+      "size": [1, 1, 1],
       "custom": {}
     },
     {
@@ -62,53 +62,81 @@
       "position": [2, 2, 0],
       "size": [1, 1, 1],
       "custom": {}
+    },
+    {
+      "id": 9,
+      "function": "bathroom",
+      "position": [1, -1, 0],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 10,
+      "function": "porch",
+      "position": [0, -1, 0],
+      "size": [1, 1, 1],
+      "custom": {}
     }
   ],
   "edges": [
     {
       "id": 1,
+      "source": 10,
+      "target": 1,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 2,
       "source": 1,
       "target": 2,
       "relationship": "access",
       "custom": {}
     },
     {
-      "id": 2,
+      "id": 3,
       "source": 2,
       "target": 3,
       "relationship": "open",
       "custom": {}
     },
     {
-      "id": 3,
+      "id": 4,
+      "source": 2,
+      "target": 9,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 5,
       "source": 2,
       "target": 4,
       "relationship": "access",
       "custom": {}
     },
     {
-      "id": 4,
+      "id": 6,
       "source": 4,
       "target": 5,
       "relationship": "access",
       "custom": {}
     },
     {
-      "id": 5,
+      "id": 7,
       "source": 4,
       "target": 6,
       "relationship": "access",
       "custom": {}
     },
     {
-      "id": 6,
+      "id": 8,
       "source": 4,
       "target": 7,
       "relationship": "access",
       "custom": {}
     },
     {
-      "id": 7,
+      "id": 9,
       "source": 4,
       "target": 8,
       "relationship": "access",
@@ -117,18 +145,32 @@
   ],
   "diagram": {
     "positions": {
-      "1": [80, 520],
-      "2": [320, 520],
-      "3": [560, 520],
-      "4": [240, 360],
-      "5": [560, 360],
-      "6": [80, 120],
-      "7": [240, 120],
-      "8": [400, 200]
+      "1": [100, 900],
+      "2": [350, 900],
+      "3": [600, 900],
+      "4": [350, 700],
+      "5": [600, 700],
+      "6": [150, 500],
+      "7": [350, 500],
+      "8": [550, 500],
+      "9": [350, 1080],
+      "10": [100, 1080]
     }
   },
   "settings": {
     "styleBy": "function",
-    "styles": {}
+    "styles": {
+      "function": {
+        "groups": [
+          {
+            "value": "porch",
+            "look": {
+              "walls": "open",
+              "roof": "pergola"
+            }
+          }
+        ]
+      }
+    }
   }
 }

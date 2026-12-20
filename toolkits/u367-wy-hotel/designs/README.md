@@ -4,7 +4,7 @@ Your designs go here, one schema-v2 `.json` file each. Design A (`u367-wy-design
 
 **Add a design**
 
-1. Open the app with `http://localhost:5173/?toolkit=u367-wy-hotel` and **Create project**, then draw your hotel with this toolkit's Functions.
+1. Open the app with `http://localhost:5173/?toolkit=u367-wy-hotel` and **Create project**, then draw your hostel with this toolkit's Functions.
 2. **Project › Export project** gives a `.project.json` file. Ask your AI: "Take the design of the scenario *name* from this project file and give me it as `designs/<name>.json` for my toolkit, with a `metadata.name` and `metadata.description`."
 3. Save it here as `designs/<name>.json` and run `npm run check:toolkit -- -t u367-wy-hotel` again: it now runs every algorithm on your first design.
 

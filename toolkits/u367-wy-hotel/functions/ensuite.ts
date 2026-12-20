@@ -1,11 +1,11 @@
 import { defineFunction } from '@student-api';
 
-/** Office and rest room for staff only. */
+/** A small shower room that belongs to one private room and serves only the guests of that room. */
 export default defineFunction({
-  id: 'staff',
-  label: 'Staff office',
+  id: 'ensuite',
+  label: 'En-suite bathroom',
   colour: '#3949ab',
-  facade: { windowFraction: 0.3 },
+  facade: { windowFraction: 0.15 },
   custom: {
     // Own defaults: noise medium, privacy private.
     noise: { kind: 'enum', values: ['quiet', 'medium', 'loud'], default: 'medium' },

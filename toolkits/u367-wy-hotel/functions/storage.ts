@@ -1,6 +1,6 @@
 import { defineFunction } from '@student-api';
 
-/** Luggage and linen storage, staff only. */
+/** Luggage and linen storage, for reception staff only. */
 export default defineFunction({
   id: 'storage',
   label: 'Storage',
