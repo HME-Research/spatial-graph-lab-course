@@ -1,3 +1,5 @@
+**Note:** This toolkit was created as a test during Session 2. The final submission is `u039-ak-museum`.
+
 # Courtyard Shared House
 
 A shared house organised around a central courtyard, with private bedrooms and terraces, shared kitchens and living spaces, and galleries and libraries open to visitors. The toolkit explores how access routes and room placement affect privacy, accessibility and daylight potential.
