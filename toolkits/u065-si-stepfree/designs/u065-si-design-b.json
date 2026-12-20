@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "metadata": {
     "name": "Design B - Courtyard office",
-    "description": "A two-storey office building around an open courtyard, 18 rooms on a 5 x 5 grid. Corridors wrap three sides of the courtyard on the ground floor and two sides upstairs, so every room opens off a corridor. Steps: into the raised meeting room, down into the courtyard from the west corridor (its north door is level) and the stair between floors. The plant room is reached only by a roof hatch."
+    "description": "A two-storey office around an open courtyard. Rooms off a corridor. Its steps and stair test step-free access."
   },
   "nextNodeId": 19,
   "nextEdgeId": 19,
