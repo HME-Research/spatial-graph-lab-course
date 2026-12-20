@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import a from '../designs/u449-yg-design-a.json';
 import b from '../designs/u449-yg-design-b.json';
 import bfs from '../algorithms/depth.ts';
