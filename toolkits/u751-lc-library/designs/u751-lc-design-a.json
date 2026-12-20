@@ -1,0 +1,118 @@
+{
+        "schemaVersion": 2,
+        "metadata": {
+          "name": "Untitled project"
+        },
+        "nextNodeId": 7,
+        "nextEdgeId": 6,
+        "nodes": [
+          {
+            "id": 1,
+            "function": "entrance",
+            "position": [0, 0, 0],
+            "size": [1, 1, 1],
+            "custom": {
+              "wayfinding_sign": false
+            }
+          },
+          {
+            "id": 2,
+            "function": "lobby",
+            "position": [1, 0, 0],
+            "size": [2, 1, 1],
+            "custom": {
+              "wayfinding_sign": false
+            }
+          },
+          {
+            "id": 3,
+            "function": "book-stacks",
+            "position": [3, 0, 0],
+            "size": [2, 2, 1],
+            "custom": {
+              "wayfinding_sign": false
+            }
+          },
+          {
+            "id": 4,
+            "function": "quiet-reading-room",
+            "position": [5, 0, 0],
+            "size": [2, 2, 1],
+            "custom": {
+              "activity_noise": 1,
+              "wayfinding_sign": true
+            }
+          },
+          {
+            "id": 5,
+            "function": "discussion-room",
+            "position": [5, 2, 0],
+            "size": [2, 1, 1],
+            "custom": {
+              "activity_noise": 3,
+              "wayfinding_sign": true
+            }
+          },
+          {
+            "id": 6,
+            "function": "staff-storage",
+            "position": [1, 1, 0],
+            "size": [1, 1, 1],
+            "custom": {
+              "wayfinding_sign": false
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": 1,
+            "source": 1,
+            "target": 2,
+            "relationship": "access",
+            "custom": {}
+          },
+          {
+            "id": 2,
+            "source": 2,
+            "target": 3,
+            "relationship": "access",
+            "custom": {}
+          },
+          {
+            "id": 3,
+            "source": 3,
+            "target": 4,
+            "relationship": "access",
+            "custom": {}
+          },
+          {
+            "id": 4,
+            "source": 4,
+            "target": 5,
+            "relationship": "access",
+            "custom": {}
+          },
+          {
+            "id": 5,
+            "source": 2,
+            "target": 6,
+            "relationship": "access",
+            "custom": {}
+          }
+        ],
+        "diagram": {
+          "positions": {
+            "1": [0, 0],
+            "2": [40, 110],
+            "3": [0, 220],
+            "4": [40, 330],
+            "5": [0, 440],
+            "6": [120, 118]
+          }
+        },
+        "settings": {
+          "styleBy": "function",
+          "styles": {}
+        }
+      }
+ 
