@@ -1,0 +1,511 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "name": "Design B - Courtyard Loop"
+  },
+  "nextNodeId": 17,
+  "nextEdgeId": 17,
+  "nodes": [
+    {
+      "id": 1,
+      "function": "emergency-shelter",
+      "position": [
+        0,
+        4,
+        0
+      ],
+      "size": [
+        4,
+        4,
+        1
+      ],
+      "custom": {
+        "shelterCapacity": 20
+      }
+    },
+    {
+      "id": 2,
+      "function": "circulation",
+      "position": [
+        4,
+        4,
+        0
+      ],
+      "size": [
+        1,
+        7,
+        1
+      ],
+      "custom": {
+        "wheelchairAccessible": true
+      }
+    },
+    {
+      "id": 3,
+      "function": "circulation",
+      "position": [
+        4,
+        11,
+        0
+      ],
+      "size": [
+        5,
+        1,
+        1
+      ],
+      "custom": {
+        "wheelchairAccessible": true
+      }
+    },
+    {
+      "id": 4,
+      "function": "circulation",
+      "position": [
+        9,
+        11,
+        0
+      ],
+      "size": [
+        5,
+        1,
+        1
+      ],
+      "custom": {
+        "wheelchairAccessible": true
+      }
+    },
+    {
+      "id": 5,
+      "function": "circulation",
+      "position": [
+        13,
+        4,
+        0
+      ],
+      "size": [
+        1,
+        7,
+        1
+      ],
+      "custom": {
+        "wheelchairAccessible": true
+      }
+    },
+    {
+      "id": 6,
+      "function": "circulation",
+      "position": [
+        9,
+        3,
+        0
+      ],
+      "size": [
+        5,
+        1,
+        1
+      ],
+      "custom": {
+        "wheelchairAccessible": true
+      }
+    },
+    {
+      "id": 7,
+      "function": "circulation",
+      "position": [
+        4,
+        3,
+        0
+      ],
+      "size": [
+        5,
+        1,
+        1
+      ],
+      "custom": {
+        "wheelchairAccessible": true
+      }
+    },
+    {
+      "id": 8,
+      "function": "residential",
+      "position": [
+        0,
+        8,
+        0
+      ],
+      "size": [
+        4,
+        3,
+        1
+      ],
+      "custom": {
+        "residentCount": 8,
+        "limitedMobilityResidents": 2
+      }
+    },
+    {
+      "id": 9,
+      "function": "residential",
+      "position": [
+        6,
+        12,
+        0
+      ],
+      "size": [
+        3,
+        3,
+        1
+      ],
+      "custom": {
+        "residentCount": 6,
+        "limitedMobilityResidents": 1
+      }
+    },
+    {
+      "id": 10,
+      "function": "residential",
+      "position": [
+        10,
+        12,
+        0
+      ],
+      "size": [
+        3,
+        3,
+        1
+      ],
+      "custom": {
+        "residentCount": 4,
+        "limitedMobilityResidents": 1
+      }
+    },
+    {
+      "id": 11,
+      "function": "residential",
+      "position": [
+        14,
+        8,
+        0
+      ],
+      "size": [
+        3,
+        3,
+        1
+      ],
+      "custom": {
+        "residentCount": 6,
+        "limitedMobilityResidents": 2
+      }
+    },
+    {
+      "id": 12,
+      "function": "residential",
+      "position": [
+        10,
+        0,
+        0
+      ],
+      "size": [
+        3,
+        3,
+        1
+      ],
+      "custom": {
+        "residentCount": 6,
+        "limitedMobilityResidents": 1
+      }
+    },
+    {
+      "id": 13,
+      "function": "residential",
+      "position": [
+        6,
+        0,
+        0
+      ],
+      "size": [
+        3,
+        3,
+        1
+      ],
+      "custom": {
+        "residentCount": 6,
+        "limitedMobilityResidents": 1
+      }
+    },
+    {
+      "id": 14,
+      "function": "medical-centre",
+      "position": [
+        3,
+        0,
+        0
+      ],
+      "size": [
+        3,
+        3,
+        1
+      ],
+      "custom": {
+        "medicalCapacity": 12
+      }
+    },
+    {
+      "id": 15,
+      "function": "resource-hub",
+      "position": [
+        2,
+        12,
+        0
+      ],
+      "size": [
+        4,
+        4,
+        1
+      ],
+      "custom": {
+        "resourceCapacity": 48,
+        "canConvert": true,
+        "temporaryCapacity": 24,
+        "shelterActive": false
+      }
+    },
+    {
+      "id": 16,
+      "function": "resource-hub",
+      "position": [
+        14,
+        4,
+        0
+      ],
+      "size": [
+        3,
+        4,
+        1
+      ],
+      "custom": {
+        "resourceCapacity": 32,
+        "canConvert": true,
+        "temporaryCapacity": 16,
+        "shelterActive": false
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": 1,
+      "source": 2,
+      "target": 3,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "source": 3,
+      "target": 4,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "source": 4,
+      "target": 5,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "source": 5,
+      "target": 6,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "source": 6,
+      "target": 7,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "source": 7,
+      "target": 2,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "source": 1,
+      "target": 2,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 8,
+      "source": 2,
+      "target": 8,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 9,
+      "source": 3,
+      "target": 9,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 10,
+      "source": 4,
+      "target": 10,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 11,
+      "source": 5,
+      "target": 11,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 12,
+      "source": 6,
+      "target": 12,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 13,
+      "source": 7,
+      "target": 13,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 14,
+      "source": 7,
+      "target": 14,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 15,
+      "source": 3,
+      "target": 15,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 16,
+      "source": 5,
+      "target": 16,
+      "relationship": "access",
+      "custom": {}
+    }
+  ],
+  "diagram": {
+    "positions": {
+      "1": [
+        0,
+        430
+      ],
+      "2": [
+        230,
+        315
+      ],
+      "3": [
+        465,
+        170
+      ],
+      "4": [
+        775,
+        170
+      ],
+      "5": [
+        1010,
+        315
+      ],
+      "6": [
+        775,
+        460
+      ],
+      "7": [
+        465,
+        460
+      ],
+      "8": [
+        0,
+        200
+      ],
+      "9": [
+        550,
+        0
+      ],
+      "10": [
+        805,
+        0
+      ],
+      "11": [
+        1240,
+        200
+      ],
+      "12": [
+        805,
+        630
+      ],
+      "13": [
+        550,
+        630
+      ],
+      "14": [
+        300,
+        630
+      ],
+      "15": [
+        300,
+        0
+      ],
+      "16": [
+        1240,
+        430
+      ]
+    }
+  },
+  "settings": {
+    "styleBy": "function",
+    "styles": {
+      "function": {
+        "groups": [
+          {
+            "value": "circulation",
+            "look": {
+              "walls": "open",
+              "roof": "none"
+            }
+          },
+          {
+            "value": "medical-centre",
+            "look": {
+              "windowFraction": 0.4
+            }
+          },
+          {
+            "value": "emergency-shelter",
+            "look": {
+              "windowFraction": 0.08
+            }
+          },
+          {
+            "value": "residential",
+            "look": {
+              "windowFraction": 0.25,
+              "windowLayout": "stretch"
+            }
+          }
+        ]
+      }
+    }
+  }
+}
