@@ -29,7 +29,7 @@ The **Quiet room check** also reads the school's numeric scale: 1 = Quiet, 2 = M
 
 ## Try it
 
-Open the app with `?toolkit=u606-ah-branch`, choose **Create project**, then draw your house or school. You can add your own drawings later using the instructions in `designs/README.md`.
+Open the app with `?toolkit=u606-ah-noise`, choose **Create project**, then draw your house or school. You can add your own drawings later using the instructions in `designs/README.md`.
 
 1. **Analyse → Node → Breadth-first search**. Select a start room. Give it 0, then visit rooms in queue order, numbering each unvisited neighbour one step farther. A gradient shows the step counts. The summary names the deepest rooms and counts unreachable rooms.
 2. **Analyse → Network → Quiet room check** checks every indoor Quiet room automatically. 🔴 Fail means a Loud room is one or two connections away. 🟢 Pass means the nearest Loud room is at least three connections away or none is reachable. Each failure lists the quiet room, its nearest Loud room and the distance. If two Loud rooms are equally close, the lower room ID wins. For long reports, read the details in each failed room’s result row. The app assigns the map fill colours.
