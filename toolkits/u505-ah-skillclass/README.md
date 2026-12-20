@@ -18,8 +18,14 @@
 | key | kind | meaning |
 |---|---|---|
 | `occupancy` | number ≥ 0 | estimated peak number of people using the space |
+| `room_size` | text | nominal room dimensions and area |
 
 ## Algorithms (`algorithms/`)
+
+- **Circulation depth** (analysis, Analyse › Node): select a starting room to colour rooms by relationship steps. The result lists the deepest rooms and the number unreachable.
+- **Network bottlenecks** (analysis, Analyse › Network): highlights rooms whose removal would split the network into more groups.
+- **Record room size** (transformation, Transform): previews updates to the ROOM SIZE labels. Apply to write them.
+- **Check room size labels** (analysis, Analyse › Network): highlights missing or outdated labels.
 
 - **Rooms no longer than 6 m** (analysis, Analyse › Network): highlight every room whose longest horizontal side is at most 6 m. This analysis works with any project.
 - **Served spaces without support** (analysis, Analyse › Network): highlight Served Spaces without a direct graph edge to a Servant Space. Circulation edges still provide access but do not count as a supporting programme.

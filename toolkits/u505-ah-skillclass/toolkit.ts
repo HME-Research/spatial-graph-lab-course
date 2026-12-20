@@ -5,6 +5,11 @@ export default defineToolkit({
   name: 'u505-ah-skillclass',
   custom: {
     nodes: {
+      room_size: {
+        kind: 'text',
+        label: 'ROOM SIZE',
+        description: 'Nominal room dimensions in metres and floor area in square metres.',
+      },
       occupancy: {
         kind: 'number',
         min: 0,
