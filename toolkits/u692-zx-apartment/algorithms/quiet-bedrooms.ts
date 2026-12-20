@@ -1,6 +1,8 @@
 import { defineDesignAnalysis } from '@student-api';
 import bedroom from '../functions/bedroom';
+import circulation from '../functions/circulation';
 import entrance from '../functions/entrance';
+import garage from '../functions/garage';
 import kitchen from '../functions/kitchen';
 import livingRoom from '../functions/living-room';
 import { edgeBetween, innerRoomCauses, isNoisy, roomName, sameStorey } from '../lib/bedrooms';
@@ -9,10 +11,10 @@ import { edgeBetween, innerRoomCauses, isNoisy, roomName, sameStorey } from '../
  * Quiet bedrooms: a design analysis with no input, so it appears in Analyse › Network.
  *
  * It checks every Bedroom for two problems:
- * 1. Noise: it touches a Living room or Kitchen through a door (Access), an opening (Open),
+ * 1. Noise: it touches a Living room, Kitchen or Garage through a door (Access), an opening (Open),
  *    a shared wall, or because that room is directly above or below it.
- * 2. Inner room: it has no door or opening to an Entrance, but is joined to a Living room or
- *    Kitchen, so you reach it by walking through that room.
+ * 2. Inner room: it has no door or opening to an Entrance or Circulation room, but is joined to
+ *    a Living room, Kitchen or Garage, so you reach it by walking through that room.
  * Bedrooms with a problem are highlighted; the text names the room that causes it.
  *
  * `uses` lists the Function ids it names; it reads no custom fields.
@@ -20,9 +22,9 @@ import { edgeBetween, innerRoomCauses, isNoisy, roomName, sameStorey } from '../
 export default defineDesignAnalysis({
   id: 'quiet-bedrooms',
   label: 'Quiet bedrooms',
-  description: 'Highlights every Bedroom that touches a Living room or Kitchen (noise) or can only be reached through one (inner room).',
+  description: 'Highlights every Bedroom that touches a Living room, Kitchen or Garage (noise) or can only be reached through one (inner room).',
   inputs: [],
-  uses: { functions: [bedroom.id, livingRoom.id, kitchen.id, entrance.id] },
+  uses: { functions: [bedroom.id, livingRoom.id, kitchen.id, garage.id, entrance.id, circulation.id] },
   run(ctx) {
     const { nodes, edges } = ctx.design;
     const bedrooms = nodes.filter((room) => room.function === bedroom.id);
@@ -36,7 +38,7 @@ export default defineDesignAnalysis({
     for (const room of bedrooms) {
       const problems: string[] = [];
 
-      // 1. Noise: every Living room or Kitchen this Bedroom touches, and how.
+      // 1. Noise: every Living room, Kitchen or Garage this Bedroom touches, and how.
       const noise: string[] = [];
       for (const other of nodes.filter(isNoisy)) {
         const edge = edgeBetween(edges, room.id, other.id);
@@ -51,7 +53,7 @@ export default defineDesignAnalysis({
       }
       if (noise.length > 0) problems.push(`noise from ${noise.join(', ')}`);
 
-      // 2. Inner room: reached only through a Living room or Kitchen.
+      // 2. Inner room: reached only through a Living room, Kitchen or Garage.
       const causes = innerRoomCauses(nodes, edges, room);
       if (causes.length > 0) problems.push(`inner room, reached through ${causes.map(roomName).join(' or ')}`);
 

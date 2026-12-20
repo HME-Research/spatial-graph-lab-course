@@ -1,5 +1,7 @@
 import type { SpatialEdge, SpatialNode } from '@student-api';
+import circulation from '../functions/circulation';
 import entrance from '../functions/entrance';
+import garage from '../functions/garage';
 import kitchen from '../functions/kitchen';
 import livingRoom from '../functions/living-room';
 
@@ -8,9 +10,14 @@ import livingRoom from '../functions/living-room';
  * use exactly the same rule for an inner room.
  */
 
-/** Whether a room is a noisy room: a Living room or a Kitchen. */
+/** Whether a room is a noisy room: a Living room, a Kitchen or a Garage. */
 export function isNoisy(room: SpatialNode): boolean {
-  return room.function === livingRoom.id || room.function === kitchen.id;
+  return room.function === livingRoom.id || room.function === kitchen.id || room.function === garage.id;
+}
+
+/** Whether a room is a way in that is fine to walk through: an Entrance or a Circulation room. */
+export function isWayIn(room: SpatialNode): boolean {
+  return room.function === entrance.id || room.function === circulation.id;
 }
 
 /** A room's name for the text, e.g. "Kitchen 3". */
@@ -19,6 +26,8 @@ export function roomName(room: SpatialNode): string {
     [livingRoom.id]: 'Living room',
     [kitchen.id]: 'Kitchen',
     [entrance.id]: 'Entrance',
+    [circulation.id]: 'Circulation',
+    [garage.id]: 'Garage',
   };
   return `${names[room.function] ?? room.function} ${room.id}`;
 }
@@ -41,14 +50,14 @@ export function joinedRooms(nodes: readonly SpatialNode[], edges: readonly Spati
 }
 
 /**
- * Inner room: a Bedroom with NO relationship to an Entrance that is joined to a Living room or
- * Kitchen, so you reach it by walking through that room. Returns those Living rooms / Kitchens
- * (the cause), or an empty list when the Bedroom is not an inner room.
+ * Inner room: a Bedroom with NO relationship to an Entrance or Circulation room that is joined to
+ * a Living room, Kitchen or Garage, so you reach it by walking through that room. Returns those
+ * noisy rooms (the cause), or an empty list when the Bedroom is not an inner room.
  */
 export function innerRoomCauses(nodes: readonly SpatialNode[], edges: readonly SpatialEdge[], bedroom: SpatialNode): SpatialNode[] {
   const joined = joinedRooms(nodes, edges, bedroom);
-  // Joined directly to an Entrance: not an inner room.
-  if (joined.some((room) => room.function === entrance.id)) return [];
+  // Joined directly to an Entrance or a Circulation room: not an inner room.
+  if (joined.some(isWayIn)) return [];
   // Otherwise the noisy rooms it is joined to are the cause (none = not an inner room).
   return joined.filter(isNoisy);
 }

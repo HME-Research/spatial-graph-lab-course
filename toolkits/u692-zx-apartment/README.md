@@ -1,6 +1,6 @@
 # ZX Quiet bedrooms
 
-**What it is for:** small family apartments: bedrooms, a kitchen, a bathroom, a balcony and a living room arranged around an entrance. The toolkit checks whether every Bedroom is quiet and private: not exposed to noise from the Living room or Kitchen, and reachable from the Entrance without walking through another room. It can also propose the missing door from the Entrance.
+**What it is for:** small family apartments: bedrooms, a kitchen, a bathroom, a balcony, a living room and a garage arranged around an entrance and its corridors (circulation). The toolkit checks whether every Bedroom is quiet and private: not exposed to noise from the Living room, Kitchen or Garage, and reachable from the Entrance or a Circulation room without walking through another room. It can also propose the missing door from the Entrance or a Circulation room.
 
 **Toolkit name:** `u692-zx-apartment` (the folder name). Open the app with `?toolkit=u692-zx-apartment`.
 
@@ -14,6 +14,8 @@
 | `living-room` | Living room | `#e8a33d` | 0.5 | seats 4 |
 | `balcony` | Balcony | `#7cb85a` | 0.9 | faces south: no |
 | `entrance` | Entrance | `#9b9a8f` | 0.1 | has storage: yes |
+| `circulation` | Circulation (a corridor, hall or landing) | `#c9b99a` | 0.2 | — |
+| `garage` | Garage | `#5a5a66` | 0.05 | car spaces 1 |
 
 ## Custom attributes (`toolkit.ts`)
 
@@ -27,16 +29,17 @@ Every room has every attribute; only the Function it belongs to gives it a defau
 | `seats` | number ≥ 0 | number of seats in a Living room |
 | `facesSouth` | yes/no | whether a Balcony faces south |
 | `hasStorage` | yes/no | whether an Entrance has storage |
+| `carSpaces` | number ≥ 0 | number of car spaces in a Garage (shown as "Car spaces") |
 
 ## Algorithms (`algorithms/`)
 
 - **Quiet bedrooms** (analysis, Analyse › Network): checks every Bedroom for two problems and highlights the Bedrooms that have one; the text names the room that causes it.
-  1. *Noise*: the Bedroom touches a Living room or Kitchen through a door (Access), an opening (Open), a shared wall, or because that room is directly above or below it.
-  2. *Inner room*: the Bedroom has no door or opening to an Entrance but is joined to a Living room or Kitchen, so you reach it by walking through that room.
-- **Doors to the entrance** (transform): for every inner-room Bedroom that already shares a wall with an Entrance, proposes a new door (Access) between them. Inner Bedrooms with no Entrance next to them are left alone (the summary counts them).
+  1. *Noise*: the Bedroom touches a Living room, Kitchen or Garage through a door (Access), an opening (Open), a shared wall, or because that room is directly above or below it.
+  2. *Inner room*: the Bedroom has no door or opening to an Entrance or Circulation room but is joined to a Living room, Kitchen or Garage, so you reach it by walking through that room. Walking through an Entrance or Circulation room is fine.
+- **Doors to the entrance** (transform): for every inner-room Bedroom that already shares a wall with an Entrance or a Circulation room, proposes a new door (Access) between them. Inner Bedrooms with no Entrance or Circulation room next to them are left alone (the summary counts them).
 - **Steps from a room** (analysis, Analyse › Node): a breadth-first search (BFS) from the selected room along every relationship (Access or Open). Every room is coloured by how many steps it is from that room (a colour gradient); rooms that cannot be reached show no value. The text names the deepest room(s) with their step count and says how many rooms cannot be reached.
 
-The rule for an inner room is in `lib/bedrooms.ts`, shared by both algorithms so they always agree.
+The rules for a noisy room, a way in (Entrance or Circulation) and an inner room are in `lib/bedrooms.ts`, shared by Quiet bedrooms and Doors to the entrance so they always agree.
 
 ## Designs (`designs/`)
 
@@ -50,3 +53,4 @@ None yet: I draw my designs in the app and add them here later (see `designs/REA
 4. Analyse › Network › **Quiet bedrooms**: the Bedroom lights up, with noise from the Living room (door) and inner room, reached through the Living room.
 5. Transform › **Doors to the entrance** › Run › Apply: a new door joins the Entrance and the Bedroom. Run **Quiet bedrooms** again: only the noise problem is left.
 6. Select the Entrance, then Analyse › Node › **Steps from a room**: the Entrance is 0, the Living room and Bedroom 1 step. Add a Bathroom with no edge and run it again: it shows no value and the text says 1 room cannot be reached.
+7. Put a Circulation room between the Entrance and a new Bedroom (Access edges Entrance–Circulation–Bedroom): **Quiet bedrooms** does not call that Bedroom an inner room. Join a Bedroom only to a Garage instead: it is an inner room, reached through the Garage.

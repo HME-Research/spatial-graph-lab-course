@@ -45,6 +45,12 @@ export default defineToolkit({
         label: 'Has storage',
         description: 'Whether an Entrance has storage (a wardrobe or cupboard).',
       },
+      carSpaces: {
+        kind: 'number',
+        min: 0,
+        label: 'Car spaces',
+        description: 'How many cars a Garage holds.',
+      },
     },
   },
 });
