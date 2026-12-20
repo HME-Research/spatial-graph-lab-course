@@ -34,6 +34,7 @@ Every room has every attribute; only the Function it belongs to gives it a defau
   1. *Noise*: the Bedroom touches a Living room or Kitchen through a door (Access), an opening (Open), a shared wall, or because that room is directly above or below it.
   2. *Inner room*: the Bedroom has no door or opening to an Entrance but is joined to a Living room or Kitchen, so you reach it by walking through that room.
 - **Doors to the entrance** (transform): for every inner-room Bedroom that already shares a wall with an Entrance, proposes a new door (Access) between them. Inner Bedrooms with no Entrance next to them are left alone (the summary counts them).
+- **Steps from a room** (analysis, Analyse › Node): a breadth-first search (BFS) from the selected room along every relationship (Access or Open). Every room is coloured by how many steps it is from that room (a colour gradient); rooms that cannot be reached show no value. The text names the deepest room(s) with their step count and says how many rooms cannot be reached.
 
 The rule for an inner room is in `lib/bedrooms.ts`, shared by both algorithms so they always agree.
 
@@ -48,3 +49,4 @@ None yet: I draw my designs in the app and add them here later (see `designs/REA
 3. Draw a row on one level: Living room, Bedroom, Entrance (each one cell, side by side). Join the Living room and the Bedroom with an Access edge, and the Living room and the Entrance with another.
 4. Analyse › Network › **Quiet bedrooms**: the Bedroom lights up, with noise from the Living room (door) and inner room, reached through the Living room.
 5. Transform › **Doors to the entrance** › Run › Apply: a new door joins the Entrance and the Bedroom. Run **Quiet bedrooms** again: only the noise problem is left.
+6. Select the Entrance, then Analyse › Node › **Steps from a room**: the Entrance is 0, the Living room and Bedroom 1 step. Add a Bathroom with no edge and run it again: it shows no value and the text says 1 room cannot be reached.
