@@ -1,4 +1,4 @@
-# ZX Quiet bedrooms
+# u692-zx-apartment — small family apartments
 
 **What it is for:** small family apartments: bedrooms, a kitchen, a bathroom, a balcony, a living room and a garage arranged around an entrance and its corridors (circulation). The toolkit checks whether every Bedroom is quiet and private: not exposed to noise from the Living room, Kitchen or Garage, and reachable from the Entrance or a Circulation room without walking through another room. It can also propose the missing door from the Entrance or a Circulation room.
 
