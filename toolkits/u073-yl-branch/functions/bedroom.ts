@@ -5,5 +5,6 @@ export default defineFunction({
   id: 'bedroom',
   label: 'Bedroom',
   colour: '#4f7cc0',
-  custom: { beds: { kind: 'number', min: 0, default: 1 } },
+  custom: { privacy: { kind: 'enum', values: ['0 Public', '1 Shared', '2 Private'], default: '2 Private' }, beds: { kind: 'number', min: 0, default: 1 } },
 });
+

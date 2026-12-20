@@ -1,5 +1,2 @@
-# Add your flat design
-
-1. Open the app with `?toolkit=u073-yl-branch`, choose **Create project** and draw your flat.
-2. Choose **Project › Export project**. In the exported file, copy your scenario's `design` object into this folder as `<name>.json`. Give it a `metadata.name` and `metadata.description`.
-3. Run `npm.cmd run check:toolkit -- -t u073-yl-branch`. Your saved design will appear under **Open toolkit design…**.
+# Original designs
+Open u073-yl-design-a.json (8 rooms, 7 doors) or u073-yl-design-b.json (12 rooms, 12 doors). Each uses level 0 and starts at Entrance 1 for the report tests. Reload the original to repeat the transformation. Names in the report identify rooms by function and ID without changing the app schema.

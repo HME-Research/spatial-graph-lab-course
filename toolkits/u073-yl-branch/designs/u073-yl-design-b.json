@@ -1,0 +1,335 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "name": "Design B - Extended student flat",
+    "description": "Four bedrooms and two halls on one floor. The entrance, first hall and living room form a loop. Bedrooms 3 and 9 lie on the only routes to the two kitchens."
+  },
+  "nextNodeId": 13,
+  "nextEdgeId": 13,
+  "nodes": [
+    {
+      "id": 1,
+      "function": "entrance",
+      "position": [
+        1,
+        0,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "function": "hall",
+      "position": [
+        1,
+        1,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "function": "bedroom",
+      "position": [
+        1,
+        2,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "function": "bedroom",
+      "position": [
+        2,
+        2,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "function": "bedroom",
+      "position": [
+        2,
+        0,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "function": "living-room",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "function": "kitchen",
+      "position": [
+        0,
+        2,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 8,
+      "function": "hall",
+      "position": [
+        3,
+        1,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "privacy": "1 Shared"
+      }
+    },
+    {
+      "id": 9,
+      "function": "bedroom",
+      "position": [
+        4,
+        2,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 10,
+      "function": "kitchen",
+      "position": [
+        5,
+        2,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 11,
+      "function": "bathroom",
+      "position": [
+        4,
+        0,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 12,
+      "function": "living-room",
+      "position": [
+        5,
+        0,
+        0
+      ],
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "custom": {}
+    }
+  ],
+  "edges": [
+    {
+      "id": 1,
+      "source": 1,
+      "target": 2,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "source": 2,
+      "target": 3,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "source": 2,
+      "target": 4,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "source": 2,
+      "target": 5,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "source": 3,
+      "target": 7,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "source": 2,
+      "target": 6,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "source": 2,
+      "target": 8,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 8,
+      "source": 8,
+      "target": 9,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 9,
+      "source": 9,
+      "target": 10,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 10,
+      "source": 10,
+      "target": 12,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 11,
+      "source": 8,
+      "target": 11,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 12,
+      "source": 1,
+      "target": 6,
+      "relationship": "access",
+      "custom": {}
+    }
+  ],
+  "diagram": {
+    "positions": {
+      "1": [
+        72,
+        -43
+      ],
+      "2": [
+        72,
+        93
+      ],
+      "3": [
+        -153,
+        254
+      ],
+      "4": [
+        -39,
+        253
+      ],
+      "5": [
+        71,
+        255
+      ],
+      "6": [
+        198,
+        35
+      ],
+      "7": [
+        -153,
+        410
+      ],
+      "8": [
+        205,
+        257
+      ],
+      "9": [
+        206,
+        411
+      ],
+      "10": [
+        347,
+        412
+      ],
+      "11": [
+        341,
+        258
+      ],
+      "12": [
+        488,
+        413
+      ]
+    }
+  },
+  "settings": {
+    "styleBy": "function",
+    "styles": {}
+  }
+}

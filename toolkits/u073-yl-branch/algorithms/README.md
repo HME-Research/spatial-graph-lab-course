@@ -1,16 +1,8 @@
-# algorithms/ — one algorithm per file
+# Routing tests
+1. BFS - Room depth. Select Entrance 1 for the reported baseline. The largest depth is 3 in A and 5 in B.
+2. Privacy conflict check. Before editing, A highlights 7. B highlights 7, 10 and 12. Disconnected shared rooms are listed separately.
+3. Add privacy bypass. Preview the links, check the walls and apply the changes. A adds 6-7. B adds 6-7 and 8-12. Repeat the privacy check. Both should show zero conflicts and zero disconnected shared rooms. Maximum depths are now 3 and 4.
 
-Each `.ts` file here default-exports ONE algorithm. Pick the kind by what it does:
+## Additional exercises
 
-| Kind | Definer | Shown in | What it may do |
-|---|---|---|---|
-| Graph analysis | `defineGraphAlgorithm` | Analyse | read node ids and edges only; never changes the design |
-| Design analysis | `defineDesignAnalysis` | Analyse | also read Functions, positions, sizes, custom values (list them in `uses`) and calculated values such as `area`; never changes the design |
-| Transformation | `defineSpatialAlgorithm` | Transform | return **operations** (add nodes and edges, move or resize nodes, set custom values); the student previews them and presses Apply |
-
-- `id`: lowercase letters, digits and `-`. `label`: a short button text. `description`: one or two sentences.
-- Analyses declare `inputs` (none → Network; one node → Node; one edge → Edge; anything else → Queries). Transformations may declare `parameters`.
-- Deterministic and fast: no randomness (derive it from a seed parameter if you must), every loop must end. Toolkit code is not sandboxed: an endless loop freezes the browser tab.
-- Helper code shared by several algorithms does NOT go in this folder (every file here must be an algorithm). Put it in `toolkits/<your-id>/lib/` and import it with a relative path (`../lib/geometry`).
-
-Only `.ts` files directly in this folder are read; this README is ignored. Full reference: `lab/docs/STUDENT-API.md` › Algorithms.
+The toolkit also includes Count beds, Assign two beds and Shared seating check. The report focuses on the three routing algorithms above.

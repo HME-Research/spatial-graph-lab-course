@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "name": "Design A - Compact student flat",
+    "description": "Three bedrooms on one floor. From the entrance, the kitchen can only be reached through Bedroom 3. The living room shares a wall with the kitchen."
+  },
+  "nextNodeId": 9,
+  "nextEdgeId": 8,
+  "nodes": [
+    {
+      "id": 1,
+      "function": "entrance",
+      "position": [
+        1,
+        0,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "function": "hall",
+      "position": [
+        1,
+        1,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "function": "bedroom",
+      "position": [
+        1,
+        2,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "function": "bedroom",
+      "position": [
+        2,
+        2,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "function": "bedroom",
+      "position": [
+        2,
+        0,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "function": "living-room",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "function": "kitchen",
+      "position": [
+        0,
+        2,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {}
+    },
+    {
+      "id": 8,
+      "function": "bathroom",
+      "position": [
+        3,
+        1,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {}
+    }
+  ],
+  "edges": [
+    {
+      "id": 1,
+      "source": 1,
+      "target": 2,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "source": 2,
+      "target": 3,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "source": 2,
+      "target": 4,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "source": 2,
+      "target": 5,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "source": 3,
+      "target": 7,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "source": 2,
+      "target": 6,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "source": 2,
+      "target": 8,
+      "relationship": "access",
+      "custom": {}
+    }
+  ],
+  "diagram": {
+    "positions": {
+      "1": [
+        0,
+        0
+      ],
+      "2": [
+        -3,
+        84
+      ],
+      "3": [
+        -81,
+        164
+      ],
+      "4": [
+        -1,
+        166
+      ],
+      "5": [
+        83,
+        167
+      ],
+      "6": [
+        160,
+        166
+      ],
+      "7": [
+        -81,
+        252
+      ],
+      "8": [
+        234,
+        165
+      ]
+    }
+  },
+  "settings": {
+    "styleBy": "function",
+    "styles": {}
+  }
+}
