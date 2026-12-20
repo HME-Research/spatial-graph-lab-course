@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "name": "Design B",
+    "description": "Eight rooms form a public loop around an open court. The entrance offers a choice between the periodicals room and the cafe; side rooms provide support and quieter study."
+  },
+  "nextNodeId": 13,
+  "nextEdgeId": 13,
+  "nodes": [
+    {
+      "id": 1,
+      "function": "entrance",
+      "position": [3, 0, 0],
+      "size": [3, 2, 1],
+      "custom": {
+        "room_name": "Court entrance",
+        "quiet_need": "low",
+        "noise": "loud",
+        "seats": 4,
+        "shelves": 0
+      }
+    },
+    {
+      "id": 2,
+      "function": "cafe",
+      "position": [6, 0, 0],
+      "size": [3, 2, 1],
+      "custom": {
+        "room_name": "Corner cafe",
+        "quiet_need": "low",
+        "noise": "loud",
+        "seats": 18,
+        "shelves": 0
+      }
+    },
+    {
+      "id": 3,
+      "function": "group-study",
+      "position": [6, 2, 0],
+      "size": [3, 3, 1],
+      "custom": {
+        "room_name": "Community commons",
+        "quiet_need": "low",
+        "noise": "medium",
+        "seats": 20,
+        "shelves": 2
+      }
+    },
+    {
+      "id": 4,
+      "function": "stacks",
+      "position": [6, 5, 0],
+      "size": [3, 2, 1],
+      "custom": {
+        "room_name": "Local history stacks",
+        "quiet_need": "medium",
+        "noise": "quiet",
+        "seats": 2,
+        "shelves": 20
+      }
+    },
+    {
+      "id": 5,
+      "function": "reading-room",
+      "position": [3, 5, 0],
+      "size": [3, 2, 1],
+      "custom": {
+        "room_name": "North reading gallery",
+        "quiet_need": "high",
+        "noise": "quiet",
+        "seats": 14,
+        "shelves": 2
+      }
+    },
+    {
+      "id": 6,
+      "function": "reading-room",
+      "position": [0, 5, 0],
+      "size": [3, 2, 1],
+      "custom": {
+        "room_name": "Garden reading room",
+        "quiet_need": "high",
+        "noise": "quiet",
+        "seats": 14,
+        "shelves": 2
+      }
+    },
+    {
+      "id": 7,
+      "function": "stacks",
+      "position": [0, 2, 0],
+      "size": [3, 3, 1],
+      "custom": {
+        "room_name": "Fiction gallery",
+        "quiet_need": "medium",
+        "noise": "quiet",
+        "seats": 4,
+        "shelves": 24
+      }
+    },
+    {
+      "id": 8,
+      "function": "reading-room",
+      "position": [0, 0, 0],
+      "size": [3, 2, 1],
+      "custom": {
+        "room_name": "Periodicals room",
+        "quiet_need": "high",
+        "noise": "quiet",
+        "seats": 12,
+        "shelves": 6
+      }
+    },
+    {
+      "id": 9,
+      "function": "staff",
+      "position": [-2, 0, 0],
+      "size": [2, 2, 1],
+      "custom": {
+        "room_name": "Reader services",
+        "quiet_need": "medium",
+        "noise": "medium",
+        "seats": 2,
+        "shelves": 0
+      }
+    },
+    {
+      "id": 10,
+      "function": "group-study",
+      "position": [9, 0, 0],
+      "size": [2, 2, 1],
+      "custom": {
+        "room_name": "Story workshop",
+        "quiet_need": "low",
+        "noise": "medium",
+        "seats": 10,
+        "shelves": 1
+      }
+    },
+    {
+      "id": 11,
+      "function": "staff",
+      "position": [9, 5, 0],
+      "size": [2, 2, 1],
+      "custom": {
+        "room_name": "Archive workroom",
+        "quiet_need": "medium",
+        "noise": "medium",
+        "seats": 2,
+        "shelves": 6
+      }
+    },
+    {
+      "id": 12,
+      "function": "reading-room",
+      "position": [3, 7, 0],
+      "size": [3, 2, 1],
+      "custom": {
+        "room_name": "Silent carrels",
+        "quiet_need": "high",
+        "noise": "quiet",
+        "seats": 8,
+        "shelves": 1
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": 1,
+      "source": 1,
+      "target": 2,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "source": 2,
+      "target": 3,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "source": 3,
+      "target": 4,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "source": 4,
+      "target": 5,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "source": 5,
+      "target": 6,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "source": 6,
+      "target": 7,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "source": 7,
+      "target": 8,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 8,
+      "source": 8,
+      "target": 1,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 9,
+      "source": 8,
+      "target": 9,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 10,
+      "source": 2,
+      "target": 10,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 11,
+      "source": 4,
+      "target": 11,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 12,
+      "source": 5,
+      "target": 12,
+      "relationship": "access",
+      "custom": {}
+    }
+  ],
+  "diagram": {
+    "positions": {
+      "1": [342, 76],
+      "2": [570, 76],
+      "3": [570, 266],
+      "4": [570, 456],
+      "5": [342, 456],
+      "6": [114, 456],
+      "7": [114, 266],
+      "8": [114, 76],
+      "9": [-76, 76],
+      "10": [760, 76],
+      "11": [760, 456],
+      "12": [342, 608]
+    }
+  },
+  "settings": {
+    "styleBy": "function",
+    "styles": {}
+  }
+}

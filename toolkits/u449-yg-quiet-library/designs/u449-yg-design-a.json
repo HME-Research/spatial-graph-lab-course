@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "name": "Design A",
+    "description": "A neighbourhood branch with a single route through two collections. The entrance serves the cafe and returns desk; both reading rooms sit three steps from the entrance."
+  },
+  "nextNodeId": 9,
+  "nextEdgeId": 8,
+  "nodes": [
+    {
+      "id": 1,
+      "function": "entrance",
+      "position": [0, 2, 0],
+      "size": [2, 2, 1],
+      "custom": {
+        "room_name": "Arrival hall",
+        "quiet_need": "low",
+        "noise": "loud",
+        "seats": 2,
+        "shelves": 0
+      }
+    },
+    {
+      "id": 2,
+      "function": "staff",
+      "position": [0, 0, 0],
+      "size": [2, 2, 1],
+      "custom": {
+        "room_name": "Returns desk",
+        "quiet_need": "medium",
+        "noise": "medium",
+        "seats": 2,
+        "shelves": 0
+      }
+    },
+    {
+      "id": 3,
+      "function": "cafe",
+      "position": [0, 4, 0],
+      "size": [2, 2, 1],
+      "custom": {
+        "room_name": "Street cafe",
+        "quiet_need": "low",
+        "noise": "loud",
+        "seats": 12,
+        "shelves": 0
+      }
+    },
+    {
+      "id": 4,
+      "function": "stacks",
+      "position": [2, 2, 0],
+      "size": [3, 2, 1],
+      "custom": {
+        "room_name": "New titles",
+        "quiet_need": "medium",
+        "noise": "quiet",
+        "seats": 2,
+        "shelves": 12
+      }
+    },
+    {
+      "id": 5,
+      "function": "group-study",
+      "position": [2, 0, 0],
+      "size": [3, 2, 1],
+      "custom": {
+        "room_name": "Workshop room",
+        "quiet_need": "low",
+        "noise": "medium",
+        "seats": 10,
+        "shelves": 0
+      }
+    },
+    {
+      "id": 6,
+      "function": "stacks",
+      "position": [5, 2, 0],
+      "size": [2, 2, 1],
+      "custom": {
+        "room_name": "Reference stacks",
+        "quiet_need": "high",
+        "noise": "quiet",
+        "seats": 2,
+        "shelves": 16
+      }
+    },
+    {
+      "id": 7,
+      "function": "reading-room",
+      "position": [7, 2, 0],
+      "size": [3, 2, 1],
+      "custom": {
+        "room_name": "Garden reading room",
+        "quiet_need": "high",
+        "noise": "quiet",
+        "seats": 16,
+        "shelves": 2
+      }
+    },
+    {
+      "id": 8,
+      "function": "reading-room",
+      "position": [5, 0, 0],
+      "size": [2, 2, 1],
+      "custom": {
+        "room_name": "Silent study",
+        "quiet_need": "high",
+        "noise": "quiet",
+        "seats": 6,
+        "shelves": 1
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": 1,
+      "source": 1,
+      "target": 2,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "source": 1,
+      "target": 3,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "source": 1,
+      "target": 4,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "source": 4,
+      "target": 5,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "source": 4,
+      "target": 6,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "source": 6,
+      "target": 7,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "source": 6,
+      "target": 8,
+      "relationship": "access",
+      "custom": {}
+    }
+  ],
+  "diagram": {
+    "positions": {
+      "1": [76, 228],
+      "2": [76, 76],
+      "3": [76, 380],
+      "4": [266, 228],
+      "5": [266, 76],
+      "6": [456, 228],
+      "7": [646, 228],
+      "8": [456, 76]
+    }
+  },
+  "settings": {
+    "styleBy": "function",
+    "styles": {}
+  }
+}
