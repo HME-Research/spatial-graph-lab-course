@@ -2,10 +2,10 @@
   "schemaVersion": 2,
   "metadata": {
     "name": "Design B: two-level hostel (17 rooms)",
-    "description": "A larger self-service hostel on two levels: porch, reception, lounge with open kitchen and bar, laundry and storage downstairs, and one stair reached from both reception and lounge; upstairs a corridor to two dorms (two bunk beds each), one shared bathroom and two private rooms with their own en-suite bathrooms. The storage room is deliberately left unconnected."
+    "description": "A larger self-service hostel on two levels: porch, reception, lounge with open kitchen and bar, laundry downstairs, a storage room for supplies and linen behind the kitchen, and one stair reached from both reception and lounge; upstairs a corridor to two dorms (two bunk beds each), one shared bathroom and two private rooms with their own en-suite bathrooms."
   },
   "nextNodeId": 18,
-  "nextEdgeId": 17,
+  "nextEdgeId": 18,
   "nodes": [
     {
       "id": 1,
@@ -172,69 +172,76 @@
     },
     {
       "id": 7,
-      "source": 5,
-      "target": 6,
+      "source": 3,
+      "target": 7,
       "relationship": "access",
       "custom": {}
     },
     {
       "id": 8,
       "source": 5,
-      "target": 8,
+      "target": 6,
       "relationship": "access",
       "custom": {}
     },
     {
       "id": 9,
+      "source": 5,
+      "target": 8,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 10,
       "source": 8,
       "target": 9,
       "relationship": "access",
       "custom": {}
     },
     {
-      "id": 10,
+      "id": 11,
       "source": 9,
       "target": 10,
       "relationship": "access",
       "custom": {}
     },
     {
-      "id": 11,
+      "id": 12,
       "source": 9,
       "target": 11,
       "relationship": "access",
       "custom": {}
     },
     {
-      "id": 12,
+      "id": 13,
       "source": 9,
       "target": 12,
       "relationship": "access",
       "custom": {}
     },
     {
-      "id": 13,
+      "id": 14,
       "source": 9,
       "target": 13,
       "relationship": "access",
       "custom": {}
     },
     {
-      "id": 14,
+      "id": 15,
       "source": 9,
       "target": 14,
       "relationship": "access",
       "custom": {}
     },
     {
-      "id": 15,
+      "id": 16,
       "source": 12,
       "target": 15,
       "relationship": "access",
       "custom": {}
     },
     {
-      "id": 16,
+      "id": 17,
       "source": 13,
       "target": 16,
       "relationship": "access",

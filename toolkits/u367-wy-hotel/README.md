@@ -36,7 +36,7 @@ No custom edge attributes. Every edge (Access or Open) counts as one step, both 
 
 ## Algorithms (`algorithms/`, shared BFS in `lib/graph.ts`)
 
-- **Steps from a room (BFS)** (analysis, Analyse › Node): pick a start room; every room is coloured by its steps from it; unreachable rooms get no value. The text names the deepest room(s) and counts the unreachable ones.
+- **Steps from a room (BFS)** (analysis, Analyse › Node): pick a start room; every room is coloured by its steps from it. The text names the deepest room(s).
 - **Noise buffer** (analysis, Analyse › Queries, input *Minimum steps*, 3): one BFS from all loud rooms together gives each quiet room its steps to the nearest loud room. Quiet rooms closer than the minimum light up, with the loud room that is too close.
 - **Privacy from depth** (transform, parameters *Public up to* 1, *Semi-private up to* 2): BFS from the Entrance & reception; depth 0–1 → public, 2 → semi-private, 3 or more → private. Only rooms that change are listed; unreachable rooms keep their value.
 - **Bathroom load** (transform, parameters *Guests per bathroom* 4, *Steps to a bathroom* 2): bedrooms in id order each take the nearest bathroom (shared or en-suite) that still has space within the step limit, walking never through another bedroom (so an en-suite serves only its own room). While a bedroom fails, a Shared bathroom is added in the first free cell next to its corridor or stair, with a door, and every bedroom is checked again.
@@ -44,15 +44,15 @@ No custom edge attributes. Every edge (Access or Open) counts as one step, both 
 ## Designs (`designs/`)
 
 - `u367-wy-design-a.json`: one level, 10 rooms, 9 edges (a tree). Porch and reception, lounge open to the kitchen, a guest bathroom at the front; a corridor to one dorm, two private rooms and a shared bathroom at the back.
-- `u367-wy-design-b.json`: two levels, 17 rooms, 16 edges. Social rooms downstairs; the stair is reached from both reception and lounge (loop 1–2–5); upstairs two dorms, one shared bathroom and two private rooms with en-suites. The storage room (7) is deliberately unconnected.
+- `u367-wy-design-b.json`: two levels, 17 rooms, 17 edges. Social rooms downstairs, with a storage room opened from the kitchen; the stair is reached from both reception and lounge (loop 1–2–5); upstairs two dorms, one shared bathroom and two private rooms with en-suites.
 
 ## Checked results (default inputs)
 
 | | Design A | Design B |
 |---|---|---|
-| BFS from room 1 | 2, 10:1; 3, 4, 9:2; 5–8:3; deepest 5, 6, 7, 8 (3 steps); 0 unreachable | 2, 5, 17:1; 3, 4, 6, 8:2; 9:3; 10–14:4; 15, 16:5; deepest 15, 16 (5 steps); 1 unreachable (7) |
+| BFS from room 1 | 2, 10:1; 3, 4, 9:2; 5–8:3; deepest 5, 6, 7, 8 (3 steps) | 2, 5, 17:1; 3, 4, 6, 8:2; 7, 9:3; 10–14:4; 15, 16:5; deepest 15, 16 (5 steps) |
 | Noise buffer (min 3) | 3 of 3 quiet rooms too close (6, 7, 8: 2 steps from 2 Lounge) | all 4 quiet rooms pass (4 steps) |
-| Privacy from depth | 2 change: 3 → semi-private, 5 → private | 5 change: 3, 4 → semi-private; 5 → public; 9, 14 → private; 7 kept |
+| Privacy from depth | 2 change: 3 → semi-private, 5 → private | 5 change: 3, 4 → semi-private; 5 → public; 9, 14 → private |
 | Bathroom load | fails on distance (7, 8: bathroom 9 is 3 steps away); adds a Shared bathroom at (-1, 1), door to 4 | fails on capacity (11: bathroom 14 full, en-suites not shared); adds a Shared bathroom at (4, 1) on level 1, door to 9 |
 
 ## How to try it
