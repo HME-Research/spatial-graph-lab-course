@@ -1,0 +1,294 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "name": "Design A - Shared housing",
+    "description": "Four bedrooms on one floor. Select Entrance #4 for BFS. Check access to #2 and #8 before running Partial Circulation Insertion."
+  },
+  "nextNodeId": 11,
+  "nextEdgeId": 10,
+  "nodes": [
+    {
+      "id": 1,
+      "function": "bathroom",
+      "position": [
+        2,
+        0,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Entrance Bathroom"
+      }
+    },
+    {
+      "id": 2,
+      "function": "bedroom",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Front Left Bedroom"
+      }
+    },
+    {
+      "id": 3,
+      "function": "bedroom",
+      "position": [
+        4,
+        2,
+        0
+      ],
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Inner Right Bedroom"
+      }
+    },
+    {
+      "id": 4,
+      "function": "entrance",
+      "position": [
+        3,
+        0,
+        0
+      ],
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Main Entrance"
+      }
+    },
+    {
+      "id": 5,
+      "function": "living",
+      "position": [
+        2,
+        2,
+        0
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Shared Living Room"
+      }
+    },
+    {
+      "id": 6,
+      "function": "study",
+      "position": [
+        4,
+        0,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Shared Study"
+      }
+    },
+    {
+      "id": 7,
+      "function": "kitchen",
+      "position": [
+        4,
+        1,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Shared Kitchen"
+      }
+    },
+    {
+      "id": 8,
+      "function": "bedroom",
+      "position": [
+        5,
+        2,
+        0
+      ],
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Outer Right Bedroom"
+      }
+    },
+    {
+      "id": 9,
+      "function": "bathroom",
+      "position": [
+        2,
+        1,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Living Room Bathroom"
+      }
+    },
+    {
+      "id": 10,
+      "function": "bedroom",
+      "position": [
+        0,
+        2,
+        0
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Rear Left Bedroom"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": 1,
+      "source": 4,
+      "target": 5,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "source": 4,
+      "target": 1,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "source": 4,
+      "target": 7,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "source": 7,
+      "target": 6,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "source": 5,
+      "target": 9,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "source": 5,
+      "target": 10,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "source": 10,
+      "target": 2,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 8,
+      "source": 5,
+      "target": 3,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 9,
+      "source": 3,
+      "target": 8,
+      "relationship": "access",
+      "custom": {}
+    }
+  ],
+  "diagram": {
+    "positions": {
+      "1": [
+        0,
+        360
+      ],
+      "2": [
+        0,
+        0
+      ],
+      "3": [
+        520,
+        180
+      ],
+      "4": [
+        260,
+        360
+      ],
+      "5": [
+        260,
+        180
+      ],
+      "6": [
+        520,
+        540
+      ],
+      "7": [
+        520,
+        360
+      ],
+      "8": [
+        520,
+        0
+      ],
+      "9": [
+        260,
+        0
+      ],
+      "10": [
+        0,
+        180
+      ]
+    }
+  },
+  "settings": {
+    "styleBy": "function",
+    "styles": {}
+  }
+}

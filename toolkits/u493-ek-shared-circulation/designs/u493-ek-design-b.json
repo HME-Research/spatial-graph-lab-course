@@ -1,0 +1,567 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "name": "Design B - Courtyard housing",
+    "description": "Select Entrance #1 for BFS. Check independent access to Bedrooms #8, #9 and #17 before running Partial Circulation Insertion."
+  },
+  "nextNodeId": 20,
+  "nextEdgeId": 22,
+  "nodes": [
+    {
+      "id": 1,
+      "function": "entrance",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Main Entrance"
+      }
+    },
+    {
+      "id": 2,
+      "function": "living",
+      "position": [
+        2,
+        0,
+        0
+      ],
+      "size": [
+        2,
+        3,
+        1
+      ],
+      "custom": {
+        "roomName": "Right Living Room"
+      }
+    },
+    {
+      "id": 3,
+      "function": "kitchen",
+      "position": [
+        4,
+        0,
+        0
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Right Kitchen"
+      }
+    },
+    {
+      "id": 4,
+      "function": "bathroom",
+      "position": [
+        4,
+        2,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Right Bathroom"
+      }
+    },
+    {
+      "id": 5,
+      "function": "storage",
+      "position": [
+        5,
+        2,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Right Store"
+      }
+    },
+    {
+      "id": 6,
+      "function": "study",
+      "position": [
+        2,
+        3,
+        0
+      ],
+      "size": [
+        2,
+        3,
+        1
+      ],
+      "custom": {
+        "roomName": "Right Study"
+      }
+    },
+    {
+      "id": 7,
+      "function": "bedroom",
+      "position": [
+        4,
+        3,
+        0
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Right Front Bedroom"
+      }
+    },
+    {
+      "id": 8,
+      "function": "bedroom",
+      "position": [
+        4,
+        5,
+        0
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Right Rear Bedroom"
+      }
+    },
+    {
+      "id": 9,
+      "function": "bedroom",
+      "position": [
+        2,
+        6,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Right Courtyard Bedroom"
+      }
+    },
+    {
+      "id": 10,
+      "function": "dining",
+      "position": [
+        0,
+        1,
+        0
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Shared Dining Room"
+      }
+    },
+    {
+      "id": 11,
+      "function": "living",
+      "position": [
+        -2,
+        0,
+        0
+      ],
+      "size": [
+        2,
+        3,
+        1
+      ],
+      "custom": {
+        "roomName": "Left Living Room"
+      }
+    },
+    {
+      "id": 12,
+      "function": "kitchen",
+      "position": [
+        -4,
+        0,
+        0
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Left Kitchen"
+      }
+    },
+    {
+      "id": 13,
+      "function": "storage",
+      "position": [
+        -4,
+        2,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Left Store"
+      }
+    },
+    {
+      "id": 14,
+      "function": "bathroom",
+      "position": [
+        -3,
+        2,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Left Bathroom"
+      }
+    },
+    {
+      "id": 15,
+      "function": "study",
+      "position": [
+        -2,
+        3,
+        0
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Left Study"
+      }
+    },
+    {
+      "id": 16,
+      "function": "bedroom",
+      "position": [
+        -4,
+        3,
+        0
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Left Front Bedroom"
+      }
+    },
+    {
+      "id": 17,
+      "function": "bedroom",
+      "position": [
+        -4,
+        5,
+        0
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Left Rear Bedroom"
+      }
+    },
+    {
+      "id": 18,
+      "function": "bedroom",
+      "position": [
+        -2,
+        5,
+        0
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Left Courtyard Bedroom"
+      }
+    },
+    {
+      "id": 19,
+      "function": "bathroom",
+      "position": [
+        0,
+        3,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Courtyard Bathroom"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": 1,
+      "source": 1,
+      "target": 2,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "source": 1,
+      "target": 10,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "source": 1,
+      "target": 11,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "source": 2,
+      "target": 10,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "source": 10,
+      "target": 11,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "source": 2,
+      "target": 3,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "source": 3,
+      "target": 5,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 8,
+      "source": 2,
+      "target": 4,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 9,
+      "source": 2,
+      "target": 6,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 10,
+      "source": 6,
+      "target": 7,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 11,
+      "source": 7,
+      "target": 8,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 12,
+      "source": 8,
+      "target": 9,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 13,
+      "source": 11,
+      "target": 12,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 14,
+      "source": 12,
+      "target": 13,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 15,
+      "source": 11,
+      "target": 14,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 16,
+      "source": 11,
+      "target": 15,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 17,
+      "source": 15,
+      "target": 19,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 18,
+      "source": 15,
+      "target": 16,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 19,
+      "source": 15,
+      "target": 18,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 20,
+      "source": 16,
+      "target": 17,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 21,
+      "source": 18,
+      "target": 17,
+      "relationship": "access",
+      "custom": {}
+    }
+  ],
+  "diagram": {
+    "positions": {
+      "1": [
+        151,
+        342
+      ],
+      "2": [
+        275,
+        306
+      ],
+      "3": [
+        308,
+        399
+      ],
+      "4": [
+        350,
+        268
+      ],
+      "5": [
+        227,
+        420
+      ],
+      "6": [
+        279,
+        156
+      ],
+      "7": [
+        315,
+        80
+      ],
+      "8": [
+        349,
+        5
+      ],
+      "9": [
+        257,
+        5
+      ],
+      "10": [
+        162,
+        242
+      ],
+      "11": [
+        29,
+        309
+      ],
+      "12": [
+        -16,
+        407
+      ],
+      "13": [
+        -105,
+        419
+      ],
+      "14": [
+        -64,
+        289
+      ],
+      "15": [
+        62,
+        195
+      ],
+      "16": [
+        -80,
+        183
+      ],
+      "17": [
+        -89,
+        95
+      ],
+      "18": [
+        47,
+        19
+      ],
+      "19": [
+        114,
+        99
+      ]
+    }
+  },
+  "settings": {
+    "styleBy": "function",
+    "styles": {}
+  }
+}
