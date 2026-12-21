@@ -3,9 +3,9 @@ import bedroom from '../functions/bedroom';
 import ensuite from '../functions/ensuite';
 import livingRoom from '../functions/living-room';
 import diningKitchen from '../functions/dining-kitchen';
-import laundry from '../functions/laundry';
 import hallway from '../functions/hallway';
 import entrance from '../functions/entrance';
+import liftLobby from '../functions/lift-lobby';
 
 /** A size parameter in cells (one cell = 3 m). */
 function cells(label: string, max: number, fallback: number, description: string) {
@@ -19,14 +19,15 @@ const MAX_LENGTH = 32;
  * Generate flat: a transformation that draws a whole student flat as rooms and relationships.
  * It goes to the right of any rooms already drawn. One cell is 3 × 3 m.
  *
- * Circulation: Entrance → Hallway; the Hallway leads to every Bedroom, the Living room and the
- * Laundry; the Living room and Dining kitchen are one open-plan space; each Bedroom has its own
- * Ensuite. Daylight: every room has at least one wall to the outside, for every number of
- * bedrooms, layout and room size (N = north rooms, H = Hallway row, S = south rooms):
+ * Circulation: Lift lobby (outside the flat) → Entrance → Hallway; the Hallway leads to every
+ * Bedroom and the Living room; the Living room and Dining kitchen are one open-plan space; each
+ * Bedroom has its own Ensuite. Daylight: every room has at least one wall to the outside, for
+ * every number of bedrooms, layout and room size (N = north rooms, H = Hallway, S = south rooms):
  *
- *   N:  K L L B E B E … (U)       K = Dining kitchen, L = Living room, B = Bedroom, E = Ensuite
- *   H:  K L L H H H H … H X       X = Entrance, U = Laundry (north of the last Hallway cell when
- *   S:  K L L B E B E … (U)           bedrooms are on both sides, else south of the Hallway)
+ *   one side:            both sides:          K = Dining kitchen, L = Living room,
+ *   N:  K L L B E E B O  K L L B E E B O O    B = Bedroom, E = Ensuite, X = Entrance,
+ *   H:  K L L H H H H X  K L L H H H H H X    O = Lift lobby (always beside the last
+ *   S:                   K L L B E B E            north Bedroom)
  */
 export default defineSpatialAlgorithm({
   id: 'generate-flat',
@@ -70,9 +71,8 @@ export default defineSpatialAlgorithm({
     const livingW = Math.floor(ctx.params.livingWidth ?? 2);
     const biggerBedrooms = ctx.params.biggerBedrooms ?? true;
 
-    // Rows (y): south rooms below the Hallway (both sides), north rooms above it, the Laundry
-    // below it (one side). One side: Laundry row 0, Hallway row 1. Both sides: Hallway row bedD.
-    const hallY = bothSides ? bedD : 1;
+    // Rows (y): south rooms below the Hallway (both sides only), north rooms above it.
+    const hallY = bothSides ? bedD : 0;
     // Bedroom + Ensuite pairs along each side of the Hallway.
     const pairsPerSide = bothSides ? Math.ceil(bedrooms / 2) : bedrooms;
     const pairW = bedW + bathW;
@@ -112,10 +112,10 @@ export default defineSpatialAlgorithm({
     operations.push({ op: 'add-node', ref: 'entrance', position: [lastHallX + 1, hallY, 0], function: entrance.id });
     operations.push({ op: 'add-edge', source: 'entrance', target: lastHall, relationship: 'access' });
 
-    // The Laundry beside the last Hallway cell: north (both sides) or south (one side).
-    const laundryY = bothSides ? hallY + 1 : hallY - 1;
-    operations.push({ op: 'add-node', ref: 'laundry', position: [lastHallX, laundryY, 0], function: laundry.id });
-    operations.push({ op: 'add-edge', source: lastHall, target: 'laundry', relationship: 'access' });
+    // The Lift lobby, outside the front door: just north of the Entrance, beside the last north
+    // Bedroom. With bedrooms on both sides it is one cell wider, to reach that Bedroom.
+    operations.push({ op: 'add-node', ref: 'lobby', position: [lastHallX + 1 - windowCell, hallY + 1, 0], size: [1 + windowCell, 1, 1], function: liftLobby.id });
+    operations.push({ op: 'add-edge', source: 'lobby', target: 'entrance', relationship: 'access' });
 
     // Each Bedroom opens off the Hallway; its Ensuite is right beside it, also on the Hallway.
     for (let i = 0; i < bedrooms; i++) {
@@ -125,14 +125,18 @@ export default defineSpatialAlgorithm({
       // The Hallway piece of this pair, and the pair's first cell along x.
       const piece = Math.floor(pair / perPiece);
       const x = hallX + piece * pieceLength + (pair - piece * perPiece) * pairW;
+      // The last north pair is flipped, so its Bedroom is beside the Lift lobby.
+      const last = north && pair === pairsPerSide - 1;
       // North rooms start just above the Hallway; south rooms end just below it.
       const bedY = north ? hallY + 1 : hallY - bedD;
       const bathY = north ? hallY + 1 : hallY - 1;
+      const bedX = last ? x + bathW : x;
+      const bathX = last ? x : x + bedW;
       const room = `bedroom-${i + 1}`;
       const bath = `ensuite-${i + 1}`;
 
-      operations.push({ op: 'add-node', ref: room, position: [x, bedY, 0], size: [bedW, bedD, 1], function: bedroom.id });
-      operations.push({ op: 'add-node', ref: bath, position: [x + bedW, bathY, 0], size: [bathW, 1, 1], function: ensuite.id });
+      operations.push({ op: 'add-node', ref: room, position: [bedX, bedY, 0], size: [bedW, bedD, 1], function: bedroom.id });
+      operations.push({ op: 'add-node', ref: bath, position: [bathX, bathY, 0], size: [bathW, 1, 1], function: ensuite.id });
       operations.push({ op: 'add-edge', source: `hallway-${piece}`, target: room, relationship: 'access' });
 
       // Bedroom → Ensuite door; "toward-target" moves the shared wall into the Ensuite.
@@ -147,7 +151,7 @@ export default defineSpatialAlgorithm({
 
     return {
       kind: 'transformation',
-      summary: `A flat with an Entrance, a Hallway, ${bedrooms} Bedroom(s) with Ensuite, an open-plan Living room and Dining kitchen, and a Laundry. Every room has an outside wall.`,
+      summary: `A Lift lobby and a flat with an Entrance, a Hallway, ${bedrooms} Bedroom(s) with Ensuite, and an open-plan Living room and Dining kitchen. Every room has an outside wall.`,
       operations,
     };
   },

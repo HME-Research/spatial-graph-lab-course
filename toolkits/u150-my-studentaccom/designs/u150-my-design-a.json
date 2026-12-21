@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "name": "Design A: 2-bedroom flat, one side",
+    "description": "A small one-floor student flat: 2 bedrooms with ensuites on one side of a hallway, open-plan living room and dining kitchen, reached from the lift lobby. Planted mistake for testing: Bedroom 8 opens straight onto the Lift lobby."
+  },
+  "nextNodeId": 10,
+  "nextEdgeId": 10,
+  "nodes": [
+    {
+      "id": 1,
+      "function": "dining-kitchen",
+      "position": [0, 0, 0],
+      "size": [1, 2, 1],
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "function": "living-room",
+      "position": [1, 0, 0],
+      "size": [2, 2, 1],
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "function": "hallway",
+      "position": [3, 0, 0],
+      "size": [4, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "function": "entrance",
+      "position": [7, 0, 0],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "function": "lift-lobby",
+      "position": [7, 1, 0],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "function": "bedroom",
+      "position": [3, 1, 0],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "function": "ensuite",
+      "position": [4, 1, 0],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 8,
+      "function": "bedroom",
+      "position": [6, 1, 0],
+      "size": [1, 1, 1],
+      "custom": {}
+    },
+    {
+      "id": 9,
+      "function": "ensuite",
+      "position": [5, 1, 0],
+      "size": [1, 1, 1],
+      "custom": {}
+    }
+  ],
+  "edges": [
+    {
+      "id": 1,
+      "source": 2,
+      "target": 1,
+      "relationship": "open",
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "source": 3,
+      "target": 2,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "source": 4,
+      "target": 3,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "source": 5,
+      "target": 4,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "source": 3,
+      "target": 6,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "source": 6,
+      "target": 7,
+      "relationship": "access",
+      "boundaryShift": "toward-target",
+      "custom": {}
+    },
+    {
+      "id": 8,
+      "source": 8,
+      "target": 9,
+      "relationship": "access",
+      "boundaryShift": "toward-target",
+      "custom": {}
+    },
+    {
+      "id": 9,
+      "source": 5,
+      "target": 8,
+      "relationship": "access",
+      "custom": {}
+    }
+  ],
+  "diagram": {
+    "positions": {
+      "1": [0, 0],
+      "2": [190, 0],
+      "3": [380, 0],
+      "4": [570, 0],
+      "5": [760, 0],
+      "6": [570, 110],
+      "7": [760, 110],
+      "8": [570, 220],
+      "9": [760, 220]
+    }
+  },
+  "settings": {
+    "styleBy": "function",
+    "styles": {}
+  }
+}

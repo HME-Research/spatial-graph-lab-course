@@ -7,6 +7,7 @@ export default defineFunction({
   colour: '#5b8fd1',
   facade: { windowFraction: 0.35 },
   custom: {
+    privacy: { kind: 'enum', values: ['communal', 'shared', 'private'], default: 'private' },
     // This Function's own default for the toolkit attribute `beds` (toolkit.ts): one student.
     beds: { kind: 'number', min: 0, default: 1 },
   },

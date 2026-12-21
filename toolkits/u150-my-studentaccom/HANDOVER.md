@@ -4,6 +4,15 @@ Notes from the first working session (27 November 2026) so another coding agent 
 
 **Read first:** `AGENTS.md` (repository root) and `lab/docs/ai-kit/toolkit/PROMPT.md`. The student is an architecture student and a beginner in git and programming: plain English, short steps, show real command output. They often type git commands one at a time and expect you to run them; push only their branch, and only when they ask.
 
+## 0. Update, 20 December 2026 (final submission)
+
+- Added Function `lift-lobby`, room attribute `privacy` (default per Function), relationship attribute `closedOff`, `lib/bfs.ts`, and the algorithms `breadth-first-search`, `exposed-private-rooms` and `protect-private-rooms`. `README.md` describes them.
+- The Student API has no operation that deletes an edge, so the transform sets `closedOff` to true and all three algorithms skip such doors. The plan and 3D views still draw the door.
+- Tested with hand-worked layouts outside the repository and in the running app on a temporary design (deleted). Still to do: Designs A and B, then repeat the checks on them.
+- Generate flat now also adds a Lift lobby north of the Entrance; the last north Bedroom–Ensuite pair is flipped so that Bedroom touches the lobby (on a both-sides flat the lobby is 2 cells wide to reach it). Ensuite check was removed at the student's request (section 2 still describes it as it was).
+- `lib/privacy.ts` holds the privacy test; Exposed private rooms shows it and Protect private rooms acts on it, then reruns it and reports before/after counts.
+- The Laundry (Function `laundry` and the generated room) was removed at the student's request. Sections 2 and 3 still describe the earlier version with it.
+
 ## 1. Identity and git state
 
 | What | Value |

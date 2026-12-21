@@ -7,6 +7,7 @@ export default defineFunction({
   colour: '#c96fa8',
   facade: { windowFraction: 0.3 },
   custom: {
+    privacy: { kind: 'enum', values: ['communal', 'shared', 'private'], default: 'shared' },
     beds: { kind: 'number', min: 0, default: 0 },
   },
 });
