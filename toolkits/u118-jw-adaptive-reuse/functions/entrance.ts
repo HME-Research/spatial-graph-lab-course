@@ -1,9 +1,9 @@
 import { defineFunction } from '@student-api';
 
-// Set the appearance and defaults for Entrance rooms.
+// Main entry and an optional start for the depth analysis.
 export default defineFunction({
   id: 'entrance',
   label: 'Entrance',
-  colour: '#756c61',
-  facade: { windowFraction: 0 },
+  colour: '#D6A33B',
+  facade: { windowFraction: 0.45 },
 });

@@ -1,0 +1,249 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "name": "Design B - Double-height studio",
+    "description": "A 108 m2 studio occupies two vertical cells. Retain 99 m2 of its floor and compare an upper insert with ground-floor reuse."
+  },
+  "nextNodeId": 9,
+  "nextEdgeId": 9,
+  "nodes": [
+    {
+      "id": 1,
+      "function": "entrance",
+      "position": [
+        0,
+        1,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {
+        "retainArea": 9
+      }
+    },
+    {
+      "id": 2,
+      "function": "circulation",
+      "position": [
+        1,
+        1,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "retainArea": 18
+      }
+    },
+    {
+      "id": 3,
+      "function": "studio",
+      "position": [
+        3,
+        0,
+        0
+      ],
+      "size": [
+        3,
+        4,
+        2
+      ],
+      "custom": {
+        "useRate": 75,
+        "retainArea": 99,
+        "allowMezzanine": true
+      }
+    },
+    {
+      "id": 4,
+      "function": "meeting",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "useRate": 50,
+        "retainArea": 18
+      }
+    },
+    {
+      "id": 5,
+      "function": "bathroom",
+      "position": [
+        2,
+        0,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {
+        "retainArea": 9
+      }
+    },
+    {
+      "id": 6,
+      "function": "office",
+      "position": [
+        0,
+        2,
+        0
+      ],
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "custom": {
+        "retainArea": 18,
+        "useRate": 80
+      }
+    },
+    {
+      "id": 7,
+      "function": "circulation",
+      "position": [
+        1,
+        2,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "retainArea": 18
+      }
+    },
+    {
+      "id": 8,
+      "function": "kitchen",
+      "position": [
+        1,
+        3,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "retainArea": 18
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": 1,
+      "source": 1,
+      "target": 2,
+      "relationship": "open",
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "source": 2,
+      "target": 7,
+      "relationship": "open",
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "source": 1,
+      "target": 4,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "source": 2,
+      "target": 3,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "source": 2,
+      "target": 5,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "source": 7,
+      "target": 3,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "source": 7,
+      "target": 6,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 8,
+      "source": 7,
+      "target": 8,
+      "relationship": "access",
+      "custom": {}
+    }
+  ],
+  "diagram": {
+    "positions": {
+      "1": [
+        175,
+        -44
+      ],
+      "2": [
+        176,
+        70
+      ],
+      "3": [
+        65,
+        208
+      ],
+      "4": [
+        279,
+        -45
+      ],
+      "5": [
+        279,
+        69
+      ],
+      "6": [
+        -121,
+        140
+      ],
+      "7": [
+        -13,
+        69
+      ],
+      "8": [
+        -118,
+        37
+      ]
+    }
+  },
+  "settings": {
+    "styleBy": "function",
+    "styles": {}
+  }
+}

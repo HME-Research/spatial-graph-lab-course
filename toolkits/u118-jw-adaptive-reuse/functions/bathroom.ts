@@ -1,9 +1,9 @@
 import { defineFunction } from '@student-api';
 
-// Set the appearance and defaults for Bathroom rooms.
+// Existing or proposed washing and toilet facilities.
 export default defineFunction({
   id: 'bathroom',
   label: 'Bathroom',
-  colour: '#547f8b',
-  facade: { windowFraction: 0 },
+  colour: '#74BAD6',
+  facade: { windowFraction: 0.1 },
 });

@@ -1,0 +1,300 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "name": "Design A - Cellular office",
+    "description": "Two low-use cellular offices each have 18 m2 available at the far end of a shared corridor."
+  },
+  "nextNodeId": 11,
+  "nextEdgeId": 10,
+  "nodes": [
+    {
+      "id": 1,
+      "function": "entrance",
+      "position": [
+        0,
+        2,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {
+        "retainArea": 9,
+        "proposedUse": "Unchanged"
+      }
+    },
+    {
+      "id": 2,
+      "function": "circulation",
+      "position": [
+        1,
+        2,
+        0
+      ],
+      "size": [
+        3,
+        1,
+        1
+      ],
+      "custom": {
+        "retainArea": 27
+      }
+    },
+    {
+      "id": 3,
+      "function": "circulation",
+      "position": [
+        4,
+        2,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "retainArea": 18
+      }
+    },
+    {
+      "id": 4,
+      "function": "studio",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        3,
+        2,
+        1
+      ],
+      "custom": {
+        "useRate": 80,
+        "retainArea": 54
+      }
+    },
+    {
+      "id": 5,
+      "function": "office",
+      "position": [
+        3,
+        0,
+        0
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {
+        "useRate": 70,
+        "retainArea": 36
+      }
+    },
+    {
+      "id": 6,
+      "function": "office",
+      "position": [
+        5,
+        0,
+        0
+      ],
+      "size": [
+        1,
+        2,
+        1
+      ],
+      "custom": {
+        "useRate": 15,
+        "retainArea": 0
+      }
+    },
+    {
+      "id": 7,
+      "function": "meeting",
+      "position": [
+        0,
+        3,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "useRate": 45,
+        "retainArea": 18
+      }
+    },
+    {
+      "id": 8,
+      "function": "bathroom",
+      "position": [
+        2,
+        3,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {
+        "retainArea": 9
+      }
+    },
+    {
+      "id": 9,
+      "function": "kitchen",
+      "position": [
+        3,
+        3,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "custom": {
+        "retainArea": 9
+      }
+    },
+    {
+      "id": 10,
+      "function": "office",
+      "position": [
+        4,
+        3,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "useRate": 20,
+        "retainArea": 0
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": 1,
+      "source": 1,
+      "target": 2,
+      "relationship": "open",
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "source": 2,
+      "target": 3,
+      "relationship": "open",
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "source": 1,
+      "target": 7,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "source": 2,
+      "target": 4,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "source": 2,
+      "target": 5,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "source": 2,
+      "target": 8,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "source": 2,
+      "target": 9,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 8,
+      "source": 3,
+      "target": 6,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 9,
+      "source": 3,
+      "target": 10,
+      "relationship": "access",
+      "custom": {}
+    }
+  ],
+  "diagram": {
+    "positions": {
+      "1": [
+        87,
+        -39
+      ],
+      "2": [
+        87,
+        80
+      ],
+      "3": [
+        221,
+        81
+      ],
+      "4": [
+        -114,
+        260
+      ],
+      "5": [
+        100,
+        263
+      ],
+      "6": [
+        323,
+        158
+      ],
+      "7": [
+        -17,
+        -36
+      ],
+      "8": [
+        183,
+        258
+      ],
+      "9": [
+        7,
+        261
+      ],
+      "10": [
+        308,
+        39
+      ]
+    }
+  },
+  "settings": {
+    "styleBy": "function",
+    "styles": {}
+  }
+}
