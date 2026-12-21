@@ -1,0 +1,253 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "name": "A · The Forum",
+    "description": "A single-storey community centre with a central forum and a western circulation loop. The exhibition provides the only route to the art studio."
+  },
+  "nextNodeId": 9,
+  "nextEdgeId": 9,
+  "nodes": [
+    {
+      "id": 1,
+      "function": "entrance",
+      "position": [
+        2,
+        5,
+        0
+      ],
+      "size": [
+        3,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Porch",
+        "testClosure": false
+      }
+    },
+    {
+      "id": 2,
+      "function": "hall",
+      "position": [
+        2,
+        2,
+        0
+      ],
+      "size": [
+        3,
+        3,
+        1
+      ],
+      "custom": {
+        "roomName": "Forum",
+        "testClosure": true
+      }
+    },
+    {
+      "id": 3,
+      "function": "cafe",
+      "position": [
+        5,
+        5,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Cafe",
+        "testClosure": false
+      }
+    },
+    {
+      "id": 4,
+      "function": "gallery",
+      "position": [
+        5,
+        2,
+        0
+      ],
+      "size": [
+        2,
+        3,
+        1
+      ],
+      "custom": {
+        "roomName": "Exhibition",
+        "testClosure": true
+      }
+    },
+    {
+      "id": 5,
+      "function": "studio",
+      "position": [
+        5,
+        0,
+        0
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Art studio",
+        "testClosure": false
+      }
+    },
+    {
+      "id": 6,
+      "function": "library",
+      "position": [
+        2,
+        0,
+        0
+      ],
+      "size": [
+        3,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Reading room",
+        "testClosure": false
+      }
+    },
+    {
+      "id": 7,
+      "function": "meeting",
+      "position": [
+        0,
+        2,
+        0
+      ],
+      "size": [
+        2,
+        3,
+        1
+      ],
+      "custom": {
+        "roomName": "Club room",
+        "testClosure": false
+      }
+    },
+    {
+      "id": 8,
+      "function": "workshop",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Print shop",
+        "testClosure": false
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": 1,
+      "source": 1,
+      "target": 2,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "source": 1,
+      "target": 3,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "source": 2,
+      "target": 4,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "source": 4,
+      "target": 5,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "source": 2,
+      "target": 6,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "source": 2,
+      "target": 7,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "source": 7,
+      "target": 8,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 8,
+      "source": 8,
+      "target": 6,
+      "relationship": "access",
+      "custom": {}
+    }
+  ],
+  "diagram": {
+    "positions": {
+      "1": [
+        186,
+        328
+      ],
+      "2": [
+        186,
+        164
+      ],
+      "3": [
+        372,
+        328
+      ],
+      "4": [
+        372,
+        164
+      ],
+      "5": [
+        372,
+        0
+      ],
+      "6": [
+        186,
+        0
+      ],
+      "7": [
+        0,
+        164
+      ],
+      "8": [
+        0,
+        0
+      ]
+    }
+  },
+  "settings": {
+    "styleBy": "function",
+    "styles": {}
+  }
+}

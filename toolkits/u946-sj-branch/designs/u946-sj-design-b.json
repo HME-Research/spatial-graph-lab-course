@@ -1,0 +1,470 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "name": "B · Twin stairs",
+    "description": "A two-storey community centre with east and west staircases. Both routes from the porch pass through the atrium."
+  },
+  "nextNodeId": 16,
+  "nextEdgeId": 18,
+  "nodes": [
+    {
+      "id": 1,
+      "function": "entrance",
+      "position": [
+        2,
+        5,
+        0
+      ],
+      "size": [
+        3,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Porch",
+        "testClosure": false
+      }
+    },
+    {
+      "id": 2,
+      "function": "hall",
+      "position": [
+        2,
+        2,
+        0
+      ],
+      "size": [
+        3,
+        3,
+        1
+      ],
+      "custom": {
+        "roomName": "Atrium",
+        "testClosure": true
+      }
+    },
+    {
+      "id": 3,
+      "function": "cafe",
+      "position": [
+        5,
+        5,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Cafe",
+        "testClosure": false
+      }
+    },
+    {
+      "id": 4,
+      "function": "gallery",
+      "position": [
+        5,
+        2,
+        0
+      ],
+      "size": [
+        2,
+        3,
+        1
+      ],
+      "custom": {
+        "roomName": "Exhibition",
+        "testClosure": true
+      }
+    },
+    {
+      "id": 5,
+      "function": "stair",
+      "position": [
+        5,
+        0,
+        0
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "East stair base",
+        "testClosure": true
+      }
+    },
+    {
+      "id": 6,
+      "function": "library",
+      "position": [
+        2,
+        0,
+        0
+      ],
+      "size": [
+        3,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Library",
+        "testClosure": false
+      }
+    },
+    {
+      "id": 7,
+      "function": "stair",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "West stair base",
+        "testClosure": true
+      }
+    },
+    {
+      "id": 8,
+      "function": "workshop",
+      "position": [
+        0,
+        2,
+        0
+      ],
+      "size": [
+        2,
+        3,
+        1
+      ],
+      "custom": {
+        "roomName": "Wood shop",
+        "testClosure": false
+      }
+    },
+    {
+      "id": 9,
+      "function": "studio",
+      "position": [
+        0,
+        5,
+        0
+      ],
+      "size": [
+        2,
+        1,
+        1
+      ],
+      "custom": {
+        "roomName": "Clay studio",
+        "testClosure": false
+      }
+    },
+    {
+      "id": 10,
+      "function": "stair",
+      "position": [
+        0,
+        0,
+        1
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "West landing",
+        "testClosure": true
+      }
+    },
+    {
+      "id": 11,
+      "function": "hall",
+      "position": [
+        2,
+        0,
+        1
+      ],
+      "size": [
+        3,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "Upper hall",
+        "testClosure": true
+      }
+    },
+    {
+      "id": 12,
+      "function": "stair",
+      "position": [
+        5,
+        0,
+        1
+      ],
+      "size": [
+        2,
+        2,
+        1
+      ],
+      "custom": {
+        "roomName": "East landing",
+        "testClosure": true
+      }
+    },
+    {
+      "id": 13,
+      "function": "meeting",
+      "position": [
+        0,
+        2,
+        1
+      ],
+      "size": [
+        2,
+        3,
+        1
+      ],
+      "custom": {
+        "roomName": "Seminar",
+        "testClosure": false
+      }
+    },
+    {
+      "id": 14,
+      "function": "gallery",
+      "position": [
+        2,
+        2,
+        1
+      ],
+      "size": [
+        3,
+        3,
+        1
+      ],
+      "custom": {
+        "roomName": "Upper gallery",
+        "testClosure": true
+      }
+    },
+    {
+      "id": 15,
+      "function": "studio",
+      "position": [
+        5,
+        2,
+        1
+      ],
+      "size": [
+        2,
+        3,
+        1
+      ],
+      "custom": {
+        "roomName": "Life drawing",
+        "testClosure": false
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": 1,
+      "source": 1,
+      "target": 2,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 2,
+      "source": 1,
+      "target": 3,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 3,
+      "source": 2,
+      "target": 4,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 4,
+      "source": 4,
+      "target": 5,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 5,
+      "source": 2,
+      "target": 6,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 6,
+      "source": 6,
+      "target": 7,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 7,
+      "source": 7,
+      "target": 8,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 8,
+      "source": 8,
+      "target": 9,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 9,
+      "source": 8,
+      "target": 2,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 10,
+      "source": 7,
+      "target": 10,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 11,
+      "source": 5,
+      "target": 12,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 12,
+      "source": 10,
+      "target": 11,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 13,
+      "source": 11,
+      "target": 12,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 14,
+      "source": 10,
+      "target": 13,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 15,
+      "source": 11,
+      "target": 14,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 16,
+      "source": 14,
+      "target": 15,
+      "relationship": "access",
+      "custom": {}
+    },
+    {
+      "id": 17,
+      "source": 15,
+      "target": 12,
+      "relationship": "access",
+      "custom": {}
+    }
+  ],
+  "diagram": {
+    "positions": {
+      "1": [
+        186,
+        328
+      ],
+      "2": [
+        186,
+        164
+      ],
+      "3": [
+        372,
+        328
+      ],
+      "4": [
+        372,
+        164
+      ],
+      "5": [
+        372,
+        0
+      ],
+      "6": [
+        186,
+        0
+      ],
+      "7": [
+        0,
+        0
+      ],
+      "8": [
+        0,
+        164
+      ],
+      "9": [
+        0,
+        328
+      ],
+      "10": [
+        0,
+        -190
+      ],
+      "11": [
+        186,
+        -190
+      ],
+      "12": [
+        372,
+        -190
+      ],
+      "13": [
+        0,
+        -345
+      ],
+      "14": [
+        186,
+        -345
+      ],
+      "15": [
+        372,
+        -345
+      ]
+    }
+  },
+  "settings": {
+    "styleBy": "function",
+    "styles": {}
+  }
+}
